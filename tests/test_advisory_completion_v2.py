@@ -46,3 +46,17 @@ class CompletionTests(unittest.TestCase):
         self.assertIsNone(vintage_metric(after,after,spec,day,"CPI"))
         self.assertEqual(vintage_csv("observation_date,CPIAUCSL_20261110\n2026-10-01,100.4\n", "CPIAUCSL",day),{dt.date(2026,10,1):100.4})
         with self.assertRaises(ValueError):vintage_csv("observation_date,CPIAUCSL\n2026-10-01,100.4\n","CPIAUCSL",day)
+
+    def test_documented_grid_decode(self):
+        import base64
+        from src.advisory_liquidations_v1 import swole
+        stamp=int(self.now.timestamp()*1000)
+        raw=dict(coin="BTC",price=59000,as_of=stamp,price_as_of=stamp,db=True,error=False,price_stale=False,
+                 rows=2,cols=3,model="v1",cap=1000,y0=58000,ratio=1.005,t0=stamp-600000,dt=300000,
+                 cells=base64.b64encode(bytes([0,2,3,4,0,255])).decode())
+        a=swole(raw,"heatmap",self.now)
+        self.assertEqual(a["status"],"provider_grid_decoded")
+        self.assertEqual(a["decoded_cells"],6)
+        self.assertEqual(a["nonzero_cells"],4)
+        raw["cells"]=base64.b64encode(bytes([1])).decode()
+        self.assertEqual(swole(raw,"heatmap",self.now)["status"],"invalid_encoded_grid")

@@ -255,6 +255,8 @@ def main():
     levels=liquidity.get("swole_estimated_levels",{})
     # Link the complete original chart rather than guess proprietary encoded-grid semantics.
     visual={"source_url":"https://swolecharts.com/liquidation-heatmap/BTC","status":"original_provider_chart",
+            "grid_status":liquidity.get("swole_estimated_heatmap",{}).get("status"),
+            "image_url":"https://swolecharts.com/liquidation-heatmap/BTC.png",
             "model_zone_chart":{"status":levels.get("status"),"asof":levels.get("provider_as_of_epoch_s"),
                  "price":levels.get("price"),"zones":levels.get("levels",{})},"classification":"modeled_estimate"}
     changes={}
@@ -266,7 +268,7 @@ def main():
     out={"classification":"advisory_only","generated_at_utc":now.isoformat(),"provider_cvd":flow,"macro_ledger":rows,
       "daily_market_history":hist,"daily_observed_change":changes,"liquidation_visual":visual,"trade_signal":None,
       "limitations":["Swole CVD is independent provider aggregation, not verified exchange completeness; directions only until unit contract confirmed.",
-        "Original modeled heatmap linked, encoded matrix not decoded; normalized zones are a snapshot, not historical heatmap.",
+        "Original modeled heatmap displayed via provider image; grid base64 validated when fresh; normalized zones are a snapshot, not historical heatmap.",
         "Official BLS archived releases attempted; ALFRED release-date vintages are separately labeled, not certified first prints. GDP/FOMC forecast matching not assumed.",
         "Forecast not published before release cannot be reconstructed as known in advance. Missing reaction bars remain unknown."]}
     tmp=OUTPUT.with_suffix(".tmp");tmp.write_text(json.dumps(out,allow_nan=False));tmp.replace(OUTPUT)
