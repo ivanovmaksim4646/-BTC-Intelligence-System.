@@ -15,6 +15,7 @@ from research.baseline import replay as b
 from research.baseline.dataset import START, END, stamp
 from research.runner.inputs import verified_bars, verified_funding
 from research.runner.confirmed_filters import protection_trigger
+from research.runner.protected_structure import ProtectedStructure, self_test as test_protected_structure
 
 UTC=ZoneInfo("UTC")
 PL=ZoneInfo("Europe/Warsaw")
@@ -306,6 +307,8 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
     if not bars or bars[0].t!=start-30*DAY or bars[-1].t!=end-300 or any(v.t-u.t!=300 for u,v in zip(bars,bars[1:])):
         raise ValueError("archive continuity/warmup")
     frames={tf:b.Frame(tf) for tf in b.FRAMES}
+    structures={tf:ProtectedStructure() for tf in b.FRAMES}
+    classification_counts=Counter()
     levels=Levels();filled=set();first_tests={};shift_fresh={};contact_state={};m15_history=deque(maxlen=32)
     touches={1:deque(),-1:deque()}
     accounts=[Account(m,k,fee,slip) for m in MODELS for k in BUFFERS]
@@ -361,8 +364,14 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             f=frames[tf];bar=f.feed(x)
             if bar is None:continue
             if tf==900:m15_prev_pivots=list(f.pivots)
-            pivot,event,pattern=f.close(bar,now)
-            if event:shifts[tf]=event
+            pivot,legacy_event,pattern=f.close(bar,now)
+            event=structures[tf].close(bar,now,f.last)
+            if eligible:
+                if event:classification_counts[f"{tf}:{event['kind']}"]+=1
+                if legacy_event:classification_counts[f"{tf}:legacy_shift"]+=1
+                if legacy_event and (not event or event["kind"]!="reversal_shift"):
+                    classification_counts[f"{tf}:legacy_not_protected_shift"]+=1
+            if event and event["kind"]=="reversal_shift":shifts[tf]=event["direction"]
             if tf==900:m15_closed=bar
             if tf==86400:
                 if daily and bar.h<daily.h and bar.l>daily.l:bounds=(bar.l,bar.h);excursion={}
@@ -376,7 +385,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
         # Preserve event-time state for QM, confirmed after its shift.
         for tf,direction in shifts.items():
             if tf not in (300,900):continue
-            f=frames[tf];price=f.shift_close
+            f=structures[tf];price=f.shift_close
             zones=[]
             for ztf in (900,3600,14400,86400):
                 for z in frames[ztf].zones:
@@ -402,7 +411,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             m15_history.append(m15_closed)
         else:prior=[]
         if d and m15_closed and len(prior)>=5:
-            f=frames[900];bar=m15_closed
+            f=frames[900];st=structures[900];bar=m15_closed
             body=d*(bar.c-bar.o)
             # Fixed, disclosed displacement proxy; not optimized on returns.
             displacement=(body>0 and body>=median(abs(v.c-v.o) for v in prior[-5:])
@@ -424,7 +433,9 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                     base=dict(d=d,entry_limit=entry,lo=local.lo,hi=local.hi,zone=z,local_zone=local,
                               poi_tf=tf,poi=z.kind,entry_zone=local.kind,poi_touch_utc=b.utc(touch_at),
                               poi_episode_utc=b.utc(episode),shift_utc=b.utc(now),shift_price=bar.c,shift_time=now,
-                              broken_pivot=f.shift_pivot.px if f.shift_pivot else None,displacement_body=body,
+                              broken_pivot=st.shift_pivot.px if st.shift_pivot else None,displacement_body=body,
+                              structure_kind="protected_reversal_shift",protected_swing=st.protected._asdict() if st.protected else None,
+                              htf_bias={str(k):structures[k].trend for k in (3600,14400,86400)},
                               context_sweep=contextual_sweep,setup_utc=b.utc(now),
                               session_context=active_sessions(now))
                     # QM: three confirmed alternating pivots before the
@@ -433,19 +444,19 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                         if (a.side,n.side,h.side)!=(-d,d,-d):continue
                         if d*(h.px-a.px)>=0 or d*(bar.c-n.px)<=0:continue
                         if not (a.t<n.t<h.t<bar.t and touch_at+300<=h.t+900):continue
-                        if f.shift_pivot is None or f.shift_pivot.t!=n.t:continue
+                        if st.shift_pivot is None or st.shift_pivot.t!=n.t:continue
                         if any(d*(v.c-n.px)>0 for v in prior if h.t<v.t):continue
                         if any(d*((v.l if d==1 else v.h)-h.px)<0 for v in prior+[bar] if v.t>h.t):continue
                         # Require structural protection behind the actual head.
                         ideas["QM_M15"]={**base,"anchor":h.px,"anchor_kind":"confirmed_M15_QM_head",
                                          "anchor_at":b.utc(h.t),"qm_pivots":[a._asdict(),n._asdict(),h._asdict()]}
                         break
-                    if frames[3600].trend==d:
+                    if structures[3600].trend==d:
                         protected=f.last.get(-d)
                         relevant=protected is not None and episode<=protected.t<now and d*(protected.px-edge)<=0
                         anchor=protected.px if relevant else edge
                         for name,tf_mode in (("M5",300),("M15",900),("H1",3600),("H4",14400)):
-                            cf=frames[tf_mode];when=cf.shift_time
+                            cf=structures[tf_mode];when=cf.shift_time
                             if tf_mode==300 and not (cf.trend==d and when is not None and episode<=when<=now):continue
                             if tf_mode>900 and not (cf.trend==d and when is not None and episode<=when<=now):continue
                             idea={**base,"anchor":anchor,"anchor_kind":"protecting_M15_swing" if relevant else "M15_entry_zone_invalidation",
@@ -465,7 +476,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                     ideas["IB_M15_market"]=dict(d=d,anchor=extreme,anchor_kind="IB_deviation_extreme",entry_limit=x.c,
                         lo=x.c,hi=x.c,zone=z,poi_tf=tf,poi=z.kind,range_low=lo,range_high=hi,
                         fixed_target=(hi if d==1 else lo,"opposite_IB_boundary"),
-                        shift_price=frames[900].shift_close,shift_time=now,setup_utc=b.utc(now))
+                        shift_price=structures[900].shift_close,shift_time=now,setup_utc=b.utc(now))
                     excursion.pop(d,None)
         for model,idea in ideas.items():
             targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,first_tests=first_tests,fixed_target=idea.get("fixed_target"),context_sweep=idea.get("context_sweep"))
@@ -480,9 +491,11 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                 if reason:a.events+=1;a.audit_idea(idea,targets,now);a.reject(reason)
                 else:a.propose(idea,targets,now,x)
     if count!=(end-start)//300:raise ValueError("evaluation coverage")
+    for a in accounts:a.structure_counts=dict(classification_counts)
     return accounts
 
 def self_test():
+    test_protected_structure()
     from types import SimpleNamespace
     f={tf:SimpleNamespace(last={},zones=[]) for tf in b.FRAMES}
     lv=Levels();lv.add(1,102,"internal",False);lv.add(1,106,"external",True);lv.add(1,110,"external2",True)
@@ -569,7 +582,7 @@ def main():
         tp_diagnostics[a.name]={"rr_rejections":len(rejected),"gross_ge_2_net_below_2":sum(x.get("gross_rr",0)>=2 for x in rejected),
                                 "first_major_liquidity_net_ge_2_diagnostic_only":eligible_htf,
                                 "target_types":dict(counts),"examples":rejected[:2]}
-    report={"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
+    report={"structure_classification_counts":full[0].structure_counts,"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
             "period_utc":[b.utc(start),b.utc(end)],"evaluation_m5":(end-start)//300,
             "warmup_days":30,"archive_sha256":pins,"funding_settlements":len(funding),
             "initial_usd":1000,"risk_fraction":.01,"leverage_cap":5,"min_net_rr":2,
@@ -580,6 +593,7 @@ def main():
             "limitations":["OHLC-derived structural proxies; not live OKX replay or full CVD",
                            "nearest external target beyond confirmed M15 pivot; no RR-based target skipping",
                            "session windows Asia 02-08 Warsaw, London 08-10 London, NY 08-11 New York",
+                           "v8 isolates protected swing structure; reversal requires close beyond protected swing, continuation BOS and internal breaks cannot trigger reversal; HTF direction uses same classifier, no new HTF bias filter or RR optimization",
                            "first prospective limit on M15 POI immediately after confirmed M15 shift; expiry three hours; M5 for intrabar execution only",
                            "BE only after FTA test plus opposite closed M15 shift or opposite M5 shift within 0.5R of entry; never after FTA alone or favorable continuation",
                            "fixed 3bp buffer; OB wick touch is not FVG full-fill; structural audit includes rejected setups",
@@ -588,6 +602,13 @@ def main():
                            "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
                            "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
                            "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
+    previous=Path("research/risk-results/summary.json")
+    pointer=Path("research/risk-results/latest.json")
+    if previous.exists() and pointer.exists() and json.loads(pointer.read_text()).get("run_id")=="46171028654":
+        old=json.loads(previous.read_text())
+        report["comparison_v7"]={k:{"trades_before":old["full"][k]["trades"],"trades_after":v["trades"],
+                                    "pnl_usd_before":old["full"][k]["pnl_usd"],"pnl_usd_after":v["pnl_usd"]}
+                                 for k,v in report["full"].items()}
     out=Path("risk-profile-output");out.mkdir(exist_ok=True)
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     (out/"trades.json").write_text(json.dumps({a.name:a.rows for a in full},indent=2,allow_nan=False)+"\n")
