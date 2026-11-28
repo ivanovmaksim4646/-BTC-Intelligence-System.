@@ -17,7 +17,8 @@ from research.runner.inputs import verified_bars, verified_funding
 from research.runner.confirmed_filters import protection_trigger
 from research.runner.protected_structure import ProtectedStructure, self_test as test_protected_structure
 from research.runner.local_context_shift import local_reversal, reaction_reversal, self_test as test_local_shift
-from research.runner.fibonacci_context import FibLeg, MODES as FIB_MODES, context as fib_context, allows as fib_allows, self_test as test_fib
+from research.runner.fibonacci_context import FibLeg, context as fib_context, self_test as test_fib
+from research.runner.impulse_context import Impulse, MODES as FIB_MODES, context as impulse_context, linked_zone, self_test as test_impulse
 
 UTC=ZoneInfo("UTC")
 PL=ZoneInfo("Europe/Warsaw")
@@ -314,6 +315,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
     frames={tf:b.Frame(tf) for tf in b.FRAMES}
     structures={tf:ProtectedStructure() for tf in b.FRAMES}
     fib_legs={tf:FibLeg() for tf in (900,3600,14400,86400)}
+    impulses={tf:Impulse(tf) for tf in fib_legs}
     classification_counts=Counter()
     levels=Levels();filled=set();first_tests={};shift_fresh={};contact_state={};m15_history=deque(maxlen=32)
     touches={1:deque(),-1:deque()}
@@ -373,7 +375,9 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             if tf==900:m15_prev_pivots=list(f.pivots)
             pivot,legacy_event,pattern=f.close(bar,now)
             event=structures[tf].close(bar,now,f.last)
-            if tf in fib_legs:fib_legs[tf].close(bar,now,event)
+            if tf in fib_legs:
+                fib_legs[tf].close(bar,now,event)
+                impulses[tf].close(bar,now,event,pivot)
             if eligible:
                 if event:classification_counts[f"{tf}:{event['kind']}"]+=1
                 if legacy_event:classification_counts[f"{tf}:legacy_shift"]+=1
@@ -427,7 +431,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             # Each strategy selects the newest eligible POI, independent of RR.
             # A matching head must actually overlap the selected zone and
             # belong to its reaction episode, not simply occur near any POI.
-            def select(kind):
+            def select(kind,mode):
                 fn=local_reversal if kind=="qm" else reaction_reversal
                 for touch_at,tf,z,episode in sorted(valid,key=lambda v:(v[0],v[1]),reverse=True):
                     ev=fn(d,bar,prior,m15_prev_pivots,episode)
@@ -436,9 +440,15 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                     hb=next((v for v in prior if v.t==head.t),None)
                     if hb is None or not b.overlap(hb,z) or touch_at>=head.t+900:continue
                     if not (episode<=head.t+899 and touch_at>=episode):continue
-                    local=next((q for q in reversed(f.zones) if q.side==d and q.kind in ALLOWED_POI
-                                and q not in filled and (900,q) not in first_tests and episode<=q.born<=now and now-q.born<=1800),None)
-                    if local is None:continue
+                    lineage=None
+                    if mode=="impulse":
+                        selected=linked_zone(d,head,bar,prior,f.zones,filled,first_tests,now,ALLOWED_POI)
+                        if selected is None:continue
+                        local,lineage=selected
+                    else:
+                        local=next((q for q in reversed(f.zones) if q.side==d and q.kind in ALLOWED_POI
+                                    and q not in filled and (900,q) not in first_tests and episode<=q.born<=now and now-q.born<=1800),None)
+                        if local is None:continue
                     entry=local.hi if d==1 else local.lo
                     contextual_sweep=sweep if sweep and episode-900<=sweep["close"]<=now else None
                     base=dict(d=d,entry_limit=entry,lo=local.lo,hi=local.hi,zone=z,local_zone=local,
@@ -451,33 +461,35 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                               htf_bias={str(k):structures[k].trend for k in (3600,14400,86400)},
                               context_sweep=contextual_sweep,setup_utc=b.utc(now),
                               session_context=active_sessions(now))
+                    if lineage is not None:base["impulse_zone_lineage"]=lineage
                     return base,ev,episode
                 return None
-            if displacement:
-                q=select("qm")
-                if q:
-                    base,ev,episode=q;head=ev["head"]
-                    ideas["QM_M15"]={**base,"anchor":head.px,"anchor_kind":"confirmed_M15_QM_head",
-                                     "anchor_at":b.utc(head.t),
-                                     "qm_pivots":[ev[k]._asdict() for k in ("shoulder","pivot","head")]}
-                    classification_counts["900:local_qm_context"]+=1
-                of=select("of")
-                if of and structures[3600].trend==d:
-                    base,ev,episode=of;head=ev["head"];local=base["local_zone"]
-                    edge=local.lo if d==1 else local.hi
-                    relevant=d*(head.px-edge)<=0
-                    anchor=head.px if relevant else edge
-                    classification_counts["900:local_of_context"]+=1
-                    for name,tf_mode in (("M5",300),("M15",900),("H1",3600),("H4",14400)):
-                        cf=structures[tf_mode];when=cf.shift_time
-                        if tf_mode==300 and not (cf.trend==d and when is not None and episode<=when<=now):continue
-                        if tf_mode>900 and not (cf.trend==d and when is not None and episode<=when<=now):continue
-                        idea={**base,"anchor":anchor,"anchor_kind":"protecting_M15_swing" if relevant else "M15_entry_zone_invalidation",
-                              "anchor_at":b.utc(head.t if relevant else local.born),"confirmation_tf":tf_mode}
-                        ideas[f"OF_{name}_base"]=dict(idea)
-                        reaction=[v for v in prior[-12:]+[bar] if episode<=v.t+900<=now]
-                        weak=any(v.v>0 and d*(2*v.buy-v.v)/v.v<=-.10 and d*(v.c-(v.h+v.l)/2)>0 for v in reaction)
-                        if weak:ideas[f"OF_{name}_weak"]=dict(idea)
+            for mode in FIB_MODES:
+                if displacement:
+                    q=select("qm",mode)
+                    if q:
+                        base,ev,episode=q;head=ev["head"]
+                        ideas[("QM_M15",mode)]={**base,"anchor":head.px,"anchor_kind":"confirmed_M15_QM_head",
+                                         "anchor_at":b.utc(head.t),
+                                         "qm_pivots":[ev[k]._asdict() for k in ("shoulder","pivot","head")]}
+                        classification_counts[f"900:local_qm_context:{mode}"]+=1
+                    of=select("of",mode)
+                    if of and structures[3600].trend==d:
+                        base,ev,episode=of;head=ev["head"];local=base["local_zone"]
+                        edge=local.lo if d==1 else local.hi
+                        relevant=d*(head.px-edge)<=0
+                        anchor=head.px if relevant else edge
+                        classification_counts[f"900:local_of_context:{mode}"]+=1
+                        for name,tf_mode in (("M5",300),("M15",900),("H1",3600),("H4",14400)):
+                            cf=structures[tf_mode];when=cf.shift_time
+                            if tf_mode==300 and not (cf.trend==d and when is not None and episode<=when<=now):continue
+                            if tf_mode>900 and not (cf.trend==d and when is not None and episode<=when<=now):continue
+                            idea={**base,"anchor":anchor,"anchor_kind":"protecting_M15_swing" if relevant else "M15_entry_zone_invalidation",
+                                  "anchor_at":b.utc(head.t if relevant else local.born),"confirmation_tf":tf_mode}
+                            ideas[(f"OF_{name}_base",mode)]=dict(idea)
+                            reaction=[v for v in prior[-12:]+[bar] if episode<=v.t+900<=now]
+                            weak=any(v.v>0 and d*(2*v.buy-v.v)/v.v<=-.10 and d*(v.c-(v.h+v.l)/2)>0 for v in reaction)
+                            if weak:ideas[(f"OF_{name}_weak",mode)]=dict(idea)
             # IB: local reaction shift after the recorded deviation, before
             # market entry. Original range boundary and stop extreme remain.
             if bounds and d in excursion:
@@ -487,17 +499,19 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                     ev=reaction_reversal(d,bar,prior,m15_prev_pivots,excursion_at[d])
                     if (ev and z in frames[tf].zones and z not in filled and
                         (ev["head"].px<lo if d==1 else ev["head"].px>hi)):
-                        ideas["IB_M15_market"]=dict(d=d,anchor=extreme,anchor_kind="IB_deviation_extreme",entry_limit=bar.c,
+                        ib_idea=dict(d=d,anchor=extreme,anchor_kind="IB_deviation_extreme",entry_limit=bar.c,
                             lo=bar.c,hi=bar.c,zone=z,poi_tf=tf,poi=z.kind,range_low=lo,range_high=hi,
                             fixed_target=(hi if d==1 else lo,"opposite_IB_boundary"),broken_pivot=ev["pivot"].px,
                             local_head=ev["head"]._asdict(),structure_kind=ev["kind"],
                             external_event=st.latest["kind"] if st.latest else "no_new_event",
                             htf_bias={str(k):structures[k].trend for k in (3600,14400,86400)},
                             shift_price=bar.c,shift_time=now,setup_utc=b.utc(now))
+                        for mode in FIB_MODES:ideas[("IB_M15_market",mode)]=dict(ib_idea)
                         classification_counts["900:local_ib_context"]+=1
                         excursion.pop(d,None);excursion_at.pop(d,None)
-        for model,idea in ideas.items():
-            idea["fibonacci"]=fib_context(fib_legs,idea,now)
+        for (model,mode),idea in ideas.items():
+            if mode=="control":idea["fibonacci"]=fib_context(fib_legs,idea,now)
+            else:idea["impulse_context"]=impulse_context(impulses,idea,now)
             # Local shifts are evaluated at their own close. No future
             # freshness state is used; external event snapshots not required.
             targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,
@@ -505,10 +519,8 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                 fixed_target=idea.get("fixed_target"),context_sweep=idea.get("context_sweep"))
             if reason=="shift_inside_active_fta":reason="shift_inside_fresh_fta"
             for a in accounts:
-                if a.model!=model or not a.idle():continue
+                if a.model!=model or a.fib_mode!=mode or not a.idle():continue
                 if reason:a.events+=1;a.audit_idea(idea,targets,now);a.reject(reason)
-                elif not fib_allows(a.fib_mode,idea["fibonacci"]):
-                    a.events+=1;a.audit_idea(idea,targets,now);a.reject("fibonacci_"+a.fib_mode+"_not_confirmed")
                 else:a.propose(idea,targets,now,x)
     if count!=(end-start)//300:raise ValueError("evaluation coverage")
     for a in accounts:a.structure_counts=dict(classification_counts)
@@ -518,6 +530,7 @@ def self_test():
     test_protected_structure()
     test_local_shift()
     test_fib()
+    test_impulse()
     from types import SimpleNamespace
     f={tf:SimpleNamespace(last={},zones=[]) for tf in b.FRAMES}
     lv=Levels();lv.add(1,102,"internal",False);lv.add(1,106,"external",True);lv.add(1,110,"external2",True)
@@ -647,15 +660,22 @@ def main():
                            "FTA selected at order placement; frozen TP and SL; pre-entry FTA touch retains the pending limit; final TP before fill invalidates; post-fill FTA touch alone never moves BE",
                            "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
                            "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
-                           "Fib research modes: control=FTA fix only; PD=entry and head in aligned parent POI range retracement .5–1; OTE=PD entry plus head .618–.786 and parent POI overlaps OTE. Anchor extremes use closed candles before head. No future pivots or timeframe shopping. All modes require existing M15 confirmation and risk rules.",
+                           "v11 control unchanged from v10; impulse mode selects a still-fresh M15 zone whose creation source belongs to the confirmed head-to-neckline impulse; nearest prospective edge, no RR selection. IB unchanged. Fibonacci at head and shift is descriptive only, no mandatory filter. HTF structure, POI touch requirements, sessions, SL/TP and pending/BE policies retained.",
                            "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
     previous=Path("research/risk-results/summary.json")
     pointer=Path("research/risk-results/latest.json")
-    if previous.exists() and pointer.exists() and json.loads(pointer.read_text()).get("run_id")=="46173870583":
+    if previous.exists() and pointer.exists() and json.loads(pointer.read_text()).get("run_id")=="46178053172":
         old=json.loads(previous.read_text())
-        report["comparison_v9"]={k:{"trades_before":old["full"][k]["trades"],"trades_after":v["trades"],
+        report["comparison_v10"]={k:{"trades_before":old["full"][k]["trades"],"trades_after":v["trades"],
                                     "pnl_usd_before":old["full"][k]["pnl_usd"],"pnl_usd_after":v["pnl_usd"]}
                                  for k,v in report["full"].items() if k in old["full"]}
+        # Exact control parity for all replay windows; fail on inadvertent changes.
+        for window_key in ("full","train","holdout","stress_fee7_slip3"):
+            for k,v in report[window_key].items():
+                if v["fib_mode"]!="control":continue
+                for field in ("trades","outcomes","pnl_usd","net_r","rejections"):
+                    assert v[field]==old[window_key][k][field], (window_key,k,field,v[field],old[window_key][k][field])
+        report["v10_control_parity"]="exact"
     out=Path("risk-profile-output");out.mkdir(exist_ok=True)
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     (out/"trades.json").write_text(json.dumps({a.name:a.rows for a in full},indent=2,allow_nan=False)+"\n")
