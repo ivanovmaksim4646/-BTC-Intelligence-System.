@@ -16,7 +16,6 @@ class ProtectedStructure:
         self.shift_close=None
         self.last_seen={}
         self.last_break={}
-        self.events=[]
         self.latest=None
 
     def close(self,bar,now,last):
@@ -30,7 +29,7 @@ class ProtectedStructure:
             d=-self.trend;p=self.protected
             if d*(bar.c-p.px)>0:
                 q=self.last_seen.get(-d)
-                if q is None or q.t<=p.t:
+                if q is None or q.t<=p.t or self.last_break.get(-d)==q.t:
                     # No valid new protecting swing yet; do not infer one.
                     self.latest={"kind":"unprotected_break","direction":d,"pivot":p,"close":now}
                     self.trend=0;self.protected=None;self.external=None
@@ -48,14 +47,14 @@ class ProtectedStructure:
             self.last_break[d]=p.t
             q=self.last_seen.get(-d)
             if self.trend==0:
-                if q is None or q.t>=now:continue
+                if q is None or q.t>=now or self.last_break.get(-d)==q.t:continue
                 self.trend=d;self.protected=q;self.external=p
                 self.latest={"kind":"initial_break","direction":d,"pivot":p,"protected":q,"close":now}
                 return self.latest
             if d==self.trend and self.external is not None and d*(p.px-self.external.px)>0:
                 # The pullback must be later than the previous broken
                 # external swing and improve (never loosen) protection.
-                if q is not None and self.external.t<q.t<now and d*(q.px-self.protected.px)>0:
+                if q is not None and self.external.t<q.t<now and self.last_break.get(-d)!=q.t and d*(q.px-self.protected.px)>0:
                     self.protected=q
                 self.external=p
                 self.latest={"kind":"continuation_bos","direction":d,"pivot":p,"protected":self.protected,"close":now}
@@ -76,16 +75,17 @@ def self_test():
     e=event(8100,106,h2,l2)
     assert e["kind"]=="internal_break" and s.trend==1 and s.protected==l
     # Fresh external continuation promotes the higher protecting low.
-    e=event(9000,116,h2,l2)
+    l2=p(-1,105,8100)
+    e=event(11700,116,h2,l2)
     assert e["kind"]=="continuation_bos" and s.protected==l2
     # Wick below protected level with close above cannot shift.
-    e=s.close(b.Bar(9900,110,111,106,108,1,.5),10800,{1:h2,-1:l2})
+    e=s.close(b.Bar(12600,110,111,104,108,1,.5),13500,{1:h2,-1:l2})
     assert s.trend==1 and (e is None or e["kind"]!="reversal_shift")
     # Later confirmed swing supports the new reversed structure.
-    h3=p(1,118,10800);l3=p(-1,109,11700)
-    e=event(14400,106,h3,l3)
+    h3=p(1,118,13500);l3=p(-1,109,14400)
+    e=event(18000,104,h3,l3)
     assert e["kind"]=="reversal_shift" and s.trend==-1 and s.protected==h3 and s.shift_pivot==l2
-    e=event(15300,105,h3,l3)
+    e=event(18900,103,h3,l3)
     assert e is None or e["kind"]!="reversal_shift"
     # Mirror symmetry for SHORT continuation and reversal.
     s=ProtectedStructure()
@@ -93,9 +93,9 @@ def self_test():
     assert e["kind"]=="initial_break" and s.trend==-1
     e=event(8100,104,p(1,103,5400),p(-1,95,4500))
     assert e["kind"]=="internal_break" and s.trend==-1
-    e=event(9000,94,p(1,103,5400),p(-1,95,4500))
-    assert e["kind"]=="continuation_bos" and s.protected.px==103
-    e=event(14400,104,p(1,101,11700),p(-1,90,10800))
+    e=event(11700,94,p(1,105,8100),p(-1,95,4500))
+    assert e["kind"]=="continuation_bos" and s.protected.px==105
+    e=event(18000,106,p(1,101,14400),p(-1,90,13500))
     assert e["kind"]=="reversal_shift" and s.trend==1
 
 if __name__=="__main__":
