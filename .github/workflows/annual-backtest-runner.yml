@@ -1,7 +1,7 @@
-name: Protected swing structure comparison v8
+name: Local versus external M15 structural audit
 on:
   push:
-    branches: [research/protected-structure-v8]
+    branches: [research/local-vs-external-audit-v1]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/protected-structure-v8'
+    if: github.ref == 'refs/heads/research/local-vs-external-audit-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -36,27 +36,13 @@ jobs:
             btc-um-m5-v1-${{ hashFiles('research/baseline/checksums.json') }}-
       - name: Research regression tests
         run: python -m unittest discover -s tests -p 'test_research_runner.py' -v
-      - name: Replay verified archives
-        run: python -m research.runner.risk_profile_replay
-      - name: Show result and input revision
+      - name: Compare exact historical candidate closes
+        run: python -m research.runner.local_external_audit
+      - name: Publish audit
         run: |
-          echo "Input commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          cat risk-profile-output/summary.json >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: btc-research-${{ github.run_id }}-${{ github.run_attempt }}
-          path: risk-profile-output/
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish tables for GitHub connector
-        run: |
-          mkdir -p research/risk-results
-          cp risk-profile-output/summary.json research/risk-results/summary.json
-          cp risk-profile-output/structural-audit.json research/risk-results/structural-audit.json
-          cp risk-profile-output/trades.json research/risk-results/trades.json
-          python -c 'import json,os; from pathlib import Path; Path("research/risk-results/latest.json").write_text(json.dumps({"input_commit":os.environ["GITHUB_SHA"],"run_id":os.environ["GITHUB_RUN_ID"]},indent=2)+"\n")'
+          cat research/local-vs-external/summary.json >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/risk-results/
-          git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/protected-structure-v8
+          git add research/local-vs-external/summary.json research/local-vs-external/classified.json
+          git commit -m "data: publish local versus external M15 structural audit"
+          git push origin HEAD:research/local-vs-external-audit-v1
