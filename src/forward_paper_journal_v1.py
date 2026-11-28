@@ -32,14 +32,25 @@ def admit(preview,rows,now,enabled=False):
     return {"id":ident,"source":VENUE,"direction":d,"issued_at_utc":now.isoformat(),"eligible_from":start,"expires_at":start+900,"entry":e,"stop_loss":s,"take_profit":t,"cost_bps":c,"quantity_btc":qty,"risk_usd":qty*risk,"status":"pending","paper_only":True,"last_processed":start-300,
             **({"episode_id":episode} if episode is not None else {}),
             **({"fta":fta,"fta_kind":p.get("fta_kind"),"management":p["management"],"active_stop_loss":s,"be_trigger":None} if managed else {})}
-def favorable_shift(bars,i,fill_bar,direction):
-    # At close only. Do not compute a shift across a missing M5 interval.
-    recent=bars[max(0,i-119):i+1]
+def opposing_shift(bars,i,fill_bar,direction,tf):
+    # Closed, contiguous source only; aggregate complete UTC-aligned M15.
+    recent=bars[max(0,i-359):i+1]
     if len(recent)<12 or any(not check_bar(b) for b in recent):return False
     if any(v["t"]-u["t"]!=300 for u,v in zip(recent,recent[1:])):return False
     if recent[-1]["t"]<=fill_bar:return False
-    event=fresh_structure_break(recent,"5m")
-    return bool(event and event.get("kind")==("bullish_shift_candidate" if direction=="long" else "bearish_shift_candidate"))
+    if tf=="15m":
+        if (recent[-1]["t"]+300)%900:return False
+        groups=[]
+        for j in range(len(recent)-2):
+            a,c,z=recent[j:j+3]
+            if a["t"]%900:continue
+            groups.append({"t":a["t"],"o":a["o"],"h":max(x["h"] for x in (a,c,z)),
+                           "l":min(x["l"] for x in (a,c,z)),"c":z["c"]})
+        recent=groups
+        if len(recent)<12:return False
+    elif tf!="5m":return False
+    event=fresh_structure_break(recent,tf)
+    return bool(event and event.get("kind")==("bearish_shift_candidate" if direction=="long" else "bullish_shift_candidate"))
 
 def advance(row,bars,now):
     r=dict(row)
@@ -62,10 +73,12 @@ def advance(row,bars,now):
             if t>=r["expires_at"]:
                 r["status"]="expired";return r
             entry_hit=b["l"]<=e<=b["h"]
-            if managed and not entry_hit and (fta_hit or stop):
-                r.update(status="cancelled",cancel_reason="fta_before_entry" if fta_hit else "stop_before_entry");return r
-            if not entry_hit:continue
-            if stop or target or fta_hit:
+            if not entry_hit:
+                if target or stop:
+                    r.update(status="cancelled",cancel_reason="target_before_entry" if target else "stop_before_entry");return r
+                if fta_hit:r.setdefault("pre_entry_fta_bar",t)
+                continue
+            if stop or target:
                 r["status"]="censored_entry_bar";return r
             r["status"]="open";r["fill_bar"]=t;continue
         if stop and target:
@@ -81,7 +94,15 @@ def advance(row,bars,now):
         if managed and not r.get("be_trigger"):
             # Move to nominal entry only from the NEXT candle. Costs still
             # count; a gap through entry is a loss, not an assumed BE fill.
-            trigger="fta_test" if fta_hit else ("m5_shift" if favorable_shift(bars,i,r["fill_bar"],r["direction"]) and (b["c"]>e if long else b["c"]<e) else None)
+            if fta_hit:r.setdefault("post_entry_fta_bar",t)
+            if "post_entry_fta_bar" not in r:continue
+            if not (b["c"]>e if long else b["c"]<e):continue
+            distance=abs(r["fta"]-e)/abs(e-r["stop_loss"])
+            trigger=None
+            if (t+300)%900==0 and opposing_shift(bars,i,r["fill_bar"],r["direction"],"15m"):
+                trigger="opposing_m15_shift_after_fta"
+            elif distance<=.5 and opposing_shift(bars,i,r["fill_bar"],r["direction"],"5m"):
+                trigger="opposing_m5_shift_near_fta"
             if trigger:
                 r.update(active_stop_loss=e,be_trigger=trigger,be_effective_from=t+300)
     return r
