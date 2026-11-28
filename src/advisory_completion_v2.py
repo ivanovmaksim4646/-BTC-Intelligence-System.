@@ -10,10 +10,11 @@ from src.market_breadth_macro_v1 import fetch
 from src.report_feed import timestamp
 from src.advisory_events_v1 import btc_reaction
 from src.advisory_context_v1 import Tables
+from src.okx_rest_pagination_probe import request
 DATA=Path("data")
 OUTPUT=DATA/"BTC-advisory-completion-v2.json"
 BLS={"CPI":"cpi","NFP_UNEMPLOYMENT":"empsit","PPI":"ppi"}
-BOOTSTRAP=[("CPI","2026-11-10T13:30:00+00:00"),("NFP_UNEMPLOYMENT","2026-11-06T13:30:00+00:00"),("PPI","2026-11-13T13:30:00+00:00")]
+BOOTSTRAP=[("CPI","2026-11-10T13:30:00+00:00"),("NFP_UNEMPLOYMENT","2026-11-06T13:30:00+00:00"),("PPI","2026-11-13T13:30:00+00:00"),("GDP","2026-11-25T13:30:00+00:00"),("PERSONAL_INCOME_PCE","2026-11-25T13:30:00+00:00"),("FOMC","2026-10-28T18:00:00+00:00")]
 SOURCES={k:"https://swolecharts.com/api/series/cvd?base=BTC&type="+k+"&range=6h&step=5m" for k in ("spot","perp")}
 def read(name):
     try:return json.loads((DATA/name).read_text())
@@ -201,12 +202,74 @@ def vintage_actual(row,now):
     with ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(load,specs))
     row["vintage_errors"]={k:e for k,v,e in results if e}
     return {k:v for k,v,e in results if v}
+HISTORICAL_RELEASES={
+ ("GDP","2026-11-25T13:30:00+00:00"):"https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
+ ("PERSONAL_INCOME_PCE","2026-11-25T13:30:00+00:00"):"https://www.bea.gov/news/2026/personal-income-and-outlays-October-2026",
+ ("FOMC","2026-10-28T18:00:00+00:00"):"https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"}
+def fed_statement(html,row,now,url):
+    release=timestamp(row["release_at_utc"]);local=release.astimezone(ZoneInfo("America/New_York"))
+    s=visible(html)
+    if f"{local.strftime('%B')} {local.day}, {local.year}" not in s or "Federal Reserve issues FOMC statement" not in s:return {}
+    if not re.search(r"For release at 2:00 p\.m\.\s+E[DS]T",s,re.I):return {}
+    m=re.search(r"target range for the federal funds rate (?:at|to|of)\s+(\d+(?:[.-]\d+)?(?:/\d+)?)\s+to\s+(\d+(?:[.-]\d+)?(?:/\d+)?)\s+percent",s,re.I)
+    if not m:return {}
+    def rate(x):
+        if "/" in x:
+            a,b=x.split("/")
+            if "-" in a:
+                whole,n=a.split("-");return float(whole)+float(n)/float(b)
+            return float(a)/float(b)
+        return float(x)
+    low,high=rate(m[1]),rate(m[2])
+    if not 0<=low<high<=25 or high-low>1:return {}
+    return {"Federal Funds target upper bound":{"series":"Federal Funds target upper bound","period":local.date().isoformat(),
+      "unit":"pct_rate","value":high,"target_lower_pct":low,"source_url":url,"release_at_utc":release.isoformat(),
+      "observed_at_utc":now.isoformat(),"first_release_verified":True}}
+def official_bea_actual(html,row,now,url):
+    release=timestamp(row["release_at_utc"]);local=release.astimezone(ZoneInfo("America/New_York"))
+    s=visible(html);date=f"{local.strftime('%B')} {local.day}, {local.year}"
+    if date not in s or not re.search(r"RELEASE AT 8:30 a\.m\. E[DS]T",s,re.I):return {}
+    def record(title,period,unit,val,prev=None,**extra):
+        return {"series":title,"period":period,"unit":unit,"value":val,"previous_official":prev,
+        "release_at_utc":release.isoformat(),"observed_at_utc":now.isoformat(),"source_url":url,"first_release_verified":True,**extra}
+    if row["category"]=="GDP":
+        head=re.search(r"GDP\s*\((Advance|Second|Third) Estimate\).*?([1-4])(?:st|nd|rd|th) Quarter (20\d\d)",s,re.I)
+        m=re.search(r"Real gross domestic product\s*\(GDP\)\s*(increased|decreased) at an annual rate of ([\d.]+) percent",s,re.I)
+        if not head or not m:return {}
+        x=float(m[2])*(-1 if m[1].lower()=="decreased" else 1)
+        previous=None
+        if head[1].lower()!="advance":
+            parser=Tables();parser.feed(html)
+            for _,r in parser.rows:
+                if len(r)==3 and r[0].strip().lower()=="real gdp" and number(r[-1])==x:
+                    previous=number(r[-2]);break
+        return {"Real GDP q/q annualized":record("Real GDP q/q annualized",f"{head[3]}-Q{head[2]}","pct_saar",x,previous,estimate_stage=head[1].lower())}
+    head=re.search(r"Personal Income and Outlays,\s*([A-Za-z]+) (20\d\d)",s,re.I)
+    if not head:return {}
+    month=next((i for i,n in enumerate(calendar.month_name) if n.lower()==head[1].lower()),None)
+    if not month:return {}
+    period=f"{head[2]}-{month:02}"
+    m=re.search(r"From the preceding month, the PCE price index.{0,220}?Excluding food and energy, the PCE price index (?:also )?(increased|decreased) ([\d.]+) percent",s,re.I)
+    if m:return {"Core PCE Price Index m/m":record("Core PCE Price Index m/m",period,"pct_mom",float(m[2])*(-1 if m[1].lower()=="decreased" else 1))}
+    return {}
+def historical_reaction(row,now):
+    release=timestamp(row["release_at_utc"])
+    if not release or (now-release).total_seconds()<3600:return None
+    t=int(release.timestamp())
+    data=request("market/history-candles",{"instId":"BTC-USDT-SWAP","bar":"5m","after":str((t+3600)*1000),"limit":"20"})
+    bars=[]
+    for r in data:
+        if len(r)<9 or r[8]!="1":continue
+        stamp=int(r[0])
+        if stamp%300000 or not (t-300)*1000<=stamp<(t+3600)*1000:continue
+        bars.append(dict(t=stamp//1000,o=float(r[1]),h=float(r[2]),l=float(r[3]),c=float(r[4])))
+    return btc_reaction(row,{"source":"OKX BTC-USDT-SWAP","status":"verified","timeframes":{"5m":{"status":"ok","bars":bars}}},now)
 def macro(previous,now):
     prior=previous.get("macro_ledger",[])
     feed=read("BTC-report-feed.json");events=list((feed.get("economic_calendar") or {}).get("events") or [])
     for name in ("BTC-official-bls-fed-calendar-v1.json","BTC-official-bea-calendar-v1.json"):
         events.extend(read(name).get("events",[]))
-    for k,t in BOOTSTRAP:events.append({"category":k,"release_at_utc":t,"classification":"official_published_schedule_only","source_url":"https://www.bls.gov/news.release/"})
+    for k,t in BOOTSTRAP:events.append({"category":k,"release_at_utc":t,"classification":"official_published_schedule_only","source_url":HISTORICAL_RELEASES.get((k,t),"https://www.bls.gov/news.release/")})
     current=read("BTC-advisory-events-v1.json")
     rows=ledger(prior,events,current.get("forecasts",[]),now)
     candles=read("BTC-okx-futures-candles.json")
@@ -220,10 +283,26 @@ def macro(previous,now):
             if row["category"] in BLS:
                 try:row["actuals"]=bls_actual(fetch(archive_url(row)),row,now)
                 except Exception as e:row["actual_error"]=type(e).__name__
+            if row["category"]=="FOMC":
+                url="https://www.federalreserve.gov/newsevents/pressreleases/monetary"+t.astimezone(ZoneInfo("America/New_York")).strftime("%Y%m%d")+"a.htm"
+                try:row["actuals"]=fed_statement(fetch(url),row,now,url)
+                except Exception as e:row["actual_error"]=type(e).__name__
+            if row["category"] in ("GDP","PERSONAL_INCOME_PCE"):
+                url=HISTORICAL_RELEASES.get((row["category"],row["release_at_utc"]))
+                if url:
+                    try:row["actuals"]=official_bea_actual(fetch(url),row,now,url)
+                    except Exception as e:row["actual_error"]=type(e).__name__
             if not row["actuals"]:row["actuals"]=vintage_actual(row,now)
         if row["reaction"] is None or len(row["reaction"].get("windows",{}))<3:
             reaction=btc_reaction(row,candles,now)
             if len(reaction.get("windows",{}))>len((row["reaction"] or {}).get("windows",{})):row["reaction"]=reaction
+            retry=timestamp(row.get("last_reaction_attempt_utc"))
+            if (now-t).total_seconds()>=3600 and (now-t).days<=35 and len((row["reaction"] or {}).get("windows",{}))<3 and (not retry or (now-retry).total_seconds()>=21600):
+                row["last_reaction_attempt_utc"]=now.isoformat()
+                try:
+                    recovered=historical_reaction(row,now)
+                    if recovered and len(recovered.get("windows",{}))>len((row["reaction"] or {}).get("windows",{})):row["reaction"]=recovered
+                except Exception as e:row["reaction_error"]=type(e).__name__
         for title,actual in row["actuals"].items():
             f=row["forecasts"].get(title,{})
             forecast=forecast_value(f.get("forecast"),actual["unit"])
@@ -273,6 +352,6 @@ def main():
         "Forecast not published before release cannot be reconstructed as known in advance. Missing reaction bars remain unknown."]}
     tmp=OUTPUT.with_suffix(".tmp");tmp.write_text(json.dumps(out,allow_nan=False));tmp.replace(OUTPUT)
     print("completion",json.dumps({"flow":{k:{x:y for x,y in v.items() if x!="windows"} for k,v in flow.items()},
-       "actuals":[{"event":r["category"],"date":r["release_at_utc"],"metrics":{k:v["value"] for k,v in r["actuals"].items()},"error":r.get("actual_error")} for r in rows if timestamp(r["release_at_utc"])<=now],
+       "actuals":[{"event":r["category"],"date":r["release_at_utc"],"metrics":{k:v["value"] for k,v in r["actuals"].items()},"reaction_windows":sorted((r["reaction"] or {}).get("windows",{})),"error":r.get("actual_error")} for r in rows if timestamp(r["release_at_utc"])<=now],
        "market_days":len(hist),"visual":visual["status"]}))
 if __name__=="__main__":main()

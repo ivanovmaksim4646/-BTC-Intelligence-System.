@@ -60,3 +60,25 @@ class CompletionTests(unittest.TestCase):
         self.assertEqual(a["nonzero_cells"],4)
         raw["cells"]=base64.b64encode(bytes([1])).decode()
         self.assertEqual(swole(raw,"heatmap",self.now)["status"],"invalid_encoded_grid")
+
+    def test_recovery_guard(self):
+        from src.advisory_recovery_guard_v1 import refresh_needed,NAMES
+        docs={k:dict(classification="advisory_only",generated_at_utc=self.now.isoformat()) for k in NAMES}
+        self.assertFalse(refresh_needed("workflow_run",docs,self.now))
+        self.assertTrue(refresh_needed("workflow_run",docs,self.now+dt.timedelta(minutes=10)))
+        self.assertTrue(refresh_needed("push",docs,self.now))
+        del docs["completion"]
+        self.assertTrue(refresh_needed("schedule",docs,self.now))
+
+    def test_fomc_official_fraction(self):
+        from src.advisory_completion_v2 import fed_statement
+        row=dict(category="FOMC",release_at_utc="2026-10-28T18:00:00+00:00")
+        a=fed_statement("October 28, 2026 Federal Reserve issues FOMC statement For release at 2:00 p.m. EDT The Committee decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent.",row,self.now,"official")
+        self.assertEqual(a["Federal Funds target upper bound"]["target_lower_pct"],3.75)
+        self.assertEqual(a["Federal Funds target upper bound"]["value"],4)
+    def test_gdp_official(self):
+        from src.advisory_completion_v2 import official_bea_actual
+        row=dict(category="GDP",release_at_utc="2026-11-25T13:30:00+00:00")
+        a=official_bea_actual("RELEASE AT 8:30 a.m. EST, Wednesday, November 25, 2026 GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2026 Real gross domestic product (GDP) increased at an annual rate of 4.3 percent.",row,self.now,"official")
+        self.assertEqual(a["Real GDP q/q annualized"]["value"],4.3)
+        self.assertEqual(a["Real GDP q/q annualized"]["estimate_stage"],"second")
