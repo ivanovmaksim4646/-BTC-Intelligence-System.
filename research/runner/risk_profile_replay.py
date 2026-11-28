@@ -407,13 +407,14 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             # Fixed, disclosed displacement proxy; not optimized on returns.
             displacement=(body>0 and body>=median(abs(v.c-v.o) for v in prior[-5:])
                           and d*(bar.c-(bar.h+bar.l)/2)>0)
-            valid=[v for v in touches[d] if v[0]+300<=now and v[2] in frames[v[1]].zones and v[2] not in filled]
+            valid=[v for v in touches[d] if v[0]+300<=now and v[2] in frames[v[1]].zones and v[2] not in filled
+                   and contact_state.get((v[1],v[2]),{}).get("episode")==v[3]]
             sweep=levels.sweeps[d]
             hit_zone=max(valid,key=lambda v:(v[0],v[1]),default=None)
             if displacement and hit_zone:
                 touch_at,tf,z,episode=hit_zone
                 local=next((q for q in reversed(f.zones) if q.side==d and q.kind in ALLOWED_POI
-                            and q not in filled and episode<=q.born<=now and now-q.born<=1800),None)
+                            and q not in filled and (900,q) not in first_tests and episode<=q.born<=now and now-q.born<=1800),None)
                 if local:
                     entry=local.hi if d==1 else local.lo
                     edge=local.lo if d==1 else local.hi
