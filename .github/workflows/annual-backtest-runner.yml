@@ -1,7 +1,7 @@
-name: Protected swing structure comparison v8
+name: POI-local M15 shift comparison v9
 on:
   push:
-    branches: [research/protected-structure-v8]
+    branches: [research/local-context-shift-v9]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/protected-structure-v8'
+    if: github.ref == 'refs/heads/research/local-context-shift-v9'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -59,4 +59,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/risk-results/
           git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/protected-structure-v8
+          git push origin HEAD:research/local-context-shift-v9
