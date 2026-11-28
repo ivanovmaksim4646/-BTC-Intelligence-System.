@@ -29,38 +29,52 @@ class Tests(unittest.TestCase):
         p["paper_signal"].update(direction=direction,management="fta_or_ltf_shift_be_v1",fta=101 if direction=="long" else 99,episode_id="test-episode")
         if direction=="short":p["paper_signal"].update(stop_loss=101,take_profit=96)
         return p
-    def test_fta_moves_stop_next_bar_and_be_costs(self):
+    def test_fta_alone_does_not_move_stop(self):
+        r=admit(self.managed(),[],NOW,True);t=r["eligible_from"]
+        bars=[{"t":t,"o":100,"h":100.5,"l":99.5,"c":100.2},
+              {"t":t+300,"o":100.2,"h":101.2,"l":99.8,"c":100.5}]
+        active=advance(r,bars,NOW+dt.timedelta(minutes=15))
+        self.assertEqual(active["active_stop_loss"],99)
+        self.assertEqual(active["post_entry_fta_bar"],t+300)
+        self.assertIsNone(active["be_trigger"])
+    def test_fta_then_opposing_m15_moves_stop_next_bar(self):
+        from unittest.mock import patch
         r=admit(self.managed(),[],NOW,True);t=r["eligible_from"]
         bars=[{"t":t,"o":100,"h":100.5,"l":99.5,"c":100.2},
               {"t":t+300,"o":100.2,"h":101.2,"l":99.8,"c":100.5},
               {"t":t+600,"o":100.5,"h":100.8,"l":99.9,"c":100}]
-        active=advance(r,bars[:2],NOW+dt.timedelta(minutes=15))
+        with patch("src.forward_paper_journal_v1.opposing_shift",return_value=True):
+            active=advance(r,bars[:2],NOW+dt.timedelta(minutes=15))
         self.assertEqual(active["active_stop_loss"],100)
-        self.assertEqual(active["stop_loss"],99)
+        self.assertEqual(active["be_trigger"],"opposing_m15_shift_after_fta")
         self.assertEqual(active["be_effective_from"],t+600)
         result=advance(active,bars,NOW+dt.timedelta(minutes=20))
         self.assertEqual(result["status"],"be")
         self.assertLess(result["pnl_usd"],0)
         self.assertEqual(stats([result])["be"],1)
-        self.assertIsNone(stats([result])["win_rate_pct"])
-        self.assertLess(stats([result])["equity_usd"],1000)
-    def test_short_fta_and_gap_beyond_be(self):
-        r=admit(self.managed("short"),[],NOW,True);t=r["eligible_from"]
-        bars=[{"t":t,"o":100,"h":100.5,"l":99.5,"c":99.8},
-              {"t":t+300,"o":99.8,"h":100.2,"l":98.8,"c":99.5},
-              {"t":t+600,"o":100.3,"h":100.6,"l":100.1,"c":100.4}]
-        result=advance(r,bars,NOW+dt.timedelta(minutes=20))
-        self.assertEqual(result["status"],"loss")
-        self.assertEqual(result["exit_price"],100.3)
-    def test_pre_fill_fta_cancels(self):
-        r=admit(self.managed(),[],NOW,True);t=r["eligible_from"]
-        result=advance(r,[{"t":t,"o":100.5,"h":101.2,"l":100.4,"c":101}],NOW+dt.timedelta(minutes=10))
-        self.assertEqual(result["status"],"cancelled")
-        self.assertEqual(stats([result])["cancelled"],1)
-    def test_same_bar_entry_and_fta_censored(self):
+    def test_pre_fill_fta_retains_both_directions(self):
+        for d in ("long","short"):
+            r=admit(self.managed(d),[],NOW,True);t=r["eligible_from"]
+            b={"t":t,"o":100.5,"h":101.2,"l":100.4,"c":101} if d=="long" else {"t":t,"o":99.5,"h":99.6,"l":98.8,"c":99}
+            active=advance(r,[b],NOW+dt.timedelta(minutes=10))
+            self.assertEqual(active["status"],"pending")
+            self.assertEqual(active["pre_entry_fta_bar"],t)
+            fill={"t":t+300,"o":100,"h":100.5,"l":99.5,"c":100}
+            active=advance(active,[b,fill],NOW+dt.timedelta(minutes=15))
+            self.assertEqual(active["status"],"open")
+            self.assertNotIn("post_entry_fta_bar",active)
+    def test_target_before_fill_cancels_both_directions(self):
+        for d in ("long","short"):
+            r=admit(self.managed(d),[],NOW,True);t=r["eligible_from"]
+            b={"t":t,"o":101,"h":104.2,"l":100.5,"c":104} if d=="long" else {"t":t,"o":99,"h":99.5,"l":95.8,"c":96}
+            result=advance(r,[b],NOW+dt.timedelta(minutes=10))
+            self.assertEqual(result["status"],"cancelled")
+            self.assertEqual(result["cancel_reason"],"target_before_entry")
+    def test_same_bar_entry_and_fta_not_censored(self):
         r=admit(self.managed(),[],NOW,True);t=r["eligible_from"]
         result=advance(r,[{"t":t,"o":100,"h":101.2,"l":99.5,"c":101}],NOW+dt.timedelta(minutes=10))
-        self.assertEqual(result["status"],"censored_entry_bar")
+        self.assertEqual(result["status"],"open")
+        self.assertNotIn("post_entry_fta_bar",result)
     def test_fta_cannot_retroactively_prevent_original_stop(self):
         r=admit(self.managed(),[],NOW,True);t=r["eligible_from"]
         bars=[{"t":t,"o":100,"h":100.5,"l":99.5,"c":100},
@@ -72,13 +86,22 @@ class Tests(unittest.TestCase):
         r=admit(self.managed(),[],NOW,True)
         r["status"]="cancelled"
         self.assertIsNone(admit(self.managed(),[r],NOW,True))
-
-    def test_confirmed_favorable_shift_can_move_stop_before_fta(self):
+    def test_shift_before_fta_cannot_move_stop(self):
         from unittest.mock import patch
         r=admit(self.managed(),[],NOW,True);t=r["eligible_from"]
         bars=[{"t":t,"o":100,"h":100.5,"l":99.5,"c":100.1},
               {"t":t+300,"o":100.1,"h":100.8,"l":100.05,"c":100.7}]
-        with patch("src.forward_paper_journal_v1.favorable_shift",return_value=True):
+        with patch("src.forward_paper_journal_v1.opposing_shift",return_value=True):
             result=advance(r,bars,NOW+dt.timedelta(minutes=15))
-        self.assertEqual(result["be_trigger"],"m5_shift")
-        self.assertEqual(result["active_stop_loss"],100)
+        self.assertIsNone(result["be_trigger"])
+        self.assertEqual(result["active_stop_loss"],99)
+    def test_m5_only_near_fta(self):
+        from unittest.mock import patch
+        for distance in (.4,1):
+            p=self.managed();p["paper_signal"]["fta"]=100+distance
+            r=admit(p,[],NOW,True);t=r["eligible_from"]
+            bars=[{"t":t,"o":100,"h":100.2,"l":99.5,"c":100.1},
+                  {"t":t+300,"o":100.1,"h":101.2,"l":100.05,"c":100.2}]
+            with patch("src.forward_paper_journal_v1.opposing_shift",side_effect=lambda b,i,f,d,tf:tf=="5m"):
+                result=advance(r,bars,NOW+dt.timedelta(minutes=15))
+            self.assertEqual(result["active_stop_loss"],100 if distance<=.5 else 99)
