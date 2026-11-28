@@ -44,8 +44,16 @@ def aggregate_archive(stream,inst,lo,hi):
         b[0 if side=="buy" else 1]+=qty;b[2]+=1
     if not count:raise ValueError("empty_archive")
     return bins,count,jumps
+# Spot CSV contains sub-satoshi serialization residues (observed up to 3e-17 BTC).
+# Only normalize values that are already on the 8-decimal lattice within 1e-12 BTC.
+# Never apply this to SWAP, and never accept a difference of even one satoshi.
+SPOT_GRID=Decimal("0.00000001")
+SPOT_RESIDUE=Decimal("0.000000000001")
+def normalized_spot(x):
+    q=x.quantize(SPOT_GRID)
+    return q if abs(x-q)<=SPOT_RESIDUE else x
 def compare(bins,candles,live,inst,lo,hi):
-    rows=[];verified=0;matched=0;conflicts=0;overlap=0;sum_delta=Decimal(0);diffs=[];samples=[]
+    rows=[];verified=0;matched=0;conflicts=0;overlap=0;sum_delta=Decimal(0);diffs=[];samples=[];exact=0;precision=0
     for t in range(lo,hi,M5):
         row={"start_ms":t,"end_ms":t+M5,"archive_native_delta":None,"archive_native_volume":None,"volume_match":False,"live_match":None}
         if t in bins and t in candles:
@@ -57,19 +65,23 @@ def compare(bins,candles,live,inst,lo,hi):
             if diff:
                 diffs.append(diff)
                 if len(samples)<5:samples.append({"start_ms":t,"archive":str(v),"candle":str(candles[t]),"difference":str(diff)})
-            if v==candles[t]:
-                verified+=1;sum_delta+=d;row.update(archive_native_delta=str(d),archive_native_volume=str(v),volume_match=True,trade_count=n)
+            match_exact=v==candles[t]
+            nb,ns=(normalized_spot(buy),normalized_spot(sell)) if inst=="BTC-USDT" else (buy,sell)
+            match_precision=(inst=="BTC-USDT" and abs(diff)<=SPOT_RESIDUE and nb+ns==candles[t])
+            if match_exact or match_precision:
+                exact+=int(match_exact);precision+=int(not match_exact)
+                verified+=1;sum_delta+=nb-ns;row.update(archive_native_delta=str(nb-ns),archive_native_volume=str(nb+ns),volume_match=True,volume_match_mode="exact" if match_exact else "spot_serialization_residue",trade_count=n)
                 old=live.get((inst,t))
                 if old is not None:
                     overlap+=1
-                    try:match=decimal(old["observed_buy_native"])==buy and decimal(old["observed_sell_native"])==sell
+                    try:match=decimal(old["observed_buy_native"])==nb and decimal(old["observed_sell_native"])==ns
                     except (KeyError,ValueError):match=False
                     row["live_match"]=match
                     matched+=int(match);conflicts+=int(not match)
         rows.append(row)
     full=verified==(hi-lo)//M5
-    return {"status":"archive_volume_verified" if full else "archive_partial_or_mismatch","required_m5":(hi-lo)//M5,
-       "verified_m5":verified,"live_overlap":overlap,"live_matching":matched,"live_conflicts":conflicts,
+    return {"status":("archive_volume_verified_at_reported_precision" if precision else "archive_volume_verified") if full else "archive_partial_or_mismatch","required_m5":(hi-lo)//M5,
+       "verified_m5":verified,"exact_m5":exact,"spot_precision_m5":precision,"spot_residue_limit_btc":str(SPOT_RESIDUE),"live_overlap":overlap,"live_matching":matched,"live_conflicts":conflicts,
        "daily_native_cvd":str(sum_delta) if full else None,"native_unit":"BTC" if inst=="BTC-USDT" else "contracts",
        "classification":"historical_exchange_archive_reconciled_not_live_sequence_certified","rows":rows,
        "nonzero_volume_differences":len(diffs),"max_abs_difference_native":str(max(map(abs,diffs),default=Decimal(0))),
