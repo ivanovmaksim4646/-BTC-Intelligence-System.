@@ -203,7 +203,7 @@ def vintage_actual(row,now):
     row["vintage_errors"]={k:e for k,v,e in results if e}
     return {k:v for k,v,e in results if v}
 HISTORICAL_RELEASES={
- ("GDP","2026-11-25T13:30:00+00:00"):"https://www.bea.gov/index.php/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
+ ("GDP","2026-11-25T13:30:00+00:00"):"https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026",
  ("PERSONAL_INCOME_PCE","2026-11-25T13:30:00+00:00"):"https://www.bea.gov/news/2026/personal-income-and-outlays-October-2026",
  ("FOMC","2026-10-28T18:00:00+00:00"):"https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"}
 def fed_statement(html,row,now,url):
@@ -237,7 +237,13 @@ def official_bea_actual(html,row,now,url):
         m=re.search(r"Real gross domestic product\s*\(GDP\)\s*(increased|decreased) at an annual rate of ([\d.]+) percent",s,re.I)
         if not head or not m:return {}
         x=float(m[2])*(-1 if m[1].lower()=="decreased" else 1)
-        return {"Real GDP q/q annualized":record("Real GDP q/q annualized",f"{head[3]}-Q{head[2]}","pct_saar",x,estimate_stage=head[1].lower())}
+        previous=None
+        if head[1].lower()!="advance":
+            parser=Tables();parser.feed(html)
+            for _,r in parser.rows:
+                if len(r)==3 and r[0].strip().lower()=="real gdp" and number(r[-1])==x:
+                    previous=number(r[-2]);break
+        return {"Real GDP q/q annualized":record("Real GDP q/q annualized",f"{head[3]}-Q{head[2]}","pct_saar",x,previous,estimate_stage=head[1].lower())}
     head=re.search(r"Personal Income and Outlays,\s*([A-Za-z]+) (20\d\d)",s,re.I)
     if not head:return {}
     month=next((i for i,n in enumerate(calendar.month_name) if n.lower()==head[1].lower()),None)
