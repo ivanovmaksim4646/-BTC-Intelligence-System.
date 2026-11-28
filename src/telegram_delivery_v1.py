@@ -19,6 +19,65 @@ def stamp(value):
     except (AttributeError, TypeError, ValueError):
         return None
 
+def flow_context(feed, instrument, key, end):
+    """Same-venue, same-end reconciled rolling window only."""
+    import math
+    flow=feed.get("okx_reconciled_flow") or {}
+    if flow.get("classification")!="volume_reconciled_rest_research_only" or flow.get("end_ms")!=end:
+        return None
+    doc=(flow.get("instruments") or {}).get(instrument) or {}
+    row=(doc.get("rolling_windows") or {}).get(key) or {}
+    count={"15m":3,"1h":12,"4h":48}[key]
+    if (row.get("coverage")!="volume_reconciled_not_sequence_certified"
+        or row.get("end_ms")!=end or row.get("start_ms")!=end-count*300000
+        or row.get("reconciled_m5")!=count or row.get("required_m5")!=count):
+        return None
+    try:
+        d=float(row["delta_btc_reconciled"]);v=float(row["volume_btc_reconciled"])
+    except (ValueError,TypeError,KeyError,OverflowError):
+        return None
+    if not math.isfinite(d) or not math.isfinite(v) or v<=0 or abs(d)>v:
+        return None
+    return d,d/v
+
+def watch_summary(feed,blocks,end,sign,aligned):
+    """Explain local pressure, larger context and futures without changing trade gates."""
+    spot_h1=flow_context(feed,"BTC-USDT","1h",end)
+    spot_h4=flow_context(feed,"BTC-USDT","4h",end)
+    fut15=flow_context(feed,"BTC-USDT-SWAP","15m",end)
+    fut1=flow_context(feed,"BTC-USDT-SWAP","1h",end)
+    def direction(row):
+        return 0 if row is None or abs(row[1])<=.1 else 1 if row[1]>0 else -1
+    def fmt(row):
+        return "н/д" if row is None else f"{row[0]:+.1f}"
+    h1=direction(spot_h1);h4=direction(spot_h4)
+    if not aligned:
+        conclusion="Ціна не підтверджує тиск; можлива дивергенція."
+    elif h1==-sign:
+        conclusion="Локальний рух проти H1 потоку."
+    elif h4==-sign:
+        conclusion="Локальний рух проти H4 потоку; розворот не доведено."
+    elif h1==sign and h4==sign:
+        conclusion="Тиск узгоджений M15/H1/H4; підтримує локальний біас."
+    elif spot_h4 is None or spot_h1 is None:
+        conclusion="Локальний тиск; ширший контекст неповний."
+    else:
+        conclusion="Локальний тиск; стійкий рух ще не підтверджено."
+    dirs=(direction(fut15),direction(fut1))
+    if fut15 is None or fut1 is None:
+        agreement="неповні дані"
+    elif dirs==(sign,sign):
+        agreement="узгоджені"
+    elif -sign in dirs:
+        agreement="розбіжність"
+    else:
+        agreement="слабкий/змішаний тиск"
+    return (f"Spot Δ BTC: M15 {blocks[-1]['delta_btc']:+.2f} ({blocks[-1]['pressure']:+.0%}), "
+            f"H1 {fmt(spot_h1)}, H4 {fmt(spot_h4)}\n"
+            f"Futures Δ BTC: M15 {fmt(fut15)}, H1 {fmt(fut1)} — {agreement}.\n"
+            f"30 хв тиску; ціна {'узгоджена' if aligned else 'неоднозначна'}.\n"
+            f"Висновок: {conclusion} WATCH, не вхід.")
+
 def candidate(feed, now):
     """Emit fresh experimental observations, never a paper entry."""
     if not isinstance(feed, dict):
@@ -50,7 +109,7 @@ def candidate(feed, now):
         from zoneinfo import ZoneInfo
         clock = local.astimezone(ZoneInfo("Europe/Warsaw")).strftime("%d.%m %H:%M")
         return {"source":"OKX Spot","direction":direction,"end_ms":end,
-                "text":f"📊 АНАЛІТИКА | {direction}\nBTC • {clock} PL\nOKX Spot: Delta M15 {blocks[-1]['delta_btc']:+.2f} BTC; тиск 2×M15.\nЦіна: {'підтверджує напрям' if aligned else 'реакція неоднозначна'}. WATCH, не вхід."}
+                "text":f"📊 АНАЛІТИКА | {direction}\nBTC • {clock} PL • OKX\n"+watch_summary(feed,blocks,end,sign,aligned)}
     return None
 
 def paper_candidate(row, now):
