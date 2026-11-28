@@ -1,20 +1,14 @@
 {
+  "target_policy": "major_external",
   "tp_diagnostics": {
     "QM_M15_B03": {
-      "rr_rejections": 106,
-      "gross_ge_2_net_below_2": 69,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 74,
+      "rr_rejections": 32,
+      "gross_ge_2_net_below_2": 22,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
       "target_types": {
-        "London high": 12,
-        "swing 60m": 27,
-        "Asia low": 16,
-        "NY high": 12,
-        "Asia high": 14,
-        "NY low": 12,
-        "swing 240m": 2,
-        "PDL": 4,
-        "PDH": 2,
-        "London low": 5
+        "PDH": 13,
+        "swing 240m": 8,
+        "PDL": 11
       },
       "examples": [
         {
@@ -44,7 +38,7 @@
           },
           "targets": {
             "target": 91931.9,
-            "target_kind": "London high",
+            "target_kind": "PDH",
             "fta": 91855.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
@@ -101,7 +95,58 @@
                 "price": 93799.1,
                 "kind": "PDH"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 91931.9,
+                "kind": "PDH"
+              },
+              {
+                "price": 91931.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 99862.8,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
@@ -119,15 +164,1613 @@
           }
         },
         {
-          "at_utc": "2025-12-13T04:15:00+00:00",
+          "at_utc": "2026-01-28T07:30:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 90077.0,
+            "anchor": 88786.0,
             "anchor_kind": "confirmed_M15_QM_head",
-            "anchor_at": "2025-12-13T01:45:00+00:00",
-            "entry_limit": 90211.4,
-            "lo": 90211.4,
-            "hi": 90211.4,
+            "anchor_at": "2026-01-28T05:30:00+00:00",
+            "entry_limit": 89153.1,
+            "lo": 89153.1,
+            "hi": 89153.1,
+            "zone": {
+              "kind": "FVG",
+              "side": 1,
+              "lo": 88521.5,
+              "hi": 88947.3,
+              "born": 1769551200
+            },
+            "poi_tf": 3600,
+            "poi": "FVG",
+            "poi_touch_utc": "2026-01-28T05:00:00+00:00",
+            "shift_utc": "2026-01-28T06:15:00+00:00",
+            "shift_price": 89208.7,
+            "shift_time": 1769580900,
+            "setup_utc": "2026-01-28T07:30:00+00:00"
+          },
+          "targets": {
+            "target": 89499.0,
+            "target_kind": "PDH",
+            "fta": 89366.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 89366.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 50,
+            "target_ladder": [
+              {
+                "price": 89454.6,
+                "kind": "Asia high"
+              },
+              {
+                "price": 89499.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 89499.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89500.0,
+                "kind": "NY high"
+              },
+              {
+                "price": 89641.3,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89659.2,
+                "kind": "London high"
+              },
+              {
+                "price": 89893.9,
+                "kind": "Asia high"
+              },
+              {
+                "price": 89893.9,
+                "kind": "PDH"
+              },
+              {
+                "price": 89893.9,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 91195.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 91195.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 91195.0,
+                "kind": "swing 240m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 89499.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 89893.9,
+                "kind": "PDH"
+              },
+              {
+                "price": 91195.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 91195.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 91195.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 92845.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93379.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93614.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 95490.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 95490.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 95621.9,
+                "kind": "PDH"
+              },
+              {
+                "price": 95621.9,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 88759.3642,
+          "net_rr": 0.4261130678533139,
+          "gross_rr": 0.8785078725378436,
+          "stop_distance_pct": 0.4416400551411106,
+          "target_distance_pct": 0.38798426526951296,
+          "diagnostic_major_target": {
+            "price": 89499.0,
+            "kind": "PDH",
+            "net_rr": 0.4261130678533139,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_M5_base_B03": {
+      "rr_rejections": 198,
+      "gross_ge_2_net_below_2": 155,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
+      "target_types": {
+        "PDH": 92,
+        "PDL": 83,
+        "swing 240m": 23
+      },
+      "examples": [
+        {
+          "at_utc": "2025-11-28T15:20:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 91919.4,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-11-28T15:05:00+00:00",
+            "entry_limit": 92220.2,
+            "lo": 92175.6,
+            "hi": 92220.2,
+            "zone": {
+              "kind": "IFVG",
+              "side": 1,
+              "lo": 89885.7,
+              "hi": 91388.5,
+              "born": 1764273600
+            },
+            "poi_tf": 14400,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
+            "shift_utc": "2025-11-28T15:20:00+00:00",
+            "shift_price": 92559.9,
+            "shift_time": 1764343200,
+            "confirmation_tf": 300,
+            "setup_utc": "2025-11-28T15:20:00+00:00"
+          },
+          "targets": {
+            "target": 93150.0,
+            "target_kind": "PDH",
+            "fta": 93080.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 93080.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 40,
+            "target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93400.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "NY high"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 60m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 99862.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 91891.82418,
+          "net_rr": 1.7496631652967354,
+          "gross_rr": 2.831511772090892,
+          "stop_distance_pct": 0.35607797423991827,
+          "target_distance_pct": 1.008238975842606,
+          "diagnostic_major_target": {
+            "price": 93150.0,
+            "kind": "PDH",
+            "net_rr": 1.7496631652967354,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-11-29T07:35:00+00:00",
+          "idea": {
+            "d": -1,
+            "anchor": 90504.3,
+            "anchor_kind": "entry_zone_invalidation",
+            "anchor_at": "2025-11-29T07:30:00+00:00",
+            "entry_limit": 90500.9,
+            "lo": 90500.9,
+            "hi": 90504.3,
+            "zone": {
+              "kind": "IFVG",
+              "side": -1,
+              "lo": 90533.0,
+              "hi": 90832.2,
+              "born": 1764399600
+            },
+            "poi_tf": 3600,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-11-29T07:15:00+00:00",
+            "shift_utc": "2025-11-29T07:35:00+00:00",
+            "shift_price": 90355.7,
+            "shift_time": 1764401700,
+            "confirmation_tf": 300,
+            "setup_utc": "2025-11-29T07:35:00+00:00"
+          },
+          "targets": {
+            "target": 90155.0,
+            "target_kind": "PDL",
+            "fta": 90265.2,
+            "fta_kind": "Asia low",
+            "fta_zone": null,
+            "external_boundary": 90265.2,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 30,
+            "target_ladder": [
+              {
+                "price": 90265.2,
+                "kind": "Asia low"
+              },
+              {
+                "price": 90155.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 90155.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90155.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90024.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 90024.4,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89458.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 86517.9,
+                "kind": "NY low"
+              },
+              {
+                "price": 86260.9,
+                "kind": "PDL"
+              },
+              {
+                "price": 86260.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86260.9,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 86132.7,
+                "kind": "swing 60m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 90155.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 90155.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90024.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 86260.9,
+                "kind": "PDL"
+              },
+              {
+                "price": 86260.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86061.1,
+                "kind": "PDL"
+              },
+              {
+                "price": 86061.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 85226.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 85226.4,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 84622.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 83456.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 83456.0,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 90531.45129,
+          "net_rr": 1.3952782389994134,
+          "gross_rr": 11.321944179769806,
+          "stop_distance_pct": 0.033757995776840966,
+          "target_distance_pct": 0.3822061438062983,
+          "diagnostic_major_target": {
+            "price": 90155.0,
+            "kind": "PDL",
+            "net_rr": 1.3952782389994134,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_M5_weak_B03": {
+      "rr_rejections": 201,
+      "gross_ge_2_net_below_2": 158,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
+      "target_types": {
+        "PDH": 92,
+        "PDL": 85,
+        "swing 240m": 24
+      },
+      "examples": [
+        {
+          "at_utc": "2025-11-28T15:20:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 91919.4,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-11-28T15:05:00+00:00",
+            "entry_limit": 92220.2,
+            "lo": 92175.6,
+            "hi": 92220.2,
+            "zone": {
+              "kind": "IFVG",
+              "side": 1,
+              "lo": 89885.7,
+              "hi": 91388.5,
+              "born": 1764273600
+            },
+            "poi_tf": 14400,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
+            "shift_utc": "2025-11-28T15:20:00+00:00",
+            "shift_price": 92559.9,
+            "shift_time": 1764343200,
+            "confirmation_tf": 300,
+            "setup_utc": "2025-11-28T15:20:00+00:00"
+          },
+          "targets": {
+            "target": 93150.0,
+            "target_kind": "PDH",
+            "fta": 93080.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 93080.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 40,
+            "target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93400.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "NY high"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 60m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 99862.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 91891.82418,
+          "net_rr": 1.7496631652967354,
+          "gross_rr": 2.831511772090892,
+          "stop_distance_pct": 0.35607797423991827,
+          "target_distance_pct": 1.008238975842606,
+          "diagnostic_major_target": {
+            "price": 93150.0,
+            "kind": "PDH",
+            "net_rr": 1.7496631652967354,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-11-29T07:35:00+00:00",
+          "idea": {
+            "d": -1,
+            "anchor": 90504.3,
+            "anchor_kind": "entry_zone_invalidation",
+            "anchor_at": "2025-11-29T07:30:00+00:00",
+            "entry_limit": 90500.9,
+            "lo": 90500.9,
+            "hi": 90504.3,
+            "zone": {
+              "kind": "IFVG",
+              "side": -1,
+              "lo": 90533.0,
+              "hi": 90832.2,
+              "born": 1764399600
+            },
+            "poi_tf": 3600,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-11-29T07:15:00+00:00",
+            "shift_utc": "2025-11-29T07:35:00+00:00",
+            "shift_price": 90355.7,
+            "shift_time": 1764401700,
+            "confirmation_tf": 300,
+            "setup_utc": "2025-11-29T07:35:00+00:00"
+          },
+          "targets": {
+            "target": 90155.0,
+            "target_kind": "PDL",
+            "fta": 90265.2,
+            "fta_kind": "Asia low",
+            "fta_zone": null,
+            "external_boundary": 90265.2,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 30,
+            "target_ladder": [
+              {
+                "price": 90265.2,
+                "kind": "Asia low"
+              },
+              {
+                "price": 90155.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 90155.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90155.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90024.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 90024.4,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89458.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 86517.9,
+                "kind": "NY low"
+              },
+              {
+                "price": 86260.9,
+                "kind": "PDL"
+              },
+              {
+                "price": 86260.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86260.9,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 86132.7,
+                "kind": "swing 60m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 90155.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 90155.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90024.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 86260.9,
+                "kind": "PDL"
+              },
+              {
+                "price": 86260.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86061.1,
+                "kind": "PDL"
+              },
+              {
+                "price": 86061.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 85226.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 85226.4,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 84622.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 83456.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 83456.0,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 90531.45129,
+          "net_rr": 1.3952782389994134,
+          "gross_rr": 11.321944179769806,
+          "stop_distance_pct": 0.033757995776840966,
+          "target_distance_pct": 0.3822061438062983,
+          "diagnostic_major_target": {
+            "price": 90155.0,
+            "kind": "PDL",
+            "net_rr": 1.3952782389994134,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_M15_base_B03": {
+      "rr_rejections": 58,
+      "gross_ge_2_net_below_2": 35,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
+      "target_types": {
+        "PDH": 26,
+        "PDL": 22,
+        "swing 240m": 10
+      },
+      "examples": [
+        {
+          "at_utc": "2025-11-28T15:20:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 91919.4,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-11-28T15:05:00+00:00",
+            "entry_limit": 92220.2,
+            "lo": 92175.6,
+            "hi": 92220.2,
+            "zone": {
+              "kind": "IFVG",
+              "side": 1,
+              "lo": 89885.7,
+              "hi": 91388.5,
+              "born": 1764273600
+            },
+            "poi_tf": 14400,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
+            "shift_utc": "2025-11-28T15:20:00+00:00",
+            "shift_price": 92559.9,
+            "shift_time": 1764343200,
+            "confirmation_tf": 900,
+            "setup_utc": "2025-11-28T15:20:00+00:00"
+          },
+          "targets": {
+            "target": 93150.0,
+            "target_kind": "PDH",
+            "fta": 93080.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 93080.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 40,
+            "target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93400.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "NY high"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 60m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 99862.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 91891.82418,
+          "net_rr": 1.7496631652967354,
+          "gross_rr": 2.831511772090892,
+          "stop_distance_pct": 0.35607797423991827,
+          "target_distance_pct": 1.008238975842606,
+          "diagnostic_major_target": {
+            "price": 93150.0,
+            "kind": "PDH",
+            "net_rr": 1.7496631652967354,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-12-14T02:25:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 90166.0,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-12-14T01:40:00+00:00",
+            "entry_limit": 90244.2,
+            "lo": 90241.6,
+            "hi": 90244.2,
+            "zone": {
+              "kind": "Rejection",
+              "side": 1,
+              "lo": 89711.9,
+              "hi": 90150.8,
+              "born": 1765670400
+            },
+            "poi_tf": 14400,
+            "poi": "Rejection",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-12-14T00:10:00+00:00",
+            "shift_utc": "2025-12-14T02:25:00+00:00",
+            "shift_price": 90317.7,
+            "shift_time": 1765679100,
+            "confirmation_tf": 900,
+            "setup_utc": "2025-12-14T02:25:00+00:00"
+          },
+          "targets": {
+            "target": 90599.0,
+            "target_kind": "PDH",
+            "fta": 90440.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 90440.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 52,
+            "target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90617.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92630.0,
+                "kind": "NY high"
+              },
+              {
+                "price": 92630.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92685.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 92719.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94443.7,
+                "kind": "PDH"
+              },
+              {
+                "price": 94443.7,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 90138.9502,
+          "net_rr": 0.9857107440409407,
+          "gross_rr": 3.3710277834260487,
+          "stop_distance_pct": 0.11662777220030816,
+          "target_distance_pct": 0.393155460406323,
+          "diagnostic_major_target": {
+            "price": 90599.0,
+            "kind": "PDH",
+            "net_rr": 0.9857107440409407,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_M15_weak_B03": {
+      "rr_rejections": 58,
+      "gross_ge_2_net_below_2": 35,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
+      "target_types": {
+        "PDH": 26,
+        "PDL": 22,
+        "swing 240m": 10
+      },
+      "examples": [
+        {
+          "at_utc": "2025-11-28T15:20:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 91919.4,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-11-28T15:05:00+00:00",
+            "entry_limit": 92220.2,
+            "lo": 92175.6,
+            "hi": 92220.2,
+            "zone": {
+              "kind": "IFVG",
+              "side": 1,
+              "lo": 89885.7,
+              "hi": 91388.5,
+              "born": 1764273600
+            },
+            "poi_tf": 14400,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
+            "shift_utc": "2025-11-28T15:20:00+00:00",
+            "shift_price": 92559.9,
+            "shift_time": 1764343200,
+            "confirmation_tf": 900,
+            "setup_utc": "2025-11-28T15:20:00+00:00"
+          },
+          "targets": {
+            "target": 93150.0,
+            "target_kind": "PDH",
+            "fta": 93080.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 93080.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 40,
+            "target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93400.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "NY high"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 60m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 93150.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93150.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 93799.1,
+                "kind": "PDH"
+              },
+              {
+                "price": 93799.1,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 99862.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "PDH"
+              },
+              {
+                "price": 104024.6,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 91891.82418,
+          "net_rr": 1.7496631652967354,
+          "gross_rr": 2.831511772090892,
+          "stop_distance_pct": 0.35607797423991827,
+          "target_distance_pct": 1.008238975842606,
+          "diagnostic_major_target": {
+            "price": 93150.0,
+            "kind": "PDH",
+            "net_rr": 1.7496631652967354,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-12-14T02:25:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 90166.0,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-12-14T01:40:00+00:00",
+            "entry_limit": 90244.2,
+            "lo": 90241.6,
+            "hi": 90244.2,
+            "zone": {
+              "kind": "Rejection",
+              "side": 1,
+              "lo": 89711.9,
+              "hi": 90150.8,
+              "born": 1765670400
+            },
+            "poi_tf": 14400,
+            "poi": "Rejection",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-12-14T00:10:00+00:00",
+            "shift_utc": "2025-12-14T02:25:00+00:00",
+            "shift_price": 90317.7,
+            "shift_time": 1765679100,
+            "confirmation_tf": 900,
+            "setup_utc": "2025-12-14T02:25:00+00:00"
+          },
+          "targets": {
+            "target": 90599.0,
+            "target_kind": "PDH",
+            "fta": 90440.0,
+            "fta_kind": "swing 15m",
+            "fta_zone": null,
+            "external_boundary": 90440.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 52,
+            "target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90617.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92630.0,
+                "kind": "NY high"
+              },
+              {
+                "price": 92630.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92685.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 92719.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94443.7,
+                "kind": "PDH"
+              },
+              {
+                "price": 94443.7,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 90138.9502,
+          "net_rr": 0.9857107440409407,
+          "gross_rr": 3.3710277834260487,
+          "stop_distance_pct": 0.11662777220030816,
+          "target_distance_pct": 0.393155460406323,
+          "diagnostic_major_target": {
+            "price": 90599.0,
+            "kind": "PDH",
+            "net_rr": 0.9857107440409407,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_H1_base_B03": {
+      "rr_rejections": 25,
+      "gross_ge_2_net_below_2": 15,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
+      "target_types": {
+        "PDL": 14,
+        "PDH": 8,
+        "swing 240m": 3
+      },
+      "examples": [
+        {
+          "at_utc": "2025-12-13T17:05:00+00:00",
+          "idea": {
+            "d": -1,
+            "anchor": 90236.6,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-12-13T16:05:00+00:00",
+            "entry_limit": 90063.9,
+            "lo": 90063.9,
+            "hi": 90070.6,
+            "zone": {
+              "kind": "OB",
+              "side": -1,
+              "lo": 90241.1,
+              "hi": 90441.9,
+              "born": 1765634400
+            },
+            "poi_tf": 3600,
+            "poi": "OB",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-12-13T14:40:00+00:00",
+            "shift_utc": "2025-12-13T17:05:00+00:00",
+            "shift_price": 89991.3,
+            "shift_time": 1765645500,
+            "confirmation_tf": 3600,
+            "setup_utc": "2025-12-13T17:05:00+00:00"
+          },
+          "targets": {
+            "target": 89429.0,
+            "target_kind": "PDL",
+            "fta": 89888.0,
+            "fta_kind": "NY low",
+            "fta_zone": null,
+            "external_boundary": 89999.0,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 26,
+            "target_ladder": [
+              {
+                "price": 89888.0,
+                "kind": "NY low"
+              },
+              {
+                "price": 89888.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89843.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89429.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 89429.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 89429.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89200.0,
+                "kind": "NY low"
+              },
+              {
+                "price": 89200.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 89200.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 89200.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 88890.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 87688.0,
+                "kind": "NY low"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 89429.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 89429.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 89200.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 89200.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 87688.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 87688.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 87688.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86140.1,
+                "kind": "PDL"
+              },
+              {
+                "price": 83786.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 83786.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 83786.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 83456.0,
+                "kind": "PDL"
+              }
+            ],
+            "target_policy": "major_external"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 90263.67098000001,
+          "net_rr": 1.5621305686413298,
+          "gross_rr": 3.178139287297606,
+          "stop_distance_pct": 0.2218102702636858,
+          "target_distance_pct": 0.7049439342511197,
+          "diagnostic_major_target": {
+            "price": 89429.0,
+            "kind": "PDL",
+            "net_rr": 1.5621305686413298,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-12-14T02:25:00+00:00",
+          "idea": {
+            "d": 1,
+            "anchor": 90166.0,
+            "anchor_kind": "protecting_swing",
+            "anchor_at": "2025-12-14T01:40:00+00:00",
+            "entry_limit": 90244.2,
+            "lo": 90241.6,
+            "hi": 90244.2,
             "zone": {
               "kind": "OB",
               "side": 1,
@@ -137,23 +1780,37 @@
             },
             "poi_tf": 14400,
             "poi": "OB",
-            "poi_touch_utc": "2025-12-13T01:25:00+00:00",
-            "shift_utc": "2025-12-13T03:45:00+00:00",
-            "shift_price": 90370.2,
-            "shift_time": 1765597500,
-            "setup_utc": "2025-12-13T04:15:00+00:00"
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-12-14T00:40:00+00:00",
+            "shift_utc": "2025-12-14T02:25:00+00:00",
+            "shift_price": 90317.7,
+            "shift_time": 1765679100,
+            "confirmation_tf": 3600,
+            "setup_utc": "2025-12-14T02:25:00+00:00"
           },
           "targets": {
-            "target": 90617.7,
-            "target_kind": "swing 60m",
-            "fta": 90432.0,
+            "target": 90599.0,
+            "target_kind": "PDH",
+            "fta": 90440.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 90432.0,
+            "external_boundary": 90440.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 48,
+            "previously_tested_ignored_count": 52,
             "target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 60m"
+              },
               {
                 "price": 90617.7,
                 "kind": "swing 60m"
@@ -189,10 +1846,28 @@
               {
                 "price": 93547.3,
                 "kind": "swing 240m"
+              }
+            ],
+            "major_target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
               },
               {
                 "price": 93547.3,
-                "kind": "swing 60m"
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
               },
               {
                 "price": 94443.7,
@@ -201,1821 +1876,998 @@
               {
                 "price": 94443.7,
                 "kind": "swing 240m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 90049.97690000001,
-          "net_rr": 0.9725791285669763,
-          "gross_rr": 2.5169879651675604,
-          "stop_distance_pct": 0.17893869289245642,
-          "target_distance_pct": 0.4503865365131269,
-          "diagnostic_major_target": {
-            "price": 92719.0,
-            "kind": "PDH",
-            "net_rr": 8.273639315932831,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_M5_base_B03": {
-      "rr_rejections": 582,
-      "gross_ge_2_net_below_2": 450,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 375,
-      "target_types": {
-        "Asia high": 61,
-        "Asia low": 53,
-        "swing 60m": 201,
-        "London high": 52,
-        "London low": 56,
-        "NY low": 40,
-        "NY high": 52,
-        "PDL": 30,
-        "PDH": 33,
-        "swing 240m": 4
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-27T09:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91368.4,
-            "anchor_kind": "entry_zone_invalidation",
-            "anchor_at": "2025-11-27T09:20:00+00:00",
-            "entry_limit": 91557.9,
-            "lo": 91368.4,
-            "hi": 91557.9,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 91145.1,
-              "hi": 91440.0,
-              "born": 1764234000
-            },
-            "poi_tf": 3600,
-            "poi": "IFVG",
-            "entry_zone": "IFVG",
-            "poi_touch_utc": "2025-11-27T09:00:00+00:00",
-            "shift_utc": "2025-11-27T09:20:00+00:00",
-            "shift_price": 91719.1,
-            "shift_time": 1764235200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-27T09:20:00+00:00"
-          },
-          "targets": {
-            "target": 91850.0,
-            "target_kind": "Asia high",
-            "fta": 91850.0,
-            "fta_kind": "Asia high",
-            "fta_zone": null,
-            "external_boundary": 91557.9,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 42,
-            "target_ladder": [
-              {
-                "price": 91850.0,
-                "kind": "Asia high"
               },
               {
-                "price": 91850.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92498.6,
-                "kind": "NY high"
-              },
-              {
-                "price": 92498.6,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
+                "price": 94555.0,
                 "kind": "PDH"
               },
               {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91340.98948,
-          "net_rr": 0.47461764673439555,
-          "gross_rr": 1.3466382358956994,
-          "stop_distance_pct": 0.23691076357145627,
-          "target_distance_pct": 0.319033092720569,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 4.240753837307996,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-11-28T15:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
-          },
-          "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 93080.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
-            "target_ladder": [
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_M5_weak_B03": {
-      "rr_rejections": 588,
-      "gross_ge_2_net_below_2": 454,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 379,
-      "target_types": {
-        "Asia high": 61,
-        "Asia low": 54,
-        "swing 60m": 202,
-        "London high": 53,
-        "London low": 58,
-        "NY low": 40,
-        "NY high": 52,
-        "PDL": 31,
-        "PDH": 33,
-        "swing 240m": 4
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-27T09:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91368.4,
-            "anchor_kind": "entry_zone_invalidation",
-            "anchor_at": "2025-11-27T09:20:00+00:00",
-            "entry_limit": 91557.9,
-            "lo": 91368.4,
-            "hi": 91557.9,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 91145.1,
-              "hi": 91440.0,
-              "born": 1764234000
-            },
-            "poi_tf": 3600,
-            "poi": "IFVG",
-            "entry_zone": "IFVG",
-            "poi_touch_utc": "2025-11-27T09:00:00+00:00",
-            "shift_utc": "2025-11-27T09:20:00+00:00",
-            "shift_price": 91719.1,
-            "shift_time": 1764235200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-27T09:20:00+00:00"
-          },
-          "targets": {
-            "target": 91850.0,
-            "target_kind": "Asia high",
-            "fta": 91850.0,
-            "fta_kind": "Asia high",
-            "fta_zone": null,
-            "external_boundary": 91557.9,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 42,
-            "target_ladder": [
-              {
-                "price": 91850.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 91850.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92498.6,
-                "kind": "NY high"
-              },
-              {
-                "price": 92498.6,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91340.98948,
-          "net_rr": 0.47461764673439555,
-          "gross_rr": 1.3466382358956994,
-          "stop_distance_pct": 0.23691076357145627,
-          "target_distance_pct": 0.319033092720569,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 4.240753837307996,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-11-28T15:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
-          },
-          "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 93080.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
-            "target_ladder": [
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_M15_base_B03": {
-      "rr_rejections": 123,
-      "gross_ge_2_net_below_2": 60,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 65,
-      "target_types": {
-        "Asia high": 17,
-        "NY high": 17,
-        "PDH": 11,
-        "swing 60m": 32,
-        "NY low": 12,
-        "London high": 12,
-        "Asia low": 8,
-        "London low": 6,
-        "PDL": 8
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-28T15:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
-          },
-          "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 93080.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
-            "target_ladder": [
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-12-06T16:10:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 89661.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-06T15:55:00+00:00",
-            "entry_limit": 89831.9,
-            "lo": 89831.8,
-            "hi": 89831.9,
-            "zone": {
-              "kind": "FVG",
-              "side": 1,
-              "lo": 87640.0,
-              "hi": 90156.4,
-              "born": 1764705600
-            },
-            "poi_tf": 14400,
-            "poi": "FVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-06T13:25:00+00:00",
-            "shift_utc": "2025-12-06T16:10:00+00:00",
-            "shift_price": 89920.0,
-            "shift_time": 1765037400,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-12-06T16:10:00+00:00"
-          },
-          "targets": {
-            "target": 90257.3,
-            "target_kind": "NY high",
-            "fta": 90257.3,
-            "fta_kind": "NY high",
-            "fta_zone": null,
-            "external_boundary": 90257.3,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 48,
-            "target_ladder": [
-              {
-                "price": 90257.3,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92227.6,
-                "kind": "London high"
-              },
-              {
-                "price": 92455.4,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92665.5,
-                "kind": "Asia high"
-              },
-              {
-                "price": 92665.5,
-                "kind": "PDH"
-              },
-              {
-                "price": 92665.5,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92676.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93256.3,
-                "kind": "NY high"
-              },
-              {
-                "price": 93256.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93600.0,
-                "kind": "London high"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 89634.50158,
-          "net_rr": 0.9266703069106711,
-          "gross_rr": 2.155032446561698,
-          "stop_distance_pct": 0.21974200701532276,
-          "target_distance_pct": 0.47355115499060885,
-          "diagnostic_major_target": {
-            "price": 92665.5,
-            "kind": "PDH",
-            "net_rr": 8.37660480273396,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_M15_weak_B03": {
-      "rr_rejections": 123,
-      "gross_ge_2_net_below_2": 60,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 65,
-      "target_types": {
-        "Asia high": 17,
-        "NY high": 17,
-        "PDH": 11,
-        "swing 60m": 32,
-        "NY low": 12,
-        "London high": 12,
-        "Asia low": 8,
-        "London low": 6,
-        "PDL": 8
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-28T15:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
-          },
-          "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 93080.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
-            "target_ladder": [
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-12-06T16:10:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 89661.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-06T15:55:00+00:00",
-            "entry_limit": 89831.9,
-            "lo": 89831.8,
-            "hi": 89831.9,
-            "zone": {
-              "kind": "FVG",
-              "side": 1,
-              "lo": 87640.0,
-              "hi": 90156.4,
-              "born": 1764705600
-            },
-            "poi_tf": 14400,
-            "poi": "FVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-06T13:25:00+00:00",
-            "shift_utc": "2025-12-06T16:10:00+00:00",
-            "shift_price": 89920.0,
-            "shift_time": 1765037400,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-12-06T16:10:00+00:00"
-          },
-          "targets": {
-            "target": 90257.3,
-            "target_kind": "NY high",
-            "fta": 90257.3,
-            "fta_kind": "NY high",
-            "fta_zone": null,
-            "external_boundary": 90257.3,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 48,
-            "target_ladder": [
-              {
-                "price": 90257.3,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92227.6,
-                "kind": "London high"
-              },
-              {
-                "price": 92455.4,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92665.5,
-                "kind": "Asia high"
-              },
-              {
-                "price": 92665.5,
-                "kind": "PDH"
-              },
-              {
-                "price": 92665.5,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92676.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93256.3,
-                "kind": "NY high"
-              },
-              {
-                "price": 93256.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93600.0,
-                "kind": "London high"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 89634.50158,
-          "net_rr": 0.9266703069106711,
-          "gross_rr": 2.155032446561698,
-          "stop_distance_pct": 0.21974200701532276,
-          "target_distance_pct": 0.47355115499060885,
-          "diagnostic_major_target": {
-            "price": 92665.5,
-            "kind": "PDH",
-            "net_rr": 8.37660480273396,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_H1_base_B03": {
-      "rr_rejections": 61,
-      "gross_ge_2_net_below_2": 34,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 36,
-      "target_types": {
-        "swing 60m": 12,
-        "NY high": 9,
-        "NY low": 10,
-        "PDH": 1,
-        "Asia low": 11,
-        "London high": 7,
-        "Asia high": 7,
-        "PDL": 3,
-        "London low": 1
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-29T18:45:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 90166.1,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-29T18:30:00+00:00",
-            "entry_limit": 90402.5,
-            "lo": 90398.0,
-            "hi": 90402.5,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-29T15:55:00+00:00",
-            "shift_utc": "2025-11-29T18:45:00+00:00",
-            "shift_price": 90540.4,
-            "shift_time": 1764441900,
-            "confirmation_tf": 3600,
-            "setup_utc": "2025-11-29T18:45:00+00:00"
-          },
-          "targets": {
-            "target": 91209.0,
-            "target_kind": "swing 60m",
-            "fta": 90659.0,
-            "fta_kind": "opposing_IFVG_15m",
-            "fta_zone": {
-              "kind": "IFVG",
-              "tf": 900,
-              "low": 90659.0,
-              "high": 90714.0,
-              "formed_utc": "2025-11-29T17:45:00+00:00",
-              "first_test_utc": null
-            },
-            "external_boundary": 90985.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 46,
-            "target_ladder": [
-              {
-                "price": 91209.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "NY high"
-              },
-              {
-                "price": 93080.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93080.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 90139.05017,
-          "net_rr": 1.7427439535368392,
-          "gross_rr": 3.061303930239799,
-          "stop_distance_pct": 0.2914187439506626,
-          "target_distance_pct": 0.892121346201709,
-          "diagnostic_major_target": {
-            "price": 93080.0,
-            "kind": "PDH",
-            "net_rr": 6.5389257867238335,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-12-02T13:40:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 87005.0,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-02T13:05:00+00:00",
-            "entry_limit": 87269.4,
-            "lo": 87245.7,
-            "hi": 87269.4,
-            "zone": {
-              "kind": "OB",
-              "side": 1,
-              "lo": 86061.1,
-              "hi": 88477.6,
-              "born": 1764201600
-            },
-            "poi_tf": 86400,
-            "poi": "OB",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-02T11:50:00+00:00",
-            "shift_utc": "2025-12-02T13:40:00+00:00",
-            "shift_price": 87480.1,
-            "shift_time": 1764682800,
-            "confirmation_tf": 3600,
-            "setup_utc": "2025-12-02T13:40:00+00:00"
-          },
-          "targets": {
-            "target": 87640.0,
-            "target_kind": "swing 60m",
-            "fta": 87576.5,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 87516.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 53,
-            "target_ladder": [
-              {
-                "price": 87640.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 87713.9,
-                "kind": "Asia high"
-              },
-              {
-                "price": 90396.9,
-                "kind": "PDH"
-              },
-              {
-                "price": 91592.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91818.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91934.4,
-                "kind": "NY high"
-              },
-              {
-                "price": 91934.4,
-                "kind": "PDH"
-              },
-              {
-                "price": 91934.4,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 91934.4,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "NY high"
-              },
-              {
-                "price": 93080.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93080.0,
+                "price": 94555.0,
                 "kind": "swing 1440m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
               }
-            ]
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 86978.8985,
-          "net_rr": 0.6016443510615936,
-          "gross_rr": 1.275724910198425,
-          "stop_distance_pct": 0.33287899309494334,
-          "target_distance_pct": 0.42466202357298877,
+          "initial_sl": 90138.9502,
+          "net_rr": 0.9857107440409407,
+          "gross_rr": 3.3710277834260487,
+          "stop_distance_pct": 0.11662777220030816,
+          "target_distance_pct": 0.393155460406323,
           "diagnostic_major_target": {
-            "price": 90396.9,
+            "price": 90599.0,
             "kind": "PDH",
-            "net_rr": 7.2807599050901,
+            "net_rr": 0.9857107440409407,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H1_weak_B03": {
-      "rr_rejections": 61,
-      "gross_ge_2_net_below_2": 34,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 36,
+      "rr_rejections": 25,
+      "gross_ge_2_net_below_2": 15,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
       "target_types": {
-        "swing 60m": 12,
-        "NY high": 9,
-        "NY low": 10,
-        "PDH": 1,
-        "Asia low": 11,
-        "London high": 7,
-        "Asia high": 7,
-        "PDL": 3,
-        "London low": 1
+        "PDL": 14,
+        "PDH": 8,
+        "swing 240m": 3
       },
       "examples": [
         {
-          "at_utc": "2025-11-29T18:45:00+00:00",
+          "at_utc": "2025-12-13T17:05:00+00:00",
           "idea": {
-            "d": 1,
-            "anchor": 90166.1,
+            "d": -1,
+            "anchor": 90236.6,
             "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-29T18:30:00+00:00",
-            "entry_limit": 90402.5,
-            "lo": 90398.0,
-            "hi": 90402.5,
+            "anchor_at": "2025-12-13T16:05:00+00:00",
+            "entry_limit": 90063.9,
+            "lo": 90063.9,
+            "hi": 90070.6,
             "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
+              "kind": "OB",
+              "side": -1,
+              "lo": 90241.1,
+              "hi": 90441.9,
+              "born": 1765634400
             },
-            "poi_tf": 14400,
-            "poi": "IFVG",
+            "poi_tf": 3600,
+            "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-29T15:55:00+00:00",
-            "shift_utc": "2025-11-29T18:45:00+00:00",
-            "shift_price": 90540.4,
-            "shift_time": 1764441900,
+            "poi_touch_utc": "2025-12-13T14:40:00+00:00",
+            "shift_utc": "2025-12-13T17:05:00+00:00",
+            "shift_price": 89991.3,
+            "shift_time": 1765645500,
             "confirmation_tf": 3600,
-            "setup_utc": "2025-11-29T18:45:00+00:00"
+            "setup_utc": "2025-12-13T17:05:00+00:00"
           },
           "targets": {
-            "target": 91209.0,
-            "target_kind": "swing 60m",
-            "fta": 90659.0,
-            "fta_kind": "opposing_IFVG_15m",
-            "fta_zone": {
-              "kind": "IFVG",
-              "tf": 900,
-              "low": 90659.0,
-              "high": 90714.0,
-              "formed_utc": "2025-11-29T17:45:00+00:00",
-              "first_test_utc": null
-            },
-            "external_boundary": 90985.0,
+            "target": 89429.0,
+            "target_kind": "PDL",
+            "fta": 89888.0,
+            "fta_kind": "NY low",
+            "fta_zone": null,
+            "external_boundary": 89999.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 46,
+            "previously_tested_ignored_count": 26,
             "target_ladder": [
               {
-                "price": 91209.0,
+                "price": 89888.0,
+                "kind": "NY low"
+              },
+              {
+                "price": 89888.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93080.0,
-                "kind": "NY high"
+                "price": 89843.0,
+                "kind": "swing 60m"
               },
               {
-                "price": 93080.0,
-                "kind": "PDH"
+                "price": 89429.0,
+                "kind": "PDL"
               },
               {
-                "price": 93080.0,
+                "price": 89429.0,
                 "kind": "swing 240m"
               },
               {
-                "price": 93080.0,
+                "price": 89429.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93150.0,
-                "kind": "Asia high"
+                "price": 89200.0,
+                "kind": "NY low"
               },
               {
-                "price": 93150.0,
-                "kind": "PDH"
+                "price": 89200.0,
+                "kind": "PDL"
               },
               {
-                "price": 93150.0,
+                "price": 89200.0,
                 "kind": "swing 240m"
               },
               {
-                "price": 93150.0,
+                "price": 89200.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93400.0,
+                "price": 88890.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
+                "price": 87688.0,
+                "kind": "NY low"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 89429.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 89429.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 89200.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 89200.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 87688.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 87688.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 87688.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86140.1,
+                "kind": "PDL"
+              },
+              {
+                "price": 83786.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 83786.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 83786.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 83456.0,
+                "kind": "PDL"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 90139.05017,
-          "net_rr": 1.7427439535368392,
-          "gross_rr": 3.061303930239799,
-          "stop_distance_pct": 0.2914187439506626,
-          "target_distance_pct": 0.892121346201709,
+          "initial_sl": 90263.67098000001,
+          "net_rr": 1.5621305686413298,
+          "gross_rr": 3.178139287297606,
+          "stop_distance_pct": 0.2218102702636858,
+          "target_distance_pct": 0.7049439342511197,
           "diagnostic_major_target": {
-            "price": 93080.0,
-            "kind": "PDH",
-            "net_rr": 6.5389257867238335,
+            "price": 89429.0,
+            "kind": "PDL",
+            "net_rr": 1.5621305686413298,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2025-12-02T13:40:00+00:00",
+          "at_utc": "2025-12-14T02:25:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 87005.0,
+            "anchor": 90166.0,
             "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-02T13:05:00+00:00",
-            "entry_limit": 87269.4,
-            "lo": 87245.7,
-            "hi": 87269.4,
+            "anchor_at": "2025-12-14T01:40:00+00:00",
+            "entry_limit": 90244.2,
+            "lo": 90241.6,
+            "hi": 90244.2,
             "zone": {
               "kind": "OB",
               "side": 1,
-              "lo": 86061.1,
-              "hi": 88477.6,
-              "born": 1764201600
+              "lo": 89200.0,
+              "hi": 90618.0,
+              "born": 1765483200
             },
-            "poi_tf": 86400,
+            "poi_tf": 14400,
             "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-02T11:50:00+00:00",
-            "shift_utc": "2025-12-02T13:40:00+00:00",
-            "shift_price": 87480.1,
-            "shift_time": 1764682800,
+            "poi_touch_utc": "2025-12-14T00:40:00+00:00",
+            "shift_utc": "2025-12-14T02:25:00+00:00",
+            "shift_price": 90317.7,
+            "shift_time": 1765679100,
             "confirmation_tf": 3600,
-            "setup_utc": "2025-12-02T13:40:00+00:00"
+            "setup_utc": "2025-12-14T02:25:00+00:00"
           },
           "targets": {
-            "target": 87640.0,
-            "target_kind": "swing 60m",
-            "fta": 87576.5,
+            "target": 90599.0,
+            "target_kind": "PDH",
+            "fta": 90440.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 87516.0,
+            "external_boundary": 90440.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 53,
+            "previously_tested_ignored_count": 52,
             "target_ladder": [
               {
-                "price": 87640.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 87713.9,
-                "kind": "Asia high"
-              },
-              {
-                "price": 90396.9,
+                "price": 90599.0,
                 "kind": "PDH"
               },
               {
-                "price": 91592.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91818.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91934.4,
-                "kind": "NY high"
-              },
-              {
-                "price": 91934.4,
-                "kind": "PDH"
-              },
-              {
-                "price": 91934.4,
+                "price": 90599.0,
                 "kind": "swing 240m"
               },
               {
-                "price": 91934.4,
+                "price": 90599.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93080.0,
+                "price": 90617.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92630.0,
                 "kind": "NY high"
               },
               {
-                "price": 93080.0,
+                "price": 92630.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92685.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 92719.0,
                 "kind": "PDH"
               },
               {
-                "price": 93080.0,
-                "kind": "swing 1440m"
+                "price": 92719.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 93547.3,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94443.7,
+                "kind": "PDH"
+              },
+              {
+                "price": 94443.7,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 86978.8985,
-          "net_rr": 0.6016443510615936,
-          "gross_rr": 1.275724910198425,
-          "stop_distance_pct": 0.33287899309494334,
-          "target_distance_pct": 0.42466202357298877,
+          "initial_sl": 90138.9502,
+          "net_rr": 0.9857107440409407,
+          "gross_rr": 3.3710277834260487,
+          "stop_distance_pct": 0.11662777220030816,
+          "target_distance_pct": 0.393155460406323,
           "diagnostic_major_target": {
-            "price": 90396.9,
+            "price": 90599.0,
             "kind": "PDH",
-            "net_rr": 7.2807599050901,
+            "net_rr": 0.9857107440409407,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H4_base_B03": {
-      "rr_rejections": 12,
-      "gross_ge_2_net_below_2": 7,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 9,
+      "rr_rejections": 3,
+      "gross_ge_2_net_below_2": 2,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
       "target_types": {
-        "swing 60m": 4,
-        "NY high": 1,
-        "NY low": 2,
-        "Asia high": 3,
-        "PDH": 2
+        "PDH": 3
       },
       "examples": [
         {
-          "at_utc": "2025-12-26T06:45:00+00:00",
+          "at_utc": "2026-08-24T01:00:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 88780.0,
+            "anchor": 77104.8,
             "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-26T05:40:00+00:00",
-            "entry_limit": 89085.0,
-            "lo": 89057.7,
-            "hi": 89085.0,
+            "anchor_at": "2026-08-24T00:45:00+00:00",
+            "entry_limit": 77466.9,
+            "lo": 77417.0,
+            "hi": 77466.9,
             "zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 88445.9,
-              "hi": 89102.0,
-              "born": 1766718000
+              "lo": 77003.8,
+              "hi": 77300.0,
+              "born": 1787493600
             },
             "poi_tf": 3600,
-            "poi": "IFVG",
+            "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-26T03:55:00+00:00",
-            "shift_utc": "2025-12-26T06:45:00+00:00",
-            "shift_price": 89199.8,
-            "shift_time": 1766731500,
+            "poi_touch_utc": "2026-08-23T23:05:00+00:00",
+            "shift_utc": "2026-08-24T01:00:00+00:00",
+            "shift_price": 77674.1,
+            "shift_time": 1787533200,
             "confirmation_tf": 14400,
-            "setup_utc": "2025-12-26T06:45:00+00:00"
+            "setup_utc": "2026-08-24T01:00:00+00:00"
           },
           "targets": {
-            "target": 89432.0,
-            "target_kind": "swing 60m",
-            "fta": 89432.0,
+            "target": 78057.6,
+            "target_kind": "PDH",
+            "fta": 77803.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 89100.0,
+            "external_boundary": 77803.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 60,
+            "previously_tested_ignored_count": 15,
             "target_ladder": [
               {
-                "price": 89432.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 90451.9,
-                "kind": "NY high"
-              },
-              {
-                "price": 90451.9,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 90599.0,
+                "price": 78057.6,
                 "kind": "PDH"
               },
               {
-                "price": 90599.0,
-                "kind": "swing 1440m"
+                "price": 78057.6,
+                "kind": "swing 60m"
               },
               {
-                "price": 90599.0,
+                "price": 78831.8,
+                "kind": "Asia high"
+              },
+              {
+                "price": 78831.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 78831.8,
                 "kind": "swing 240m"
               },
               {
-                "price": 90599.0,
+                "price": 78831.8,
                 "kind": "swing 60m"
               },
               {
-                "price": 90617.7,
+                "price": 79555.5,
+                "kind": "London high"
+              },
+              {
+                "price": 79555.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 79555.5,
                 "kind": "swing 60m"
               },
               {
-                "price": 92630.0,
+                "price": 80596.7,
                 "kind": "NY high"
-              },
-              {
-                "price": 92630.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92685.5,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92719.0,
-                "kind": "Asia high"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 78057.6,
+                "kind": "PDH"
+              },
+              {
+                "price": 78831.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 78831.8,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 79555.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 81623.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82098.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82350.0,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88753.36600000001,
-          "net_rr": 0.4867966801737606,
-          "gross_rr": 1.0463342118118453,
-          "stop_distance_pct": 0.37226693607228034,
-          "target_distance_pct": 0.3895156311388,
+          "initial_sl": 77081.66856,
+          "net_rr": 0.9765257313635275,
+          "gross_rr": 1.533363943503752,
+          "stop_distance_pct": 0.497285214717497,
+          "target_distance_pct": 0.7625192178853313,
           "diagnostic_major_target": {
-            "price": 90599.0,
+            "price": 78057.6,
             "kind": "PDH",
-            "net_rr": 3.043538201763902,
+            "net_rr": 0.9765257313635275,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2026-01-01T21:15:00+00:00",
+          "at_utc": "2026-09-03T16:50:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 88193.2,
+            "anchor": 80588.0,
             "anchor_kind": "protecting_swing",
-            "anchor_at": "2026-01-01T20:45:00+00:00",
-            "entry_limit": 88277.3,
-            "lo": 88233.3,
-            "hi": 88277.3,
+            "anchor_at": "2026-09-03T16:25:00+00:00",
+            "entry_limit": 80849.9,
+            "lo": 80729.7,
+            "hi": 80849.9,
             "zone": {
               "kind": "IFVG",
               "side": 1,
-              "lo": 88024.3,
-              "hi": 88233.5,
-              "born": 1767290400
+              "lo": 78627.4,
+              "hi": 78705.8,
+              "born": 1788444000
             },
             "poi_tf": 3600,
             "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2026-01-01T19:40:00+00:00",
-            "shift_utc": "2026-01-01T21:15:00+00:00",
-            "shift_price": 88345.5,
-            "shift_time": 1767302100,
+            "entry_zone": "OB",
+            "poi_touch_utc": "2026-09-03T14:00:00+00:00",
+            "shift_utc": "2026-09-03T16:50:00+00:00",
+            "shift_price": 80967.7,
+            "shift_time": 1788454200,
             "confirmation_tf": 14400,
-            "setup_utc": "2026-01-01T21:15:00+00:00"
+            "setup_utc": "2026-09-03T16:50:00+00:00"
           },
           "targets": {
-            "target": 88475.8,
-            "target_kind": "swing 60m",
-            "fta": 88403.8,
+            "target": 81500.0,
+            "target_kind": "PDH",
+            "fta": 81333.4,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 88403.8,
+            "external_boundary": 81333.4,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 64,
+            "previously_tested_ignored_count": 11,
             "target_ladder": [
               {
-                "price": 88475.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89192.8,
-                "kind": "NY high"
-              },
-              {
-                "price": 89192.8,
-                "kind": "PDH"
-              },
-              {
-                "price": 89192.8,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89192.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89355.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 89355.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89355.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89791.5,
-                "kind": "London high"
-              },
-              {
-                "price": 90373.4,
+                "price": 81500.0,
                 "kind": "Asia high"
               },
               {
-                "price": 90373.4,
+                "price": 81500.0,
                 "kind": "PDH"
               },
               {
-                "price": 90373.4,
+                "price": 81500.0,
+                "kind": "PMH"
+              },
+              {
+                "price": 81500.0,
                 "kind": "swing 240m"
+              },
+              {
+                "price": 81500.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 81623.8,
+                "kind": "Asia high"
+              },
+              {
+                "price": 81623.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 81623.8,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 60m"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 81500.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81500.0,
+                "kind": "PMH"
+              },
+              {
+                "price": 81500.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 81623.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82098.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82350.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 82460.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 82460.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 82828.7,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88166.74204,
-          "net_rr": 0.3194481694931421,
-          "gross_rr": 1.7954383384062986,
-          "stop_distance_pct": 0.12523939903010803,
-          "target_distance_pct": 0.22485961849762057,
+          "initial_sl": 80563.8236,
+          "net_rr": 1.3442766053453923,
+          "gross_rr": 2.27246987168472,
+          "stop_distance_pct": 0.35383643022439215,
+          "target_distance_pct": 0.8040826271894039,
           "diagnostic_major_target": {
-            "price": 89192.8,
+            "price": 81500.0,
             "kind": "PDH",
-            "net_rr": 3.3805061585078526,
+            "net_rr": 1.3442766053453923,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H4_weak_B03": {
-      "rr_rejections": 12,
-      "gross_ge_2_net_below_2": 7,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 9,
+      "rr_rejections": 3,
+      "gross_ge_2_net_below_2": 2,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 0,
       "target_types": {
-        "swing 60m": 4,
-        "NY high": 1,
-        "NY low": 2,
-        "Asia high": 3,
-        "PDH": 2
+        "PDH": 3
       },
       "examples": [
         {
-          "at_utc": "2025-12-26T06:45:00+00:00",
+          "at_utc": "2026-08-24T01:00:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 88780.0,
+            "anchor": 77104.8,
             "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-26T05:40:00+00:00",
-            "entry_limit": 89085.0,
-            "lo": 89057.7,
-            "hi": 89085.0,
+            "anchor_at": "2026-08-24T00:45:00+00:00",
+            "entry_limit": 77466.9,
+            "lo": 77417.0,
+            "hi": 77466.9,
             "zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 88445.9,
-              "hi": 89102.0,
-              "born": 1766718000
+              "lo": 77003.8,
+              "hi": 77300.0,
+              "born": 1787493600
             },
             "poi_tf": 3600,
-            "poi": "IFVG",
+            "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-26T03:55:00+00:00",
-            "shift_utc": "2025-12-26T06:45:00+00:00",
-            "shift_price": 89199.8,
-            "shift_time": 1766731500,
+            "poi_touch_utc": "2026-08-23T23:05:00+00:00",
+            "shift_utc": "2026-08-24T01:00:00+00:00",
+            "shift_price": 77674.1,
+            "shift_time": 1787533200,
             "confirmation_tf": 14400,
-            "setup_utc": "2025-12-26T06:45:00+00:00"
+            "setup_utc": "2026-08-24T01:00:00+00:00"
           },
           "targets": {
-            "target": 89432.0,
-            "target_kind": "swing 60m",
-            "fta": 89432.0,
+            "target": 78057.6,
+            "target_kind": "PDH",
+            "fta": 77803.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 89100.0,
+            "external_boundary": 77803.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 60,
+            "previously_tested_ignored_count": 15,
             "target_ladder": [
               {
-                "price": 89432.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 90451.9,
-                "kind": "NY high"
-              },
-              {
-                "price": 90451.9,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 90599.0,
+                "price": 78057.6,
                 "kind": "PDH"
               },
               {
-                "price": 90599.0,
-                "kind": "swing 1440m"
+                "price": 78057.6,
+                "kind": "swing 60m"
               },
               {
-                "price": 90599.0,
+                "price": 78831.8,
+                "kind": "Asia high"
+              },
+              {
+                "price": 78831.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 78831.8,
                 "kind": "swing 240m"
               },
               {
-                "price": 90599.0,
+                "price": 78831.8,
                 "kind": "swing 60m"
               },
               {
-                "price": 90617.7,
+                "price": 79555.5,
+                "kind": "London high"
+              },
+              {
+                "price": 79555.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 79555.5,
                 "kind": "swing 60m"
               },
               {
-                "price": 92630.0,
+                "price": 80596.7,
                 "kind": "NY high"
-              },
-              {
-                "price": 92630.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92685.5,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92719.0,
-                "kind": "Asia high"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 78057.6,
+                "kind": "PDH"
+              },
+              {
+                "price": 78831.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 78831.8,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 79555.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 79555.5,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 81623.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82098.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82350.0,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88753.36600000001,
-          "net_rr": 0.4867966801737606,
-          "gross_rr": 1.0463342118118453,
-          "stop_distance_pct": 0.37226693607228034,
-          "target_distance_pct": 0.3895156311388,
+          "initial_sl": 77081.66856,
+          "net_rr": 0.9765257313635275,
+          "gross_rr": 1.533363943503752,
+          "stop_distance_pct": 0.497285214717497,
+          "target_distance_pct": 0.7625192178853313,
           "diagnostic_major_target": {
-            "price": 90599.0,
+            "price": 78057.6,
             "kind": "PDH",
-            "net_rr": 3.043538201763902,
+            "net_rr": 0.9765257313635275,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2026-01-01T21:15:00+00:00",
+          "at_utc": "2026-09-03T16:50:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 88193.2,
+            "anchor": 80588.0,
             "anchor_kind": "protecting_swing",
-            "anchor_at": "2026-01-01T20:45:00+00:00",
-            "entry_limit": 88277.3,
-            "lo": 88233.3,
-            "hi": 88277.3,
+            "anchor_at": "2026-09-03T16:25:00+00:00",
+            "entry_limit": 80849.9,
+            "lo": 80729.7,
+            "hi": 80849.9,
             "zone": {
               "kind": "IFVG",
               "side": 1,
-              "lo": 88024.3,
-              "hi": 88233.5,
-              "born": 1767290400
+              "lo": 78627.4,
+              "hi": 78705.8,
+              "born": 1788444000
             },
             "poi_tf": 3600,
             "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2026-01-01T19:40:00+00:00",
-            "shift_utc": "2026-01-01T21:15:00+00:00",
-            "shift_price": 88345.5,
-            "shift_time": 1767302100,
+            "entry_zone": "OB",
+            "poi_touch_utc": "2026-09-03T14:00:00+00:00",
+            "shift_utc": "2026-09-03T16:50:00+00:00",
+            "shift_price": 80967.7,
+            "shift_time": 1788454200,
             "confirmation_tf": 14400,
-            "setup_utc": "2026-01-01T21:15:00+00:00"
+            "setup_utc": "2026-09-03T16:50:00+00:00"
           },
           "targets": {
-            "target": 88475.8,
-            "target_kind": "swing 60m",
-            "fta": 88403.8,
+            "target": 81500.0,
+            "target_kind": "PDH",
+            "fta": 81333.4,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 88403.8,
+            "external_boundary": 81333.4,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 64,
+            "previously_tested_ignored_count": 11,
             "target_ladder": [
               {
-                "price": 88475.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89192.8,
-                "kind": "NY high"
-              },
-              {
-                "price": 89192.8,
-                "kind": "PDH"
-              },
-              {
-                "price": 89192.8,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89192.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89355.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 89355.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89355.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89791.5,
-                "kind": "London high"
-              },
-              {
-                "price": 90373.4,
+                "price": 81500.0,
                 "kind": "Asia high"
               },
               {
-                "price": 90373.4,
+                "price": 81500.0,
                 "kind": "PDH"
               },
               {
-                "price": 90373.4,
+                "price": 81500.0,
+                "kind": "PMH"
+              },
+              {
+                "price": 81500.0,
                 "kind": "swing 240m"
+              },
+              {
+                "price": 81500.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 81623.8,
+                "kind": "Asia high"
+              },
+              {
+                "price": 81623.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 81623.8,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 60m"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 81500.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81500.0,
+                "kind": "PMH"
+              },
+              {
+                "price": 81500.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 81623.8,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 81999.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82098.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 82350.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 82460.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 82460.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 82828.7,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "major_external"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88166.74204,
-          "net_rr": 0.3194481694931421,
-          "gross_rr": 1.7954383384062986,
-          "stop_distance_pct": 0.12523939903010803,
-          "target_distance_pct": 0.22485961849762057,
+          "initial_sl": 80563.8236,
+          "net_rr": 1.3442766053453923,
+          "gross_rr": 2.27246987168472,
+          "stop_distance_pct": 0.35383643022439215,
+          "target_distance_pct": 0.8040826271894039,
           "diagnostic_major_target": {
-            "price": 89192.8,
+            "price": 81500.0,
             "kind": "PDH",
-            "net_rr": 3.3805061585078526,
+            "net_rr": 1.3442766053453923,
             "not_traded": true
           }
         }
@@ -2116,7 +2968,58 @@
                 "price": 92665.5,
                 "kind": "Asia high"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 89750.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90257.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 90257.3,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 92665.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 94040.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94185.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94185.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 94185.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "fixed_IB_boundary"
           },
           "events": [
             "net_rr_below_two"
@@ -2214,7 +3117,58 @@
                 "price": 96012.2,
                 "kind": "PDH"
               }
-            ]
+            ],
+            "major_target_ladder": [
+              {
+                "price": 93547.3,
+                "kind": "PDH"
+              },
+              {
+                "price": 94443.7,
+                "kind": "PDH"
+              },
+              {
+                "price": 94443.7,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 99862.8,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "fixed_IB_boundary"
           },
           "events": [
             "net_rr_below_two"
@@ -2292,31 +3246,31 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 336,
-      "trades": 16,
-      "wins": 1,
-      "losses": 9,
-      "be": 6,
-      "win_rate_pct": 10.0,
-      "expectancy_r": -0.026403140200679333,
-      "net_r": -0.4224502432108693,
-      "pnl_usd": -8.734318617580584,
-      "equity": 991.2656813824194,
-      "profit_factor": 0.9216924759720734,
-      "drawdown_pct": 7.86214400385894,
+      "events": 334,
+      "trades": 25,
+      "wins": 2,
+      "losses": 15,
+      "be": 8,
+      "win_rate_pct": 11.764705882352942,
+      "expectancy_r": -0.10017454645569045,
+      "net_r": -2.504363661392261,
+      "pnl_usd": -31.66388912848049,
+      "equity": 968.3361108715195,
+      "profit_factor": 0.8189017241023627,
+      "drawdown_pct": 11.265269327256732,
       "outcomes": {
-        "SL": 9,
-        "BE": 6,
-        "TP": 1
+        "BE": 8,
+        "SL": 15,
+        "TP": 2
       },
       "rejections": {
-        "net_rr_below_two": 106,
-        "shift_inside_fresh_fta": 24,
-        "setup_invalidated_or_expired": 96,
+        "net_rr_below_two": 32,
+        "shift_inside_fresh_fta": 23,
+        "setup_invalidated_or_expired": 147,
         "target_or_stop_before_retest": 68,
-        "censored_fill_bar": 8,
-        "expired_limit": 7,
-        "fta_or_stop_before_fill": 5,
+        "censored_fill_bar": 9,
+        "expired_limit": 13,
+        "fta_or_stop_before_fill": 11,
         "structural_stop_breached_on_confirmation": 1,
         "limit_inside_active_opposing_zone": 5
       },
@@ -2326,35 +3280,36 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 1488,
-      "trades": 84,
+      "events": 1452,
+      "trades": 163,
       "wins": 10,
-      "losses": 53,
-      "be": 21,
-      "win_rate_pct": 15.873015873015873,
-      "expectancy_r": -0.2234792063775869,
-      "net_r": -18.7722533357173,
-      "pnl_usd": -183.832193884331,
-      "equity": 816.167806115669,
-      "profit_factor": 0.6522594038625708,
-      "drawdown_pct": 27.649957075159527,
+      "losses": 107,
+      "be": 46,
+      "win_rate_pct": 8.547008547008547,
+      "expectancy_r": -0.38984476963029124,
+      "net_r": -63.54469744973748,
+      "pnl_usd": -478.8048735004395,
+      "equity": 521.1951264995605,
+      "profit_factor": 0.4631370611446552,
+      "drawdown_pct": 52.12917843035561,
       "outcomes": {
-        "SL": 52,
-        "BE": 21,
-        "gap_SL": 1,
+        "SL": 105,
+        "BE": 46,
+        "gap_SL": 2,
         "TP": 10
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 135,
-        "net_rr_below_two": 582,
-        "fta_or_stop_before_fill": 32,
-        "target_or_stop_before_retest": 289,
-        "shift_inside_fresh_fta": 214,
-        "setup_invalidated_or_expired": 80,
-        "censored_fill_bar": 25,
-        "expired_limit": 40,
-        "no_external_liquidity": 4,
-        "fta_already_reached_at_limit_placement": 2
+        "structural_stop_breached_on_confirmation": 133,
+        "fta_or_stop_before_fill": 58,
+        "target_or_stop_before_retest": 411,
+        "shift_inside_fresh_fta": 211,
+        "net_rr_below_two": 198,
+        "setup_invalidated_or_expired": 147,
+        "expired_limit": 72,
+        "fta_already_reached_at_limit_placement": 4,
+        "censored_fill_bar": 39,
+        "retest_limit_inside_active_opposing_zone": 4,
+        "no_unswept_major_liquidity": 11
       },
       "pending_at_end": 0,
       "setup_at_end": 1
@@ -2362,34 +3317,34 @@
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 1514,
-      "trades": 9,
+      "events": 1490,
+      "trades": 22,
       "wins": 1,
-      "losses": 4,
-      "be": 4,
-      "win_rate_pct": 20.0,
-      "expectancy_r": -0.43461982753513617,
-      "net_r": -3.9115784478162254,
-      "pnl_usd": -37.38943753878425,
-      "equity": 962.6105624612157,
-      "profit_factor": 0.3647626451280138,
-      "drawdown_pct": 5.877588797244937,
+      "losses": 14,
+      "be": 7,
+      "win_rate_pct": 6.666666666666667,
+      "expectancy_r": -0.5572907572237242,
+      "net_r": -12.260396658921934,
+      "pnl_usd": -116.0537031971212,
+      "equity": 883.9462968028788,
+      "profit_factor": 0.2874179266092725,
+      "drawdown_pct": 12.941566931751968,
       "outcomes": {
-        "BE": 4,
-        "TP": 1,
-        "SL": 4
+        "SL": 14,
+        "BE": 7,
+        "TP": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 136,
-        "net_rr_below_two": 588,
-        "weakness_filter": 174,
-        "target_or_stop_before_retest": 300,
-        "shift_inside_fresh_fta": 216,
-        "setup_invalidated_or_expired": 81,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 4,
-        "expired_limit": 2,
-        "censored_fill_bar": 1,
+        "structural_stop_breached_on_confirmation": 135,
+        "weakness_filter": 318,
+        "target_or_stop_before_retest": 424,
+        "shift_inside_fresh_fta": 213,
+        "net_rr_below_two": 201,
+        "setup_invalidated_or_expired": 150,
+        "fta_or_stop_before_fill": 6,
+        "expired_limit": 5,
+        "no_unswept_major_liquidity": 11,
+        "censored_fill_bar": 3,
         "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
@@ -2398,32 +3353,35 @@
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 174,
-      "trades": 14,
-      "wins": 1,
-      "losses": 4,
-      "be": 9,
-      "win_rate_pct": 20.0,
-      "expectancy_r": -0.2589634296282973,
-      "net_r": -3.625488014796163,
-      "pnl_usd": -34.96626690017433,
-      "equity": 965.0337330998257,
-      "profit_factor": 0.4678972465797417,
-      "drawdown_pct": 9.871869777537912,
+      "events": 172,
+      "trades": 39,
+      "wins": 3,
+      "losses": 19,
+      "be": 17,
+      "win_rate_pct": 13.636363636363637,
+      "expectancy_r": -0.2529688707338397,
+      "net_r": -9.86578595861975,
+      "pnl_usd": -95.32588896776986,
+      "equity": 904.6741110322301,
+      "profit_factor": 0.5906333129811221,
+      "drawdown_pct": 13.131439863786321,
       "outcomes": {
-        "BE": 9,
-        "SL": 3,
-        "gap_SL": 1,
-        "TP": 1
+        "SL": 18,
+        "BE": 17,
+        "TP": 3,
+        "gap_SL": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 10,
-        "net_rr_below_two": 123,
+        "target_or_stop_before_retest": 23,
+        "net_rr_below_two": 58,
         "shift_inside_fresh_fta": 19,
-        "setup_invalidated_or_expired": 4,
+        "setup_invalidated_or_expired": 13,
+        "fta_or_stop_before_fill": 6,
+        "censored_fill_bar": 3,
+        "expired_limit": 7,
         "structural_stop_breached_on_confirmation": 2,
-        "censored_fill_bar": 1,
-        "fta_or_stop_before_fill": 1
+        "retest_limit_inside_active_opposing_zone": 1,
+        "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2431,26 +3389,31 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 175,
-      "trades": 0,
+      "events": 174,
+      "trades": 5,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 3,
+      "be": 2,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.6787203666858405,
+      "net_r": -3.3936018334292024,
+      "pnl_usd": -32.94392199743015,
+      "equity": 967.0560780025698,
+      "profit_factor": 0.0,
+      "drawdown_pct": 3.2943921997430126,
+      "outcomes": {
+        "SL": 3,
+        "BE": 2
+      },
       "rejections": {
-        "target_or_stop_before_retest": 10,
-        "net_rr_below_two": 123,
+        "target_or_stop_before_retest": 23,
+        "net_rr_below_two": 58,
         "shift_inside_fresh_fta": 20,
-        "setup_invalidated_or_expired": 4,
-        "weakness_filter": 16,
-        "structural_stop_breached_on_confirmation": 2
+        "weakness_filter": 51,
+        "setup_invalidated_or_expired": 13,
+        "censored_fill_bar": 1,
+        "structural_stop_breached_on_confirmation": 2,
+        "expired_limit": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2458,31 +3421,33 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 7,
+      "events": 96,
+      "trades": 20,
       "wins": 1,
-      "losses": 1,
-      "be": 5,
-      "win_rate_pct": 50.0,
-      "expectancy_r": 0.11438688561376757,
-      "net_r": 0.800708199296373,
-      "pnl_usd": 7.447333258907975,
-      "equity": 1007.447333258908,
-      "profit_factor": 1.3061637092365246,
-      "drawdown_pct": 5.6988520187165275,
+      "losses": 6,
+      "be": 13,
+      "win_rate_pct": 14.285714285714286,
+      "expectancy_r": -0.3472353292055491,
+      "net_r": -6.944706584110982,
+      "pnl_usd": -66.83969296012083,
+      "equity": 933.1603070398792,
+      "profit_factor": 0.3078046743122743,
+      "drawdown_pct": 10.980698899310948,
       "outcomes": {
-        "BE": 5,
-        "SL": 1,
+        "SL": 6,
+        "BE": 13,
         "TP": 1
       },
       "rejections": {
         "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 61,
-        "expired_limit": 5,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "fta_or_stop_before_fill": 4,
-        "censored_fill_bar": 1
+        "censored_fill_bar": 2,
+        "target_or_stop_before_retest": 6,
+        "net_rr_below_two": 25,
+        "expired_limit": 9,
+        "setup_invalidated_or_expired": 10,
+        "fta_or_stop_before_fill": 10,
+        "retest_limit_inside_active_opposing_zone": 1,
+        "no_unswept_major_liquidity": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2490,28 +3455,30 @@
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 1,
+      "events": 96,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
+      "losses": 2,
       "be": 1,
-      "win_rate_pct": null,
-      "expectancy_r": -0.23056506312537275,
-      "net_r": -0.23056506312537275,
-      "pnl_usd": -2.2304360399999723,
-      "equity": 997.76956396,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.7391817290408714,
+      "net_r": -2.217545187122614,
+      "pnl_usd": -21.858322560412034,
+      "equity": 978.141677439588,
       "profit_factor": 0.0,
-      "drawdown_pct": 0.3549089576639908,
+      "drawdown_pct": 2.185832256041198,
       "outcomes": {
+        "SL": 2,
         "BE": 1
       },
       "rejections": {
         "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 61,
-        "weakness_filter": 15,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "expired_limit": 1
+        "weakness_filter": 37,
+        "target_or_stop_before_retest": 6,
+        "net_rr_below_two": 25,
+        "setup_invalidated_or_expired": 10,
+        "no_unswept_major_liquidity": 1,
+        "expired_limit": 2
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2533,11 +3500,12 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "expired_limit": 1,
-        "net_rr_below_two": 12,
+        "expired_limit": 4,
+        "fta_or_stop_before_fill": 1,
         "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "setup_invalidated_or_expired": 3,
+        "target_or_stop_before_retest": 4,
+        "net_rr_below_two": 3
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2559,11 +3527,11 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "weakness_filter": 1,
-        "net_rr_below_two": 12,
+        "weakness_filter": 5,
         "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "setup_invalidated_or_expired": 3,
+        "target_or_stop_before_retest": 4,
+        "net_rr_below_two": 3
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2603,30 +3571,30 @@
       "model": "QM_M15",
       "buffer_bps": 3,
       "events": 240,
-      "trades": 15,
+      "trades": 20,
       "wins": 1,
-      "losses": 8,
-      "be": 6,
-      "win_rate_pct": 11.11111111111111,
-      "expectancy_r": 0.038503317119275376,
-      "net_r": 0.5775497567891307,
-      "pnl_usd": 1.2604728421863456,
-      "equity": 1001.2604728421863,
-      "profit_factor": 1.0124130830606726,
-      "drawdown_pct": 7.184419788791607,
+      "losses": 12,
+      "be": 7,
+      "win_rate_pct": 7.6923076923076925,
+      "expectancy_r": -0.1941420859354555,
+      "net_r": -3.88284171870911,
+      "pnl_usd": -44.114146803718654,
+      "equity": 955.8858531962813,
+      "profit_factor": 0.694770337018655,
+      "drawdown_pct": 9.914283263655676,
       "outcomes": {
-        "SL": 8,
-        "BE": 6,
+        "BE": 7,
+        "SL": 12,
         "TP": 1
       },
       "rejections": {
-        "net_rr_below_two": 66,
+        "net_rr_below_two": 21,
         "shift_inside_fresh_fta": 13,
-        "setup_invalidated_or_expired": 76,
-        "target_or_stop_before_retest": 53,
+        "setup_invalidated_or_expired": 112,
+        "target_or_stop_before_retest": 51,
         "censored_fill_bar": 7,
-        "expired_limit": 3,
-        "fta_or_stop_before_fill": 3,
+        "expired_limit": 7,
+        "fta_or_stop_before_fill": 5,
         "structural_stop_breached_on_confirmation": 1,
         "limit_inside_active_opposing_zone": 3
       },
@@ -2636,101 +3604,107 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 1105,
-      "trades": 64,
-      "wins": 7,
-      "losses": 42,
-      "be": 15,
-      "win_rate_pct": 14.285714285714286,
-      "expectancy_r": -0.2684132258330057,
-      "net_r": -17.178446453312365,
-      "pnl_usd": -166.653106189323,
-      "equity": 833.346893810677,
-      "profit_factor": 0.598491019147112,
-      "drawdown_pct": 27.649957075159527,
+      "events": 1076,
+      "trades": 112,
+      "wins": 8,
+      "losses": 75,
+      "be": 29,
+      "win_rate_pct": 9.63855421686747,
+      "expectancy_r": -0.3631295581787164,
+      "net_r": -40.670510516016236,
+      "pnl_usd": -342.7683751392325,
+      "equity": 657.2316248607675,
+      "profit_factor": 0.4881042997833414,
+      "drawdown_pct": 44.499463788559936,
       "outcomes": {
-        "SL": 41,
-        "BE": 15,
+        "SL": 74,
+        "BE": 29,
         "gap_SL": 1,
-        "TP": 7
+        "TP": 8
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 99,
-        "net_rr_below_two": 431,
-        "fta_or_stop_before_fill": 25,
-        "target_or_stop_before_retest": 218,
-        "shift_inside_fresh_fta": 156,
-        "setup_invalidated_or_expired": 55,
-        "censored_fill_bar": 20,
-        "expired_limit": 32,
-        "no_external_liquidity": 4,
-        "fta_already_reached_at_limit_placement": 1
+        "structural_stop_breached_on_confirmation": 97,
+        "fta_or_stop_before_fill": 46,
+        "target_or_stop_before_retest": 309,
+        "shift_inside_fresh_fta": 153,
+        "net_rr_below_two": 143,
+        "setup_invalidated_or_expired": 109,
+        "expired_limit": 60,
+        "fta_already_reached_at_limit_placement": 2,
+        "censored_fill_bar": 32,
+        "retest_limit_inside_active_opposing_zone": 4,
+        "no_unswept_major_liquidity": 8
       },
       "pending_at_end": 0,
-      "setup_at_end": 0
+      "setup_at_end": 1
     },
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 1123,
-      "trades": 6,
+      "events": 1102,
+      "trades": 14,
       "wins": 1,
-      "losses": 2,
-      "be": 3,
-      "win_rate_pct": 33.333333333333336,
-      "expectancy_r": -0.20981548660502478,
-      "net_r": -1.2588929196301486,
-      "pnl_usd": -11.774299709058369,
-      "equity": 988.2257002909416,
-      "profit_factor": 0.6458203774423404,
-      "drawdown_pct": 3.4161331864290156,
+      "losses": 9,
+      "be": 4,
+      "win_rate_pct": 10.0,
+      "expectancy_r": -0.41033013870839985,
+      "net_r": -5.744621941917598,
+      "pnl_usd": -56.79685021784189,
+      "equity": 943.2031497821581,
+      "profit_factor": 0.451803715825971,
+      "drawdown_pct": 7.1054558607623,
       "outcomes": {
-        "BE": 3,
-        "TP": 1,
-        "SL": 2
+        "SL": 9,
+        "BE": 4,
+        "TP": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 100,
-        "net_rr_below_two": 435,
-        "weakness_filter": 135,
-        "target_or_stop_before_retest": 225,
-        "shift_inside_fresh_fta": 157,
-        "setup_invalidated_or_expired": 56,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 4,
-        "expired_limit": 2,
-        "censored_fill_bar": 1,
+        "structural_stop_breached_on_confirmation": 99,
+        "weakness_filter": 240,
+        "target_or_stop_before_retest": 318,
+        "shift_inside_fresh_fta": 154,
+        "net_rr_below_two": 143,
+        "setup_invalidated_or_expired": 112,
+        "fta_or_stop_before_fill": 5,
+        "expired_limit": 5,
+        "no_unswept_major_liquidity": 8,
+        "censored_fill_bar": 2,
         "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 0
+      "setup_at_end": 1
     },
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 126,
-      "trades": 12,
-      "wins": 0,
-      "losses": 4,
-      "be": 8,
-      "win_rate_pct": 0.0,
-      "expectancy_r": -0.5532954170827568,
-      "net_r": -6.6395450049930815,
-      "pnl_usd": -62.983394357716634,
-      "equity": 937.0166056422834,
-      "profit_factor": 0.0,
-      "drawdown_pct": 9.871869777537912,
+      "events": 125,
+      "trades": 27,
+      "wins": 2,
+      "losses": 12,
+      "be": 13,
+      "win_rate_pct": 14.285714285714286,
+      "expectancy_r": -0.188036479158224,
+      "net_r": -5.076984937272048,
+      "pnl_usd": -50.99324691644472,
+      "equity": 949.0067530835553,
+      "profit_factor": 0.6768122457115155,
+      "drawdown_pct": 12.46777122327506,
       "outcomes": {
-        "BE": 8,
-        "SL": 3,
+        "SL": 11,
+        "BE": 13,
+        "TP": 2,
         "gap_SL": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 7,
-        "net_rr_below_two": 91,
+        "target_or_stop_before_retest": 19,
+        "net_rr_below_two": 41,
         "shift_inside_fresh_fta": 12,
-        "setup_invalidated_or_expired": 2,
-        "structural_stop_breached_on_confirmation": 2
+        "setup_invalidated_or_expired": 11,
+        "fta_or_stop_before_fill": 4,
+        "censored_fill_bar": 2,
+        "expired_limit": 6,
+        "structural_stop_breached_on_confirmation": 2,
+        "retest_limit_inside_active_opposing_zone": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2738,26 +3712,30 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 127,
-      "trades": 0,
+      "events": 126,
+      "trades": 2,
       "wins": 0,
-      "losses": 0,
+      "losses": 2,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -2.0,
+      "pnl_usd": -19.715084981953282,
+      "equity": 980.2849150180467,
+      "profit_factor": 0.0,
+      "drawdown_pct": 1.971508498195329,
+      "outcomes": {
+        "SL": 2
+      },
       "rejections": {
-        "target_or_stop_before_retest": 7,
-        "net_rr_below_two": 91,
+        "target_or_stop_before_retest": 19,
+        "net_rr_below_two": 41,
         "shift_inside_fresh_fta": 13,
-        "setup_invalidated_or_expired": 2,
-        "weakness_filter": 12,
-        "structural_stop_breached_on_confirmation": 2
+        "weakness_filter": 36,
+        "setup_invalidated_or_expired": 11,
+        "censored_fill_bar": 1,
+        "structural_stop_breached_on_confirmation": 2,
+        "expired_limit": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2765,62 +3743,66 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 69,
-      "trades": 5,
+      "events": 68,
+      "trades": 14,
       "wins": 0,
-      "losses": 1,
-      "be": 4,
+      "losses": 6,
+      "be": 8,
       "win_rate_pct": 0.0,
-      "expectancy_r": -0.4373781767553602,
-      "net_r": -2.186890883776801,
-      "pnl_usd": -21.204626947219026,
-      "equity": 978.795373052781,
+      "expectancy_r": -0.6033904840872527,
+      "net_r": -8.447466777221537,
+      "pnl_usd": -79.95578388907893,
+      "equity": 920.0442161109211,
       "profit_factor": 0.0,
-      "drawdown_pct": 5.606892225857251,
+      "drawdown_pct": 10.435709588126018,
       "outcomes": {
-        "BE": 4,
-        "SL": 1
+        "SL": 6,
+        "BE": 8
       },
       "rejections": {
         "shift_inside_fresh_fta": 9,
-        "net_rr_below_two": 45,
-        "expired_limit": 3,
-        "setup_invalidated_or_expired": 3,
-        "target_or_stop_before_retest": 2,
-        "fta_or_stop_before_fill": 1,
-        "censored_fill_bar": 1
+        "censored_fill_bar": 2,
+        "target_or_stop_before_retest": 5,
+        "net_rr_below_two": 16,
+        "expired_limit": 5,
+        "setup_invalidated_or_expired": 8,
+        "fta_or_stop_before_fill": 6,
+        "retest_limit_inside_active_opposing_zone": 1,
+        "no_unswept_major_liquidity": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 0
+      "setup_at_end": 1
     },
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 69,
-      "trades": 1,
+      "events": 68,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
+      "losses": 2,
       "be": 1,
-      "win_rate_pct": null,
-      "expectancy_r": -0.23056506312537275,
-      "net_r": -0.23056506312537275,
-      "pnl_usd": -2.2304360399999723,
-      "equity": 997.76956396,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.7391817290408714,
+      "net_r": -2.217545187122614,
+      "pnl_usd": -21.858322560412034,
+      "equity": 978.141677439588,
       "profit_factor": 0.0,
-      "drawdown_pct": 0.3549089576639908,
+      "drawdown_pct": 2.185832256041198,
       "outcomes": {
+        "SL": 2,
         "BE": 1
       },
       "rejections": {
         "shift_inside_fresh_fta": 9,
-        "net_rr_below_two": 45,
-        "weakness_filter": 8,
-        "setup_invalidated_or_expired": 3,
-        "target_or_stop_before_retest": 2,
+        "weakness_filter": 24,
+        "target_or_stop_before_retest": 5,
+        "net_rr_below_two": 16,
+        "setup_invalidated_or_expired": 8,
+        "no_unswept_major_liquidity": 1,
         "expired_limit": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 0
+      "setup_at_end": 1
     },
     "OF_H4_base_B03": {
       "model": "OF_H4_base",
@@ -2839,11 +3821,12 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "expired_limit": 1,
-        "net_rr_below_two": 8,
+        "expired_limit": 4,
+        "fta_or_stop_before_fill": 1,
         "shift_inside_fresh_fta": 1,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "setup_invalidated_or_expired": 2,
+        "target_or_stop_before_retest": 3,
+        "net_rr_below_two": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2865,11 +3848,11 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "weakness_filter": 1,
-        "net_rr_below_two": 8,
+        "weakness_filter": 5,
         "shift_inside_fresh_fta": 1,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "setup_invalidated_or_expired": 2,
+        "target_or_stop_before_retest": 3,
+        "net_rr_below_two": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2906,29 +3889,31 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 95,
-      "trades": 1,
-      "wins": 0,
-      "losses": 1,
-      "be": 0,
-      "win_rate_pct": 0.0,
-      "expectancy_r": -1.0,
-      "net_r": -1.0,
-      "pnl_usd": -9.99479145976693,
-      "equity": 990.0052085402331,
-      "profit_factor": 0.0,
-      "drawdown_pct": 0.9994791459766894,
+      "events": 93,
+      "trades": 5,
+      "wins": 1,
+      "losses": 3,
+      "be": 1,
+      "win_rate_pct": 25.0,
+      "expectancy_r": 0.27569561146336996,
+      "net_r": 1.3784780573168498,
+      "pnl_usd": 13.122599442310616,
+      "equity": 1013.1225994423106,
+      "profit_factor": 1.4114380247800937,
+      "drawdown_pct": 2.248496556747126,
       "outcomes": {
-        "SL": 1
+        "SL": 3,
+        "BE": 1,
+        "TP": 1
       },
       "rejections": {
-        "net_rr_below_two": 40,
-        "censored_fill_bar": 1,
-        "target_or_stop_before_retest": 15,
-        "setup_invalidated_or_expired": 20,
-        "fta_or_stop_before_fill": 2,
-        "expired_limit": 4,
-        "shift_inside_fresh_fta": 10,
+        "net_rr_below_two": 11,
+        "censored_fill_bar": 2,
+        "fta_or_stop_before_fill": 6,
+        "target_or_stop_before_retest": 17,
+        "setup_invalidated_or_expired": 35,
+        "expired_limit": 6,
+        "shift_inside_fresh_fta": 9,
         "limit_inside_active_opposing_zone": 2
       },
       "pending_at_end": 0,
@@ -2937,34 +3922,35 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 379,
-      "trades": 20,
-      "wins": 3,
-      "losses": 11,
-      "be": 6,
-      "win_rate_pct": 21.428571428571427,
-      "expectancy_r": -0.07969034412024681,
-      "net_r": -1.593806882404936,
-      "pnl_usd": -20.907813558012663,
-      "equity": 979.0921864419873,
-      "profit_factor": 0.8472929240063574,
-      "drawdown_pct": 10.383201352108106,
+      "events": 372,
+      "trades": 50,
+      "wins": 2,
+      "losses": 32,
+      "be": 16,
+      "win_rate_pct": 5.882352941176471,
+      "expectancy_r": -0.45154222296344915,
+      "net_r": -22.577111148172456,
+      "pnl_usd": -206.13670919471986,
+      "equity": 793.8632908052801,
+      "profit_factor": 0.3909308010965846,
+      "drawdown_pct": 27.407658328062425,
       "outcomes": {
-        "TP": 3,
-        "SL": 11,
-        "BE": 6
+        "SL": 31,
+        "BE": 16,
+        "TP": 2,
+        "gap_SL": 1
       },
       "rejections": {
-        "net_rr_below_two": 151,
-        "setup_invalidated_or_expired": 25,
-        "structural_stop_breached_on_confirmation": 35,
-        "shift_inside_fresh_fta": 57,
-        "target_or_stop_before_retest": 68,
-        "censored_fill_bar": 5,
-        "expired_limit": 8,
-        "fta_or_stop_before_fill": 7,
-        "fta_already_reached_at_limit_placement": 1,
-        "no_external_liquidity": 1
+        "net_rr_below_two": 55,
+        "setup_invalidated_or_expired": 38,
+        "target_or_stop_before_retest": 99,
+        "structural_stop_breached_on_confirmation": 34,
+        "fta_or_stop_before_fill": 12,
+        "shift_inside_fresh_fta": 56,
+        "censored_fill_bar": 7,
+        "expired_limit": 12,
+        "no_unswept_major_liquidity": 6,
+        "fta_already_reached_at_limit_placement": 2
       },
       "pending_at_end": 0,
       "setup_at_end": 1
@@ -2972,30 +3958,32 @@
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 387,
-      "trades": 3,
+      "events": 384,
+      "trades": 8,
       "wins": 0,
-      "losses": 2,
-      "be": 1,
+      "losses": 5,
+      "be": 3,
       "win_rate_pct": 0.0,
-      "expectancy_r": -0.8842285093953589,
-      "net_r": -2.6526855281860766,
-      "pnl_usd": -25.94089226244364,
-      "equity": 974.0591077375564,
+      "expectancy_r": -0.8144718396255419,
+      "net_r": -6.515774717004335,
+      "pnl_usd": -62.39765075119726,
+      "equity": 937.6023492488027,
       "profit_factor": 0.0,
-      "drawdown_pct": 2.9965532304502163,
+      "drawdown_pct": 6.48883725372672,
       "outcomes": {
-        "BE": 1,
-        "SL": 2
+        "BE": 3,
+        "SL": 5
       },
       "rejections": {
-        "net_rr_below_two": 153,
-        "setup_invalidated_or_expired": 25,
-        "weakness_filter": 39,
-        "target_or_stop_before_retest": 72,
-        "structural_stop_breached_on_confirmation": 35,
-        "shift_inside_fresh_fta": 58,
-        "no_external_liquidity": 1
+        "net_rr_below_two": 58,
+        "setup_invalidated_or_expired": 38,
+        "target_or_stop_before_retest": 103,
+        "structural_stop_breached_on_confirmation": 34,
+        "weakness_filter": 77,
+        "shift_inside_fresh_fta": 57,
+        "censored_fill_bar": 1,
+        "no_unswept_major_liquidity": 6,
+        "fta_or_stop_before_fill": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 1
@@ -3003,30 +3991,33 @@
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 48,
-      "trades": 2,
+      "events": 47,
+      "trades": 12,
       "wins": 1,
-      "losses": 0,
-      "be": 1,
-      "win_rate_pct": 100.0,
-      "expectancy_r": 1.5070284950984596,
-      "net_r": 3.014056990196919,
-      "pnl_usd": 29.884935954711864,
-      "equity": 1029.8849359547119,
-      "profit_factor": 11.262762994713611,
-      "drawdown_pct": 2.1649928314723788,
+      "losses": 7,
+      "be": 4,
+      "win_rate_pct": 12.5,
+      "expectancy_r": -0.3990667517789752,
+      "net_r": -4.788801021347703,
+      "pnl_usd": -46.866413883577934,
+      "equity": 953.1335861164221,
+      "profit_factor": 0.41169399533452,
+      "drawdown_pct": 8.597916863758249,
       "outcomes": {
         "TP": 1,
-        "BE": 1
+        "BE": 4,
+        "SL": 7
       },
       "rejections": {
-        "target_or_stop_before_retest": 3,
-        "net_rr_below_two": 32,
+        "target_or_stop_before_retest": 4,
+        "net_rr_below_two": 17,
         "censored_fill_bar": 1,
         "shift_inside_fresh_fta": 6,
+        "fta_already_reached_at_limit_placement": 1,
+        "expired_limit": 1,
+        "fta_or_stop_before_fill": 2,
         "setup_invalidated_or_expired": 2,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 1
+        "no_unswept_major_liquidity": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3035,25 +4026,28 @@
       "model": "OF_M15_weak",
       "buffer_bps": 3,
       "events": 48,
-      "trades": 0,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 1,
+      "be": 2,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.4645339444764009,
+      "net_r": -1.3936018334292026,
+      "pnl_usd": -13.696953344844019,
+      "equity": 986.303046655156,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.3457553169821677,
+      "outcomes": {
+        "BE": 2,
+        "SL": 1
+      },
       "rejections": {
-        "target_or_stop_before_retest": 3,
-        "net_rr_below_two": 32,
-        "weakness_filter": 4,
+        "target_or_stop_before_retest": 4,
+        "net_rr_below_two": 17,
+        "weakness_filter": 15,
         "shift_inside_fresh_fta": 6,
         "setup_invalidated_or_expired": 2,
-        "no_external_liquidity": 1
+        "no_unswept_major_liquidity": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3062,28 +4056,28 @@
       "model": "OF_H1_base",
       "buffer_bps": 3,
       "events": 28,
-      "trades": 2,
+      "trades": 5,
       "wins": 1,
       "losses": 0,
-      "be": 1,
+      "be": 4,
       "win_rate_pct": 100.0,
-      "expectancy_r": 1.493799541536587,
-      "net_r": 2.987599083073174,
-      "pnl_usd": 29.676863754711803,
-      "equity": 1029.6768637547118,
-      "profit_factor": 10.511663485215356,
+      "expectancy_r": 0.35996719573186825,
+      "net_r": 1.7998359786593412,
+      "pnl_usd": 17.711706964711993,
+      "equity": 1017.711706964712,
+      "profit_factor": 2.17411099801931,
       "drawdown_pct": 2.1476642513565625,
       "outcomes": {
         "TP": 1,
-        "BE": 1
+        "BE": 4
       },
       "rejections": {
-        "net_rr_below_two": 16,
+        "setup_invalidated_or_expired": 2,
+        "expired_limit": 4,
+        "net_rr_below_two": 9,
         "shift_inside_fresh_fta": 3,
-        "fta_or_stop_before_fill": 3,
-        "target_or_stop_before_retest": 1,
-        "expired_limit": 2,
-        "setup_invalidated_or_expired": 1
+        "fta_or_stop_before_fill": 4,
+        "target_or_stop_before_retest": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3105,11 +4099,12 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 16,
-        "weakness_filter": 7,
+        "setup_invalidated_or_expired": 2,
+        "weakness_filter": 12,
+        "net_rr_below_two": 9,
         "shift_inside_fresh_fta": 3,
-        "target_or_stop_before_retest": 1,
-        "setup_invalidated_or_expired": 1
+        "expired_limit": 1,
+        "target_or_stop_before_retest": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3131,8 +4126,10 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 4,
-        "shift_inside_fresh_fta": 1
+        "net_rr_below_two": 2,
+        "target_or_stop_before_retest": 1,
+        "shift_inside_fresh_fta": 1,
+        "setup_invalidated_or_expired": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3154,8 +4151,10 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 4,
-        "shift_inside_fresh_fta": 1
+        "net_rr_below_two": 2,
+        "target_or_stop_before_retest": 1,
+        "shift_inside_fresh_fta": 1,
+        "setup_invalidated_or_expired": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3195,29 +4194,31 @@
       "holdout": {
         "model": "QM_M15",
         "buffer_bps": 3,
-        "events": 95,
-        "trades": 1,
-        "wins": 0,
-        "losses": 1,
-        "be": 0,
-        "win_rate_pct": 0.0,
-        "expectancy_r": -1.0,
-        "net_r": -1.0,
-        "pnl_usd": -9.99479145976693,
-        "equity": 990.0052085402331,
-        "profit_factor": 0.0,
-        "drawdown_pct": 0.9994791459766894,
+        "events": 93,
+        "trades": 5,
+        "wins": 1,
+        "losses": 3,
+        "be": 1,
+        "win_rate_pct": 25.0,
+        "expectancy_r": 0.27569561146336996,
+        "net_r": 1.3784780573168498,
+        "pnl_usd": 13.122599442310616,
+        "equity": 1013.1225994423106,
+        "profit_factor": 1.4114380247800937,
+        "drawdown_pct": 2.248496556747126,
         "outcomes": {
-          "SL": 1
+          "SL": 3,
+          "BE": 1,
+          "TP": 1
         },
         "rejections": {
-          "net_rr_below_two": 40,
-          "censored_fill_bar": 1,
-          "target_or_stop_before_retest": 15,
-          "setup_invalidated_or_expired": 20,
-          "fta_or_stop_before_fill": 2,
-          "expired_limit": 4,
-          "shift_inside_fresh_fta": 10,
+          "net_rr_below_two": 11,
+          "censored_fill_bar": 2,
+          "fta_or_stop_before_fill": 6,
+          "target_or_stop_before_retest": 17,
+          "setup_invalidated_or_expired": 35,
+          "expired_limit": 6,
+          "shift_inside_fresh_fta": 9,
           "limit_inside_active_opposing_zone": 2
         },
         "pending_at_end": 0,
@@ -3229,34 +4230,35 @@
       "holdout": {
         "model": "OF_M5_base",
         "buffer_bps": 3,
-        "events": 379,
-        "trades": 20,
-        "wins": 3,
-        "losses": 11,
-        "be": 6,
-        "win_rate_pct": 21.428571428571427,
-        "expectancy_r": -0.07969034412024681,
-        "net_r": -1.593806882404936,
-        "pnl_usd": -20.907813558012663,
-        "equity": 979.0921864419873,
-        "profit_factor": 0.8472929240063574,
-        "drawdown_pct": 10.383201352108106,
+        "events": 372,
+        "trades": 50,
+        "wins": 2,
+        "losses": 32,
+        "be": 16,
+        "win_rate_pct": 5.882352941176471,
+        "expectancy_r": -0.45154222296344915,
+        "net_r": -22.577111148172456,
+        "pnl_usd": -206.13670919471986,
+        "equity": 793.8632908052801,
+        "profit_factor": 0.3909308010965846,
+        "drawdown_pct": 27.407658328062425,
         "outcomes": {
-          "TP": 3,
-          "SL": 11,
-          "BE": 6
+          "SL": 31,
+          "BE": 16,
+          "TP": 2,
+          "gap_SL": 1
         },
         "rejections": {
-          "net_rr_below_two": 151,
-          "setup_invalidated_or_expired": 25,
-          "structural_stop_breached_on_confirmation": 35,
-          "shift_inside_fresh_fta": 57,
-          "target_or_stop_before_retest": 68,
-          "censored_fill_bar": 5,
-          "expired_limit": 8,
-          "fta_or_stop_before_fill": 7,
-          "fta_already_reached_at_limit_placement": 1,
-          "no_external_liquidity": 1
+          "net_rr_below_two": 55,
+          "setup_invalidated_or_expired": 38,
+          "target_or_stop_before_retest": 99,
+          "structural_stop_breached_on_confirmation": 34,
+          "fta_or_stop_before_fill": 12,
+          "shift_inside_fresh_fta": 56,
+          "censored_fill_bar": 7,
+          "expired_limit": 12,
+          "no_unswept_major_liquidity": 6,
+          "fta_already_reached_at_limit_placement": 2
         },
         "pending_at_end": 0,
         "setup_at_end": 1
@@ -3267,30 +4269,32 @@
       "holdout": {
         "model": "OF_M5_weak",
         "buffer_bps": 3,
-        "events": 387,
-        "trades": 3,
+        "events": 384,
+        "trades": 8,
         "wins": 0,
-        "losses": 2,
-        "be": 1,
+        "losses": 5,
+        "be": 3,
         "win_rate_pct": 0.0,
-        "expectancy_r": -0.8842285093953589,
-        "net_r": -2.6526855281860766,
-        "pnl_usd": -25.94089226244364,
-        "equity": 974.0591077375564,
+        "expectancy_r": -0.8144718396255419,
+        "net_r": -6.515774717004335,
+        "pnl_usd": -62.39765075119726,
+        "equity": 937.6023492488027,
         "profit_factor": 0.0,
-        "drawdown_pct": 2.9965532304502163,
+        "drawdown_pct": 6.48883725372672,
         "outcomes": {
-          "BE": 1,
-          "SL": 2
+          "BE": 3,
+          "SL": 5
         },
         "rejections": {
-          "net_rr_below_two": 153,
-          "setup_invalidated_or_expired": 25,
-          "weakness_filter": 39,
-          "target_or_stop_before_retest": 72,
-          "structural_stop_breached_on_confirmation": 35,
-          "shift_inside_fresh_fta": 58,
-          "no_external_liquidity": 1
+          "net_rr_below_two": 58,
+          "setup_invalidated_or_expired": 38,
+          "target_or_stop_before_retest": 103,
+          "structural_stop_breached_on_confirmation": 34,
+          "weakness_filter": 77,
+          "shift_inside_fresh_fta": 57,
+          "censored_fill_bar": 1,
+          "no_unswept_major_liquidity": 6,
+          "fta_or_stop_before_fill": 1
         },
         "pending_at_end": 0,
         "setup_at_end": 1
@@ -3301,30 +4305,33 @@
       "holdout": {
         "model": "OF_M15_base",
         "buffer_bps": 3,
-        "events": 48,
-        "trades": 2,
+        "events": 47,
+        "trades": 12,
         "wins": 1,
-        "losses": 0,
-        "be": 1,
-        "win_rate_pct": 100.0,
-        "expectancy_r": 1.5070284950984596,
-        "net_r": 3.014056990196919,
-        "pnl_usd": 29.884935954711864,
-        "equity": 1029.8849359547119,
-        "profit_factor": 11.262762994713611,
-        "drawdown_pct": 2.1649928314723788,
+        "losses": 7,
+        "be": 4,
+        "win_rate_pct": 12.5,
+        "expectancy_r": -0.3990667517789752,
+        "net_r": -4.788801021347703,
+        "pnl_usd": -46.866413883577934,
+        "equity": 953.1335861164221,
+        "profit_factor": 0.41169399533452,
+        "drawdown_pct": 8.597916863758249,
         "outcomes": {
           "TP": 1,
-          "BE": 1
+          "BE": 4,
+          "SL": 7
         },
         "rejections": {
-          "target_or_stop_before_retest": 3,
-          "net_rr_below_two": 32,
+          "target_or_stop_before_retest": 4,
+          "net_rr_below_two": 17,
           "censored_fill_bar": 1,
           "shift_inside_fresh_fta": 6,
+          "fta_already_reached_at_limit_placement": 1,
+          "expired_limit": 1,
+          "fta_or_stop_before_fill": 2,
           "setup_invalidated_or_expired": 2,
-          "fta_or_stop_before_fill": 1,
-          "no_external_liquidity": 1
+          "no_unswept_major_liquidity": 1
         },
         "pending_at_end": 0,
         "setup_at_end": 0
@@ -3340,28 +4347,28 @@
         "model": "OF_H1_base",
         "buffer_bps": 3,
         "events": 28,
-        "trades": 2,
+        "trades": 5,
         "wins": 1,
         "losses": 0,
-        "be": 1,
+        "be": 4,
         "win_rate_pct": 100.0,
-        "expectancy_r": 1.493799541536587,
-        "net_r": 2.987599083073174,
-        "pnl_usd": 29.676863754711803,
-        "equity": 1029.6768637547118,
-        "profit_factor": 10.511663485215356,
+        "expectancy_r": 0.35996719573186825,
+        "net_r": 1.7998359786593412,
+        "pnl_usd": 17.711706964711993,
+        "equity": 1017.711706964712,
+        "profit_factor": 2.17411099801931,
         "drawdown_pct": 2.1476642513565625,
         "outcomes": {
           "TP": 1,
-          "BE": 1
+          "BE": 4
         },
         "rejections": {
-          "net_rr_below_two": 16,
+          "setup_invalidated_or_expired": 2,
+          "expired_limit": 4,
+          "net_rr_below_two": 9,
           "shift_inside_fresh_fta": 3,
-          "fta_or_stop_before_fill": 3,
-          "target_or_stop_before_retest": 1,
-          "expired_limit": 2,
-          "setup_invalidated_or_expired": 1
+          "fta_or_stop_before_fill": 4,
+          "target_or_stop_before_retest": 1
         },
         "pending_at_end": 0,
         "setup_at_end": 0
@@ -3415,31 +4422,31 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 336,
-      "trades": 15,
-      "wins": 1,
-      "losses": 9,
-      "be": 5,
-      "win_rate_pct": 10.0,
-      "expectancy_r": -0.16939534000892956,
-      "net_r": -2.5409301001339433,
-      "pnl_usd": -27.088918843172678,
-      "equity": 972.9110811568273,
-      "profit_factor": 0.757243935418618,
-      "drawdown_pct": 7.600560759640251,
+      "events": 334,
+      "trades": 23,
+      "wins": 2,
+      "losses": 14,
+      "be": 7,
+      "win_rate_pct": 12.5,
+      "expectancy_r": -0.20267731689169297,
+      "net_r": -4.661578288508938,
+      "pnl_usd": -49.72352790795742,
+      "equity": 950.2764720920426,
+      "profit_factor": 0.6992125910668411,
+      "drawdown_pct": 11.045904740505975,
       "outcomes": {
-        "SL": 9,
-        "BE": 5,
-        "TP": 1
+        "BE": 7,
+        "SL": 14,
+        "TP": 2
       },
       "rejections": {
-        "net_rr_below_two": 127,
-        "shift_inside_fresh_fta": 24,
-        "setup_invalidated_or_expired": 90,
-        "target_or_stop_before_retest": 56,
-        "censored_fill_bar": 8,
-        "expired_limit": 7,
-        "fta_or_stop_before_fill": 3,
+        "net_rr_below_two": 45,
+        "shift_inside_fresh_fta": 23,
+        "setup_invalidated_or_expired": 142,
+        "target_or_stop_before_retest": 64,
+        "censored_fill_bar": 9,
+        "expired_limit": 13,
+        "fta_or_stop_before_fill": 9,
         "structural_stop_breached_on_confirmation": 1,
         "limit_inside_active_opposing_zone": 5
       },
@@ -3449,34 +4456,36 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 1497,
-      "trades": 60,
-      "wins": 6,
-      "losses": 40,
-      "be": 14,
-      "win_rate_pct": 13.043478260869565,
-      "expectancy_r": -0.35087853749190073,
-      "net_r": -21.052712249514045,
-      "pnl_usd": -193.60306703237643,
-      "equity": 806.3969329676236,
-      "profit_factor": 0.5341622741369194,
-      "drawdown_pct": 24.633150945936865,
+      "events": 1455,
+      "trades": 153,
+      "wins": 9,
+      "losses": 102,
+      "be": 42,
+      "win_rate_pct": 8.108108108108109,
+      "expectancy_r": -0.47585372363707334,
+      "net_r": -72.80561971647222,
+      "pnl_usd": -523.1219125090288,
+      "equity": 476.87808749097115,
+      "profit_factor": 0.38376464984198716,
+      "drawdown_pct": 55.14482986360847,
       "outcomes": {
-        "SL": 40,
-        "BE": 14,
-        "TP": 6
+        "SL": 100,
+        "BE": 42,
+        "gap_SL": 2,
+        "TP": 9
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 136,
-        "net_rr_below_two": 714,
-        "fta_or_stop_before_fill": 27,
-        "target_or_stop_before_retest": 221,
-        "shift_inside_fresh_fta": 215,
-        "setup_invalidated_or_expired": 71,
-        "censored_fill_bar": 21,
-        "expired_limit": 25,
-        "no_external_liquidity": 4,
-        "fta_already_reached_at_limit_placement": 2
+        "structural_stop_breached_on_confirmation": 133,
+        "fta_or_stop_before_fill": 55,
+        "target_or_stop_before_retest": 367,
+        "shift_inside_fresh_fta": 211,
+        "net_rr_below_two": 278,
+        "setup_invalidated_or_expired": 140,
+        "expired_limit": 64,
+        "fta_already_reached_at_limit_placement": 4,
+        "censored_fill_bar": 34,
+        "retest_limit_inside_active_opposing_zone": 4,
+        "no_unswept_major_liquidity": 11
       },
       "pending_at_end": 0,
       "setup_at_end": 1
@@ -3484,34 +4493,35 @@
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 1517,
-      "trades": 4,
-      "wins": 0,
-      "losses": 2,
-      "be": 2,
-      "win_rate_pct": 0.0,
-      "expectancy_r": -0.8934049707830474,
-      "net_r": -3.5736198831321895,
-      "pnl_usd": -34.86268470205721,
-      "equity": 965.1373152979428,
-      "profit_factor": 0.0,
-      "drawdown_pct": 3.4862684702057223,
+      "events": 1492,
+      "trades": 21,
+      "wins": 1,
+      "losses": 13,
+      "be": 7,
+      "win_rate_pct": 7.142857142857143,
+      "expectancy_r": -0.5871140640086805,
+      "net_r": -12.329395344182291,
+      "pnl_usd": -116.66934410111423,
+      "equity": 883.3306558988858,
+      "profit_factor": 0.26433645780814063,
+      "drawdown_pct": 12.178976895997351,
       "outcomes": {
-        "SL": 2,
-        "BE": 2
+        "SL": 13,
+        "BE": 7,
+        "TP": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 136,
-        "net_rr_below_two": 725,
-        "weakness_filter": 129,
-        "target_or_stop_before_retest": 226,
-        "shift_inside_fresh_fta": 216,
-        "setup_invalidated_or_expired": 72,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 4,
-        "censored_fill_bar": 1,
-        "fta_already_reached_at_limit_placement": 1,
-        "expired_limit": 1
+        "structural_stop_breached_on_confirmation": 135,
+        "weakness_filter": 293,
+        "target_or_stop_before_retest": 378,
+        "shift_inside_fresh_fta": 213,
+        "net_rr_below_two": 284,
+        "setup_invalidated_or_expired": 142,
+        "fta_or_stop_before_fill": 6,
+        "expired_limit": 5,
+        "no_unswept_major_liquidity": 11,
+        "censored_fill_bar": 2,
+        "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 1
@@ -3519,31 +4529,34 @@
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 174,
-      "trades": 12,
-      "wins": 1,
-      "losses": 4,
-      "be": 7,
-      "win_rate_pct": 20.0,
-      "expectancy_r": -0.33775474012353196,
-      "net_r": -4.053056881482384,
-      "pnl_usd": -38.90294088083965,
-      "equity": 961.0970591191603,
-      "profit_factor": 0.3952700499926437,
-      "drawdown_pct": 9.683606266799726,
+      "events": 173,
+      "trades": 37,
+      "wins": 3,
+      "losses": 20,
+      "be": 14,
+      "win_rate_pct": 13.043478260869565,
+      "expectancy_r": -0.35778197735705225,
+      "net_r": -13.237933162210933,
+      "pnl_usd": -123.13025326408854,
+      "equity": 876.8697467359115,
+      "profit_factor": 0.4809684892050496,
+      "drawdown_pct": 14.924468645486776,
       "outcomes": {
-        "BE": 7,
-        "SL": 3,
-        "gap_SL": 1,
-        "TP": 1
+        "SL": 19,
+        "BE": 14,
+        "TP": 3,
+        "gap_SL": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 5,
-        "net_rr_below_two": 131,
+        "target_or_stop_before_retest": 20,
+        "net_rr_below_two": 70,
         "shift_inside_fresh_fta": 19,
-        "setup_invalidated_or_expired": 4,
+        "setup_invalidated_or_expired": 11,
+        "fta_or_stop_before_fill": 6,
+        "expired_limit": 6,
         "structural_stop_breached_on_confirmation": 2,
-        "fta_or_stop_before_fill": 1
+        "retest_limit_inside_active_opposing_zone": 1,
+        "censored_fill_bar": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3551,26 +4564,30 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 175,
-      "trades": 0,
+      "events": 174,
+      "trades": 5,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 3,
+      "be": 2,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.7019191910754,
+      "net_r": -3.509595955377,
+      "pnl_usd": -33.82091152663713,
+      "equity": 966.1790884733629,
+      "profit_factor": 0.0,
+      "drawdown_pct": 3.382091152663713,
+      "outcomes": {
+        "SL": 3,
+        "BE": 2
+      },
       "rejections": {
-        "target_or_stop_before_retest": 5,
-        "net_rr_below_two": 131,
+        "target_or_stop_before_retest": 20,
+        "net_rr_below_two": 70,
         "shift_inside_fresh_fta": 20,
-        "setup_invalidated_or_expired": 4,
-        "weakness_filter": 13,
-        "structural_stop_breached_on_confirmation": 2
+        "weakness_filter": 45,
+        "setup_invalidated_or_expired": 11,
+        "structural_stop_breached_on_confirmation": 2,
+        "expired_limit": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3578,29 +4595,33 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 4,
+      "events": 96,
+      "trades": 18,
       "wins": 1,
-      "losses": 0,
-      "be": 3,
-      "win_rate_pct": 100.0,
-      "expectancy_r": 0.38659468136551683,
-      "net_r": 1.5463787254620673,
-      "pnl_usd": 14.709240017076354,
-      "equity": 1014.7092400170764,
-      "profit_factor": 2.257530852759195,
-      "drawdown_pct": 4.60180618411764,
+      "losses": 5,
+      "be": 12,
+      "win_rate_pct": 16.666666666666668,
+      "expectancy_r": -0.3942867242936946,
+      "net_r": -7.097161037286503,
+      "pnl_usd": -68.1097021999393,
+      "equity": 931.8902978000607,
+      "profit_factor": 0.26415502270880237,
+      "drawdown_pct": 9.775380185794447,
       "outcomes": {
-        "BE": 3,
+        "SL": 5,
+        "BE": 12,
         "TP": 1
       },
       "rejections": {
         "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 66,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "expired_limit": 4,
-        "fta_or_stop_before_fill": 4
+        "censored_fill_bar": 1,
+        "target_or_stop_before_retest": 6,
+        "net_rr_below_two": 31,
+        "expired_limit": 8,
+        "setup_invalidated_or_expired": 9,
+        "fta_or_stop_before_fill": 9,
+        "retest_limit_inside_active_opposing_zone": 1,
+        "no_unswept_major_liquidity": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3608,26 +4629,30 @@
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 0,
+      "events": 96,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 2,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.7628751617181383,
+      "net_r": -2.288625485154415,
+      "pnl_usd": -22.17107957091298,
+      "equity": 977.828920429087,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.217107957091302,
+      "outcomes": {
+        "SL": 2,
+        "BE": 1
+      },
       "rejections": {
         "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 66,
-        "weakness_filter": 11,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "expired_limit": 1
+        "weakness_filter": 32,
+        "target_or_stop_before_retest": 6,
+        "net_rr_below_two": 31,
+        "setup_invalidated_or_expired": 9,
+        "no_unswept_major_liquidity": 1,
+        "expired_limit": 2
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3649,10 +4674,12 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 13,
+        "expired_limit": 4,
+        "fta_or_stop_before_fill": 1,
         "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "setup_invalidated_or_expired": 2,
+        "target_or_stop_before_retest": 4,
+        "net_rr_below_two": 4
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3674,10 +4701,11 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 13,
+        "weakness_filter": 5,
         "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "setup_invalidated_or_expired": 2,
+        "target_or_stop_before_retest": 4,
+        "net_rr_below_two": 4
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3714,7 +4742,7 @@
   },
   "limitations": [
     "OHLC-derived structural proxies; not live OKX replay or full CVD",
-    "nearest external target beyond confirmed M15 pivot; no RR-based target skipping",
+    "nearest unswept H4/D1 swing or PDH/PDL/PMH/PML beyond confirmed M15 pivot; no fallback to lower timeframe or RR-based target skipping",
     "session windows Asia 02-08 Warsaw, London 08-10 London, NY 08-11 New York",
     "limit after closed M5 retest, 15m expiry; conservative ambiguous fill handling",
     "BE nominal entry after FTA or confirmed favorable M5 shift, costs included",
@@ -3723,5 +4751,87 @@
     "FTA recomputed at retest before placement; frozen TP and SL; post-placement FTA touch cancels pending, post-fill touch moves BE",
     "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
     "all ten original research variants; OF weak uses Binance taker delta proxy; IB market next open with opposite range boundary and RR recheck; no Sweep model in this configured suite"
-  ]
+  ],
+  "comparison_v5": {
+    "QM_M15_B03": {
+      "trades_before": 16,
+      "trades_after": 25,
+      "pnl_usd_before": -8.734318617580584,
+      "pnl_usd_after": -31.66388912848049,
+      "rr_rejections_before": 106,
+      "rr_rejections_after": 32
+    },
+    "OF_M5_base_B03": {
+      "trades_before": 84,
+      "trades_after": 163,
+      "pnl_usd_before": -183.832193884331,
+      "pnl_usd_after": -478.8048735004395,
+      "rr_rejections_before": 582,
+      "rr_rejections_after": 198
+    },
+    "OF_M5_weak_B03": {
+      "trades_before": 9,
+      "trades_after": 22,
+      "pnl_usd_before": -37.38943753878425,
+      "pnl_usd_after": -116.0537031971212,
+      "rr_rejections_before": 588,
+      "rr_rejections_after": 201
+    },
+    "OF_M15_base_B03": {
+      "trades_before": 14,
+      "trades_after": 39,
+      "pnl_usd_before": -34.96626690017433,
+      "pnl_usd_after": -95.32588896776986,
+      "rr_rejections_before": 123,
+      "rr_rejections_after": 58
+    },
+    "OF_M15_weak_B03": {
+      "trades_before": 0,
+      "trades_after": 5,
+      "pnl_usd_before": 0.0,
+      "pnl_usd_after": -32.94392199743015,
+      "rr_rejections_before": 123,
+      "rr_rejections_after": 58
+    },
+    "OF_H1_base_B03": {
+      "trades_before": 7,
+      "trades_after": 20,
+      "pnl_usd_before": 7.447333258907975,
+      "pnl_usd_after": -66.83969296012083,
+      "rr_rejections_before": 61,
+      "rr_rejections_after": 25
+    },
+    "OF_H1_weak_B03": {
+      "trades_before": 1,
+      "trades_after": 3,
+      "pnl_usd_before": -2.2304360399999723,
+      "pnl_usd_after": -21.858322560412034,
+      "rr_rejections_before": 61,
+      "rr_rejections_after": 25
+    },
+    "OF_H4_base_B03": {
+      "trades_before": 0,
+      "trades_after": 0,
+      "pnl_usd_before": 0.0,
+      "pnl_usd_after": 0.0,
+      "rr_rejections_before": 12,
+      "rr_rejections_after": 3
+    },
+    "OF_H4_weak_B03": {
+      "trades_before": 0,
+      "trades_after": 0,
+      "pnl_usd_before": 0.0,
+      "pnl_usd_after": 0.0,
+      "rr_rejections_before": 12,
+      "rr_rejections_after": 3
+    },
+    "IB_M15_market_B03": {
+      "trades_before": 20,
+      "trades_after": 20,
+      "pnl_usd_before": -7.951059203383807,
+      "pnl_usd_after": -7.951059203383807,
+      "rr_rejections_before": 72,
+      "rr_rejections_after": 72
+    }
+  }
 }
