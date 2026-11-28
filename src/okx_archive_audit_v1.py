@@ -67,6 +67,7 @@ def compare(bins,candles,live,inst,lo,hi):
                 if len(samples)<5:samples.append({"start_ms":t,"archive":str(v),"candle":str(candles[t]),"difference":str(diff)})
             match_exact=v==candles[t]
             nb,ns=(normalized_spot(buy),normalized_spot(sell)) if inst=="BTC-USDT" else (buy,sell)
+            if match_exact and nb+ns!=v:nb,ns=buy,sell
             match_precision=(inst=="BTC-USDT" and abs(diff)<=SPOT_RESIDUE and nb+ns==candles[t])
             if match_exact or match_precision:
                 exact+=int(match_exact);precision+=int(not match_exact)
