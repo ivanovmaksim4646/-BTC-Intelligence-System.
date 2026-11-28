@@ -1,133 +1,683 @@
 {
   "tp_diagnostics": {
     "QM_M15_B03": {
-      "rr_rejections": 106,
-      "gross_ge_2_net_below_2": 69,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 74,
+      "rr_rejections": 8,
+      "gross_ge_2_net_below_2": 1,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 1,
       "target_types": {
-        "London high": 12,
-        "swing 60m": 27,
-        "Asia low": 16,
-        "NY high": 12,
-        "Asia high": 14,
-        "NY low": 12,
-        "swing 240m": 2,
-        "PDL": 4,
-        "PDH": 2,
-        "London low": 5
+        "Asia high": 3,
+        "Asia low": 3,
+        "London low": 1,
+        "NY high": 1
       },
       "examples": [
         {
-          "at_utc": "2025-11-28T09:45:00+00:00",
+          "at_utc": "2026-01-05T10:15:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 90824.1,
-            "anchor_kind": "confirmed_M15_QM_head",
-            "anchor_at": "2025-11-28T07:45:00+00:00",
-            "entry_limit": 91117.1,
-            "lo": 91117.1,
-            "hi": 91117.1,
+            "entry_limit": 92633.3,
+            "lo": 92623.4,
+            "hi": 92633.3,
             "zone": {
-              "kind": "IFVG",
+              "kind": "Rejection",
               "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
+              "lo": 92102.0,
+              "hi": 92323.2,
+              "born": 1767596400
             },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "poi_touch_utc": "2025-11-28T07:20:00+00:00",
-            "shift_utc": "2025-11-28T09:00:00+00:00",
-            "shift_price": 91649.9,
-            "shift_time": 1764320400,
-            "setup_utc": "2025-11-28T09:45:00+00:00"
+            "local_zone": {
+              "kind": "FVG",
+              "side": 1,
+              "lo": 92623.4,
+              "hi": 92633.3,
+              "born": 1767608100
+            },
+            "poi_tf": 3600,
+            "poi": "Rejection",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2026-01-05T09:05:00+00:00",
+            "poi_episode_utc": "2026-01-05T09:00:00+00:00",
+            "shift_utc": "2026-01-05T10:15:00+00:00",
+            "shift_price": 92871.6,
+            "shift_time": 1767608100,
+            "broken_pivot": 92745.9,
+            "displacement_body": 217.40000000000873,
+            "context_sweep": null,
+            "setup_utc": "2026-01-05T10:15:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 92292.0,
+            "anchor_kind": "confirmed_M15_QM_head",
+            "anchor_at": "2026-01-05T09:00:00+00:00",
+            "qm_pivots": [
+              {
+                "side": -1,
+                "px": 92489.6,
+                "t": 1767599100
+              },
+              {
+                "side": 1,
+                "px": 92745.9,
+                "t": 1767600900
+              },
+              {
+                "side": -1,
+                "px": 92292.0,
+                "t": 1767603600
+              }
+            ]
           },
           "targets": {
-            "target": 91931.9,
-            "target_kind": "London high",
-            "fta": 91855.0,
+            "target": 93382.5,
+            "target_kind": "Asia high",
+            "fta": 93167.9,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 91855.0,
+            "external_boundary": 92745.9,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 43,
+            "previously_tested_ignored_count": 27,
             "target_ladder": [
               {
-                "price": 91931.9,
-                "kind": "London high"
-              },
-              {
-                "price": 91931.9,
-                "kind": "PDH"
-              },
-              {
-                "price": 91931.9,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 91931.9,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92498.6,
-                "kind": "NY high"
-              },
-              {
-                "price": 92498.6,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
+                "price": 93382.5,
                 "kind": "Asia high"
               },
               {
-                "price": 93150.0,
+                "price": 93382.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 93547.3,
                 "kind": "PDH"
               },
               {
-                "price": 93150.0,
+                "price": 93547.3,
                 "kind": "swing 240m"
               },
               {
-                "price": 93150.0,
+                "price": 93547.3,
                 "kind": "swing 60m"
               },
               {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
+                "price": 94443.7,
                 "kind": "PDH"
+              },
+              {
+                "price": 94443.7,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 94443.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 94555.0,
+                "kind": "PMH"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 94555.0,
+                "kind": "swing 240m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 90796.85277000001,
-          "net_rr": 1.5341503150120768,
-          "gross_rr": 2.544284301850182,
-          "stop_distance_pct": 0.35146775961920823,
-          "target_distance_pct": 0.8942339034056048,
+          "initial_sl": 92264.31240000001,
+          "net_rr": 1.241912494117694,
+          "gross_rr": 2.0304205344570145,
+          "stop_distance_pct": 0.39833148554568726,
+          "target_distance_pct": 0.8087804277727308,
           "diagnostic_major_target": {
-            "price": 91931.9,
+            "price": 93547.3,
             "kind": "PDH",
-            "net_rr": 1.5341503150120768,
+            "net_rr": 1.572328588009822,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2025-12-13T04:15:00+00:00",
+          "at_utc": "2026-01-29T10:00:00+00:00",
+          "idea": {
+            "d": -1,
+            "entry_limit": 87926.6,
+            "lo": 87926.6,
+            "hi": 88105.0,
+            "zone": {
+              "kind": "FVG",
+              "side": -1,
+              "lo": 88226.7,
+              "hi": 88508.7,
+              "born": 1769659200
+            },
+            "local_zone": {
+              "kind": "OB",
+              "side": -1,
+              "lo": 87926.6,
+              "hi": 88105.0,
+              "born": 1769680800
+            },
+            "poi_tf": 3600,
+            "poi": "FVG",
+            "entry_zone": "OB",
+            "poi_touch_utc": "2026-01-29T08:35:00+00:00",
+            "poi_episode_utc": "2026-01-29T08:25:00+00:00",
+            "shift_utc": "2026-01-29T10:00:00+00:00",
+            "shift_price": 87851.1,
+            "shift_time": 1769680800,
+            "broken_pivot": 87866.2,
+            "displacement_body": 139.0,
+            "context_sweep": null,
+            "setup_utc": "2026-01-29T10:00:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 88461.2,
+            "anchor_kind": "confirmed_M15_QM_head",
+            "anchor_at": "2026-01-29T08:30:00+00:00",
+            "qm_pivots": [
+              {
+                "side": 1,
+                "px": 88359.3,
+                "t": 1769670000
+              },
+              {
+                "side": -1,
+                "px": 87866.2,
+                "t": 1769674500
+              },
+              {
+                "side": 1,
+                "px": 88461.2,
+                "t": 1769675400
+              }
+            ]
+          },
+          "targets": {
+            "target": 87650.1,
+            "target_kind": "Asia low",
+            "fta": 87650.1,
+            "fta_kind": "Asia low",
+            "fta_zone": null,
+            "external_boundary": 87866.2,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 20,
+            "target_ladder": [
+              {
+                "price": 87650.1,
+                "kind": "Asia low"
+              },
+              {
+                "price": 87650.1,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 87265.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 87265.4,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 87265.4,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 86960.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86960.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 86772.9,
+                "kind": "Asia low"
+              },
+              {
+                "price": 86463.2,
+                "kind": "PDL"
+              },
+              {
+                "price": 86021.7,
+                "kind": "PDL"
+              },
+              {
+                "price": 86021.7,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 86021.7,
+                "kind": "swing 240m"
+              }
+            ],
+            "target_policy": "nearest_external_fallback"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 88487.73835999999,
+          "net_rr": 0.2243499185355658,
+          "gross_rr": 0.4927483481970624,
+          "stop_distance_pct": 0.6381895353624303,
+          "target_distance_pct": 0.31446683938648823,
+          "diagnostic_major_target": {
+            "price": 87265.4,
+            "kind": "PDL",
+            "net_rr": 0.7866539343887223,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_M5_base_B03": {
+      "rr_rejections": 169,
+      "gross_ge_2_net_below_2": 71,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 86,
+      "target_types": {
+        "London low": 9,
+        "Asia high": 33,
+        "PDL": 11,
+        "Asia low": 22,
+        "NY low": 17,
+        "swing 60m": 42,
+        "London high": 7,
+        "PDH": 10,
+        "NY high": 16,
+        "swing 240m": 2
+      },
+      "examples": [
+        {
+          "at_utc": "2025-12-01T11:15:00+00:00",
+          "idea": {
+            "d": -1,
+            "entry_limit": 86556.8,
+            "lo": 86556.8,
+            "hi": 86658.0,
+            "zone": {
+              "kind": "FVG",
+              "side": -1,
+              "lo": 86524.6,
+              "hi": 90300.0,
+              "born": 1764576000
+            },
+            "local_zone": {
+              "kind": "OB",
+              "side": -1,
+              "lo": 86556.8,
+              "hi": 86658.0,
+              "born": 1764587700
+            },
+            "poi_tf": 14400,
+            "poi": "FVG",
+            "entry_zone": "OB",
+            "poi_touch_utc": "2025-12-01T11:05:00+00:00",
+            "poi_episode_utc": "2025-12-01T08:05:00+00:00",
+            "shift_utc": "2025-12-01T11:15:00+00:00",
+            "shift_price": 86448.6,
+            "shift_time": 1764587700,
+            "broken_pivot": 86500.8,
+            "displacement_body": 150.39999999999418,
+            "context_sweep": null,
+            "setup_utc": "2025-12-01T11:15:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 86850.0,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-01T09:45:00+00:00",
+            "confirmation_tf": 300
+          },
+          "targets": {
+            "target": 86339.5,
+            "target_kind": "London low",
+            "fta": 86339.5,
+            "fta_kind": "London low",
+            "fta_zone": null,
+            "external_boundary": 86500.8,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 19,
+            "target_ladder": [
+              {
+                "price": 86339.5,
+                "kind": "London low"
+              },
+              {
+                "price": 85563.7,
+                "kind": "Asia low"
+              },
+              {
+                "price": 85563.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 85226.4,
+                "kind": "NY low"
+              },
+              {
+                "price": 85226.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 85226.4,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 85226.4,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 84910.8,
+                "kind": "Asia low"
+              },
+              {
+                "price": 84622.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 84193.8,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 83607.4,
+                "kind": "NY low"
+              },
+              {
+                "price": 83456.0,
+                "kind": "PDL"
+              }
+            ],
+            "target_policy": "nearest_external_fallback"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 86876.055,
+          "net_rr": 0.21847465627044985,
+          "gross_rr": 0.680647131603294,
+          "stop_distance_pct": 0.36883872786423494,
+          "target_distance_pct": 0.25104902214499947,
+          "diagnostic_major_target": {
+            "price": 85226.4,
+            "kind": "PDL",
+            "net_rr": 2.7462381472353345,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-12-03T14:45:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 90077.0,
-            "anchor_kind": "confirmed_M15_QM_head",
-            "anchor_at": "2025-12-13T01:45:00+00:00",
-            "entry_limit": 90211.4,
-            "lo": 90211.4,
-            "hi": 90211.4,
+            "entry_limit": 93022.4,
+            "lo": 92525.4,
+            "hi": 93022.4,
+            "zone": {
+              "kind": "OB",
+              "side": 1,
+              "lo": 90643.5,
+              "hi": 91970.4,
+              "born": 1764734400
+            },
+            "local_zone": {
+              "kind": "IFVG",
+              "side": 1,
+              "lo": 92525.4,
+              "hi": 93022.4,
+              "born": 1764773100
+            },
+            "poi_tf": 14400,
+            "poi": "OB",
+            "entry_zone": "IFVG",
+            "poi_touch_utc": "2025-12-03T14:15:00+00:00",
+            "poi_episode_utc": "2025-12-03T14:00:00+00:00",
+            "shift_utc": "2025-12-03T14:45:00+00:00",
+            "shift_price": 93452.6,
+            "shift_time": 1764773100,
+            "broken_pivot": 93225.4,
+            "displacement_body": 954.7000000000116,
+            "context_sweep": null,
+            "setup_utc": "2025-12-03T14:45:00+00:00",
+            "session_context": [
+              "NY"
+            ],
+            "anchor": 91637.4,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-03T14:00:00+00:00",
+            "confirmation_tf": 300
+          },
+          "targets": {
+            "target": 93932.7,
+            "target_kind": "Asia high",
+            "fta": 93932.7,
+            "fta_kind": "Asia high",
+            "fta_zone": null,
+            "external_boundary": 93225.4,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 33,
+            "target_ladder": [
+              {
+                "price": 93932.7,
+                "kind": "Asia high"
+              },
+              {
+                "price": 93932.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "NY high"
+              },
+              {
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "London high"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
+              }
+            ],
+            "target_policy": "nearest_external_fallback"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 91609.90878,
+          "net_rr": 0.5055551297811575,
+          "gross_rr": 0.6444641829348896,
+          "stop_distance_pct": 1.5184420311666829,
+          "target_distance_pct": 0.9785815029498304,
+          "diagnostic_major_target": {
+            "price": 96012.2,
+            "kind": "PDH",
+            "net_rr": 1.853417075109127,
+            "not_traded": true
+          }
+        }
+      ]
+    },
+    "OF_M5_weak_B03": {
+      "rr_rejections": 71,
+      "gross_ge_2_net_below_2": 24,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 29,
+      "target_types": {
+        "Asia low": 6,
+        "Asia high": 13,
+        "NY low": 8,
+        "swing 60m": 20,
+        "London low": 2,
+        "PDL": 6,
+        "NY high": 8,
+        "PDH": 6,
+        "London high": 1,
+        "swing 240m": 1
+      },
+      "examples": [
+        {
+          "at_utc": "2025-12-10T10:45:00+00:00",
+          "idea": {
+            "d": -1,
+            "entry_limit": 92409.5,
+            "lo": 92409.5,
+            "hi": 92800.0,
+            "zone": {
+              "kind": "IFVG",
+              "side": -1,
+              "lo": 92867.0,
+              "hi": 93505.0,
+              "born": 1765317600
+            },
+            "local_zone": {
+              "kind": "FVG",
+              "side": -1,
+              "lo": 92409.5,
+              "hi": 92800.0,
+              "born": 1765363500
+            },
+            "poi_tf": 3600,
+            "poi": "IFVG",
+            "entry_zone": "FVG",
+            "poi_touch_utc": "2025-12-10T10:15:00+00:00",
+            "poi_episode_utc": "2025-12-10T09:55:00+00:00",
+            "shift_utc": "2025-12-10T10:45:00+00:00",
+            "shift_price": 92169.0,
+            "shift_time": 1765363500,
+            "broken_pivot": 92377.9,
+            "displacement_body": 231.8000000000029,
+            "context_sweep": null,
+            "setup_utc": "2025-12-10T10:45:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 93278.9,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-10T10:00:00+00:00",
+            "confirmation_tf": 300
+          },
+          "targets": {
+            "target": 91900.0,
+            "target_kind": "Asia low",
+            "fta": 91900.0,
+            "fta_kind": "Asia low",
+            "fta_zone": null,
+            "external_boundary": 92377.9,
+            "overlap_zones": [],
+            "shift_inside_zones": [],
+            "previously_tested_ignored_count": 30,
+            "target_ladder": [
+              {
+                "price": 91900.0,
+                "kind": "Asia low"
+              },
+              {
+                "price": 91900.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89953.0,
+                "kind": "NY low"
+              },
+              {
+                "price": 89953.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89868.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89368.9,
+                "kind": "Asia low"
+              },
+              {
+                "price": 89368.9,
+                "kind": "PDL"
+              },
+              {
+                "price": 89368.9,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 89368.9,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 88890.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 87688.0,
+                "kind": "NY low"
+              },
+              {
+                "price": 87688.0,
+                "kind": "PDL"
+              }
+            ],
+            "target_policy": "nearest_external_fallback"
+          },
+          "events": [
+            "net_rr_below_two"
+          ],
+          "initial_sl": 93306.88367,
+          "net_rr": 0.3703415140364145,
+          "gross_rr": 0.5677616130456246,
+          "stop_distance_pct": 0.9710946060740461,
+          "target_distance_pct": 0.5513502399645058,
+          "diagnostic_major_target": {
+            "price": 89368.9,
+            "kind": "PDL",
+            "net_rr": 2.835699155281626,
+            "not_traded": true
+          }
+        },
+        {
+          "at_utc": "2025-12-14T08:00:00+00:00",
+          "idea": {
+            "d": 1,
+            "entry_limit": 90072.1,
+            "lo": 90035.2,
+            "hi": 90072.1,
             "zone": {
               "kind": "OB",
               "side": 1,
@@ -135,25 +685,71 @@
               "hi": 90618.0,
               "born": 1765483200
             },
+            "local_zone": {
+              "kind": "Rejection",
+              "side": 1,
+              "lo": 90035.2,
+              "hi": 90072.1,
+              "born": 1765698300
+            },
             "poi_tf": 14400,
             "poi": "OB",
-            "poi_touch_utc": "2025-12-13T01:25:00+00:00",
-            "shift_utc": "2025-12-13T03:45:00+00:00",
-            "shift_price": 90370.2,
-            "shift_time": 1765597500,
-            "setup_utc": "2025-12-13T04:15:00+00:00"
+            "entry_zone": "Rejection",
+            "poi_touch_utc": "2025-12-14T07:55:00+00:00",
+            "poi_episode_utc": "2025-12-12T15:30:00+00:00",
+            "shift_utc": "2025-12-14T08:00:00+00:00",
+            "shift_price": 90205.1,
+            "shift_time": 1765699200,
+            "broken_pivot": 90202.0,
+            "displacement_body": 103.20000000001164,
+            "context_sweep": null,
+            "setup_utc": "2025-12-14T08:00:00+00:00",
+            "session_context": [
+              "London"
+            ],
+            "anchor": 90035.2,
+            "anchor_kind": "M15_entry_zone_invalidation",
+            "anchor_at": "2025-12-14T07:45:00+00:00",
+            "confirmation_tf": 300
           },
           "targets": {
-            "target": 90617.7,
-            "target_kind": "swing 60m",
-            "fta": 90432.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 90432.0,
+            "target": 90405.0,
+            "target_kind": "Asia high",
+            "fta": 90242.2,
+            "fta_kind": "opposing_OB_15m",
+            "fta_zone": {
+              "kind": "OB",
+              "tf": 900,
+              "low": 90242.2,
+              "high": 90284.4,
+              "formed_utc": "2025-12-14T04:45:00+00:00",
+              "first_test_utc": null
+            },
+            "external_boundary": 90202.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 48,
+            "previously_tested_ignored_count": 54,
             "target_ladder": [
+              {
+                "price": 90405.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 90440.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 60m"
+              },
               {
                 "price": 90617.7,
                 "kind": "swing 60m"
@@ -181,1852 +777,1573 @@
               {
                 "price": 92719.0,
                 "kind": "swing 60m"
-              },
-              {
-                "price": 93547.3,
-                "kind": "PDH"
-              },
-              {
-                "price": 93547.3,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93547.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 94443.7,
-                "kind": "PDH"
-              },
-              {
-                "price": 94443.7,
-                "kind": "swing 240m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 90049.97690000001,
-          "net_rr": 0.9725791285669763,
-          "gross_rr": 2.5169879651675604,
-          "stop_distance_pct": 0.17893869289245642,
-          "target_distance_pct": 0.4503865365131269,
+          "initial_sl": 90008.18944,
+          "net_rr": 1.087379989555155,
+          "gross_rr": 5.208841856494042,
+          "stop_distance_pct": 0.07095489058210466,
+          "target_distance_pct": 0.36959280398702166,
           "diagnostic_major_target": {
-            "price": 92719.0,
+            "price": 90599.0,
             "kind": "PDH",
-            "net_rr": 8.273639315932831,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_M5_base_B03": {
-      "rr_rejections": 582,
-      "gross_ge_2_net_below_2": 450,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 375,
-      "target_types": {
-        "Asia high": 61,
-        "Asia low": 53,
-        "swing 60m": 201,
-        "London high": 52,
-        "London low": 56,
-        "NY low": 40,
-        "NY high": 52,
-        "PDL": 30,
-        "PDH": 33,
-        "swing 240m": 4
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-27T09:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91368.4,
-            "anchor_kind": "entry_zone_invalidation",
-            "anchor_at": "2025-11-27T09:20:00+00:00",
-            "entry_limit": 91557.9,
-            "lo": 91368.4,
-            "hi": 91557.9,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 91145.1,
-              "hi": 91440.0,
-              "born": 1764234000
-            },
-            "poi_tf": 3600,
-            "poi": "IFVG",
-            "entry_zone": "IFVG",
-            "poi_touch_utc": "2025-11-27T09:00:00+00:00",
-            "shift_utc": "2025-11-27T09:20:00+00:00",
-            "shift_price": 91719.1,
-            "shift_time": 1764235200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-27T09:20:00+00:00"
-          },
-          "targets": {
-            "target": 91850.0,
-            "target_kind": "Asia high",
-            "fta": 91850.0,
-            "fta_kind": "Asia high",
-            "fta_zone": null,
-            "external_boundary": 91557.9,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 42,
-            "target_ladder": [
-              {
-                "price": 91850.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 91850.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92498.6,
-                "kind": "NY high"
-              },
-              {
-                "price": 92498.6,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91340.98948,
-          "net_rr": 0.47461764673439555,
-          "gross_rr": 1.3466382358956994,
-          "stop_distance_pct": 0.23691076357145627,
-          "target_distance_pct": 0.319033092720569,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 4.240753837307996,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-11-28T15:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
-          },
-          "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 93080.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
-            "target_ladder": [
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
-            "not_traded": true
-          }
-        }
-      ]
-    },
-    "OF_M5_weak_B03": {
-      "rr_rejections": 588,
-      "gross_ge_2_net_below_2": 454,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 379,
-      "target_types": {
-        "Asia high": 61,
-        "Asia low": 54,
-        "swing 60m": 202,
-        "London high": 53,
-        "London low": 58,
-        "NY low": 40,
-        "NY high": 52,
-        "PDL": 31,
-        "PDH": 33,
-        "swing 240m": 4
-      },
-      "examples": [
-        {
-          "at_utc": "2025-11-27T09:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91368.4,
-            "anchor_kind": "entry_zone_invalidation",
-            "anchor_at": "2025-11-27T09:20:00+00:00",
-            "entry_limit": 91557.9,
-            "lo": 91368.4,
-            "hi": 91557.9,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 91145.1,
-              "hi": 91440.0,
-              "born": 1764234000
-            },
-            "poi_tf": 3600,
-            "poi": "IFVG",
-            "entry_zone": "IFVG",
-            "poi_touch_utc": "2025-11-27T09:00:00+00:00",
-            "shift_utc": "2025-11-27T09:20:00+00:00",
-            "shift_price": 91719.1,
-            "shift_time": 1764235200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-27T09:20:00+00:00"
-          },
-          "targets": {
-            "target": 91850.0,
-            "target_kind": "Asia high",
-            "fta": 91850.0,
-            "fta_kind": "Asia high",
-            "fta_zone": null,
-            "external_boundary": 91557.9,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 42,
-            "target_ladder": [
-              {
-                "price": 91850.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 91850.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92498.6,
-                "kind": "NY high"
-              },
-              {
-                "price": 92498.6,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91340.98948,
-          "net_rr": 0.47461764673439555,
-          "gross_rr": 1.3466382358956994,
-          "stop_distance_pct": 0.23691076357145627,
-          "target_distance_pct": 0.319033092720569,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 4.240753837307996,
-            "not_traded": true
-          }
-        },
-        {
-          "at_utc": "2025-11-28T15:20:00+00:00",
-          "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
-            "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
-            },
-            "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 300,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
-          },
-          "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
-            "fta_zone": null,
-            "external_boundary": 93080.0,
-            "overlap_zones": [],
-            "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
-            "target_ladder": [
-              {
-                "price": 93150.0,
-                "kind": "Asia high"
-              },
-              {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "PDH"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
-              }
-            ]
-          },
-          "events": [
-            "net_rr_below_two"
-          ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
-          "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
+            "net_rr": 2.1078964747355844,
             "not_traded": true
           }
         }
       ]
     },
     "OF_M15_base_B03": {
-      "rr_rejections": 123,
-      "gross_ge_2_net_below_2": 60,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 65,
+      "rr_rejections": 177,
+      "gross_ge_2_net_below_2": 73,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 90,
       "target_types": {
-        "Asia high": 17,
+        "London low": 11,
+        "Asia high": 34,
+        "PDL": 11,
+        "Asia low": 22,
+        "NY low": 17,
+        "swing 60m": 44,
+        "London high": 7,
+        "PDH": 12,
         "NY high": 17,
-        "PDH": 11,
-        "swing 60m": 32,
-        "NY low": 12,
-        "London high": 12,
-        "Asia low": 8,
-        "London low": 6,
-        "PDL": 8
+        "swing 240m": 2
       },
       "examples": [
         {
-          "at_utc": "2025-11-28T15:20:00+00:00",
+          "at_utc": "2025-12-01T11:15:00+00:00",
           "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
+            "d": -1,
+            "entry_limit": 86556.8,
+            "lo": 86556.8,
+            "hi": 86658.0,
             "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
+              "kind": "FVG",
+              "side": -1,
+              "lo": 86524.6,
+              "hi": 90300.0,
+              "born": 1764576000
+            },
+            "local_zone": {
+              "kind": "OB",
+              "side": -1,
+              "lo": 86556.8,
+              "hi": 86658.0,
+              "born": 1764587700
             },
             "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
+            "poi": "FVG",
+            "entry_zone": "OB",
+            "poi_touch_utc": "2025-12-01T11:05:00+00:00",
+            "poi_episode_utc": "2025-12-01T08:05:00+00:00",
+            "shift_utc": "2025-12-01T11:15:00+00:00",
+            "shift_price": 86448.6,
+            "shift_time": 1764587700,
+            "broken_pivot": 86500.8,
+            "displacement_body": 150.39999999999418,
+            "context_sweep": null,
+            "setup_utc": "2025-12-01T11:15:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 86850.0,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-01T09:45:00+00:00",
+            "confirmation_tf": 900
           },
           "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
+            "target": 86339.5,
+            "target_kind": "London low",
+            "fta": 86339.5,
+            "fta_kind": "London low",
             "fta_zone": null,
-            "external_boundary": 93080.0,
+            "external_boundary": 86500.8,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
+            "previously_tested_ignored_count": 19,
             "target_ladder": [
               {
-                "price": 93150.0,
-                "kind": "Asia high"
+                "price": 86339.5,
+                "kind": "London low"
               },
               {
-                "price": 93150.0,
-                "kind": "PDH"
+                "price": 85563.7,
+                "kind": "Asia low"
               },
               {
-                "price": 93150.0,
+                "price": 85563.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 85226.4,
+                "kind": "NY low"
+              },
+              {
+                "price": 85226.4,
+                "kind": "PDL"
+              },
+              {
+                "price": 85226.4,
                 "kind": "swing 240m"
               },
               {
-                "price": 93150.0,
+                "price": 85226.4,
                 "kind": "swing 60m"
               },
               {
-                "price": 93400.0,
+                "price": 84910.8,
+                "kind": "Asia low"
+              },
+              {
+                "price": 84622.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 84193.8,
                 "kind": "swing 60m"
               },
               {
-                "price": 93799.1,
-                "kind": "PDH"
+                "price": 83607.4,
+                "kind": "NY low"
               },
               {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
+                "price": 83456.0,
+                "kind": "PDL"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
+          "initial_sl": 86876.055,
+          "net_rr": 0.21847465627044985,
+          "gross_rr": 0.680647131603294,
+          "stop_distance_pct": 0.36883872786423494,
+          "target_distance_pct": 0.25104902214499947,
           "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
+            "price": 85226.4,
+            "kind": "PDL",
+            "net_rr": 2.7462381472353345,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2025-12-06T16:10:00+00:00",
+          "at_utc": "2025-12-03T14:45:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 89661.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-06T15:55:00+00:00",
-            "entry_limit": 89831.9,
-            "lo": 89831.8,
-            "hi": 89831.9,
+            "entry_limit": 93022.4,
+            "lo": 92525.4,
+            "hi": 93022.4,
             "zone": {
-              "kind": "FVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 87640.0,
-              "hi": 90156.4,
-              "born": 1764705600
+              "lo": 90643.5,
+              "hi": 91970.4,
+              "born": 1764734400
+            },
+            "local_zone": {
+              "kind": "IFVG",
+              "side": 1,
+              "lo": 92525.4,
+              "hi": 93022.4,
+              "born": 1764773100
             },
             "poi_tf": 14400,
-            "poi": "FVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-06T13:25:00+00:00",
-            "shift_utc": "2025-12-06T16:10:00+00:00",
-            "shift_price": 89920.0,
-            "shift_time": 1765037400,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-12-06T16:10:00+00:00"
+            "poi": "OB",
+            "entry_zone": "IFVG",
+            "poi_touch_utc": "2025-12-03T14:15:00+00:00",
+            "poi_episode_utc": "2025-12-03T14:00:00+00:00",
+            "shift_utc": "2025-12-03T14:45:00+00:00",
+            "shift_price": 93452.6,
+            "shift_time": 1764773100,
+            "broken_pivot": 93225.4,
+            "displacement_body": 954.7000000000116,
+            "context_sweep": null,
+            "setup_utc": "2025-12-03T14:45:00+00:00",
+            "session_context": [
+              "NY"
+            ],
+            "anchor": 91637.4,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-03T14:00:00+00:00",
+            "confirmation_tf": 900
           },
           "targets": {
-            "target": 90257.3,
-            "target_kind": "NY high",
-            "fta": 90257.3,
-            "fta_kind": "NY high",
+            "target": 93932.7,
+            "target_kind": "Asia high",
+            "fta": 93932.7,
+            "fta_kind": "Asia high",
             "fta_zone": null,
-            "external_boundary": 90257.3,
+            "external_boundary": 93225.4,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 48,
+            "previously_tested_ignored_count": 33,
             "target_ladder": [
               {
-                "price": 90257.3,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92227.6,
-                "kind": "London high"
-              },
-              {
-                "price": 92455.4,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92665.5,
+                "price": 93932.7,
                 "kind": "Asia high"
               },
               {
-                "price": 92665.5,
-                "kind": "PDH"
-              },
-              {
-                "price": 92665.5,
+                "price": 93932.7,
                 "kind": "swing 60m"
               },
               {
-                "price": 92676.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93256.3,
+                "price": 96012.2,
                 "kind": "NY high"
               },
               {
-                "price": 93256.3,
+                "price": 96012.2,
+                "kind": "PDH"
+              },
+              {
+                "price": 96012.2,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96012.2,
                 "kind": "swing 60m"
               },
               {
-                "price": 93600.0,
+                "price": 96600.0,
                 "kind": "London high"
+              },
+              {
+                "price": 96600.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 96600.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 96800.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 96800.0,
+                "kind": "PDH"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 89634.50158,
-          "net_rr": 0.9266703069106711,
-          "gross_rr": 2.155032446561698,
-          "stop_distance_pct": 0.21974200701532276,
-          "target_distance_pct": 0.47355115499060885,
+          "initial_sl": 91609.90878,
+          "net_rr": 0.5055551297811575,
+          "gross_rr": 0.6444641829348896,
+          "stop_distance_pct": 1.5184420311666829,
+          "target_distance_pct": 0.9785815029498304,
           "diagnostic_major_target": {
-            "price": 92665.5,
+            "price": 96012.2,
             "kind": "PDH",
-            "net_rr": 8.37660480273396,
+            "net_rr": 1.853417075109127,
             "not_traded": true
           }
         }
       ]
     },
     "OF_M15_weak_B03": {
-      "rr_rejections": 123,
-      "gross_ge_2_net_below_2": 60,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 65,
+      "rr_rejections": 72,
+      "gross_ge_2_net_below_2": 24,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 29,
       "target_types": {
-        "Asia high": 17,
-        "NY high": 17,
-        "PDH": 11,
-        "swing 60m": 32,
-        "NY low": 12,
-        "London high": 12,
-        "Asia low": 8,
-        "London low": 6,
-        "PDL": 8
+        "Asia low": 6,
+        "Asia high": 13,
+        "NY low": 8,
+        "swing 60m": 20,
+        "London low": 2,
+        "PDL": 6,
+        "NY high": 8,
+        "PDH": 7,
+        "London high": 1,
+        "swing 240m": 1
       },
       "examples": [
         {
-          "at_utc": "2025-11-28T15:20:00+00:00",
+          "at_utc": "2025-12-10T10:45:00+00:00",
           "idea": {
-            "d": 1,
-            "anchor": 91919.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-28T15:05:00+00:00",
-            "entry_limit": 92220.2,
-            "lo": 92175.6,
-            "hi": 92220.2,
+            "d": -1,
+            "entry_limit": 92409.5,
+            "lo": 92409.5,
+            "hi": 92800.0,
             "zone": {
               "kind": "IFVG",
-              "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
+              "side": -1,
+              "lo": 92867.0,
+              "hi": 93505.0,
+              "born": 1765317600
             },
-            "poi_tf": 14400,
+            "local_zone": {
+              "kind": "FVG",
+              "side": -1,
+              "lo": 92409.5,
+              "hi": 92800.0,
+              "born": 1765363500
+            },
+            "poi_tf": 3600,
             "poi": "IFVG",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-28T13:15:00+00:00",
-            "shift_utc": "2025-11-28T15:20:00+00:00",
-            "shift_price": 92559.9,
-            "shift_time": 1764343200,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-11-28T15:20:00+00:00"
+            "poi_touch_utc": "2025-12-10T10:15:00+00:00",
+            "poi_episode_utc": "2025-12-10T09:55:00+00:00",
+            "shift_utc": "2025-12-10T10:45:00+00:00",
+            "shift_price": 92169.0,
+            "shift_time": 1765363500,
+            "broken_pivot": 92377.9,
+            "displacement_body": 231.8000000000029,
+            "context_sweep": null,
+            "setup_utc": "2025-12-10T10:45:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 93278.9,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-10T10:00:00+00:00",
+            "confirmation_tf": 900
           },
           "targets": {
-            "target": 93150.0,
-            "target_kind": "Asia high",
-            "fta": 93080.0,
-            "fta_kind": "swing 15m",
+            "target": 91900.0,
+            "target_kind": "Asia low",
+            "fta": 91900.0,
+            "fta_kind": "Asia low",
             "fta_zone": null,
-            "external_boundary": 93080.0,
+            "external_boundary": 92377.9,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 40,
+            "previously_tested_ignored_count": 30,
             "target_ladder": [
               {
-                "price": 93150.0,
-                "kind": "Asia high"
+                "price": 91900.0,
+                "kind": "Asia low"
               },
               {
-                "price": 93150.0,
-                "kind": "PDH"
+                "price": 91900.0,
+                "kind": "swing 60m"
               },
               {
-                "price": 93150.0,
+                "price": 89953.0,
+                "kind": "NY low"
+              },
+              {
+                "price": 89953.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89868.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89368.9,
+                "kind": "Asia low"
+              },
+              {
+                "price": 89368.9,
+                "kind": "PDL"
+              },
+              {
+                "price": 89368.9,
                 "kind": "swing 240m"
               },
               {
-                "price": 93150.0,
+                "price": 89368.9,
                 "kind": "swing 60m"
               },
               {
-                "price": 93400.0,
+                "price": 88890.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93799.1,
-                "kind": "PDH"
+                "price": 87688.0,
+                "kind": "NY low"
               },
               {
-                "price": 93799.1,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93799.1,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 96012.2,
-                "kind": "PDH"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 96012.2,
-                "kind": "swing 60m"
+                "price": 87688.0,
+                "kind": "PDL"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 91891.82418,
-          "net_rr": 1.7496631652967354,
-          "gross_rr": 2.831511772090892,
-          "stop_distance_pct": 0.35607797423991827,
-          "target_distance_pct": 1.008238975842606,
+          "initial_sl": 93306.88367,
+          "net_rr": 0.3703415140364145,
+          "gross_rr": 0.5677616130456246,
+          "stop_distance_pct": 0.9710946060740461,
+          "target_distance_pct": 0.5513502399645058,
           "diagnostic_major_target": {
-            "price": 93150.0,
-            "kind": "PDH",
-            "net_rr": 1.7496631652967354,
+            "price": 89368.9,
+            "kind": "PDL",
+            "net_rr": 2.835699155281626,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2025-12-06T16:10:00+00:00",
+          "at_utc": "2025-12-14T08:00:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 89661.4,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-06T15:55:00+00:00",
-            "entry_limit": 89831.9,
-            "lo": 89831.8,
-            "hi": 89831.9,
+            "entry_limit": 90072.1,
+            "lo": 90035.2,
+            "hi": 90072.1,
             "zone": {
-              "kind": "FVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 87640.0,
-              "hi": 90156.4,
-              "born": 1764705600
+              "lo": 89200.0,
+              "hi": 90618.0,
+              "born": 1765483200
+            },
+            "local_zone": {
+              "kind": "Rejection",
+              "side": 1,
+              "lo": 90035.2,
+              "hi": 90072.1,
+              "born": 1765698300
             },
             "poi_tf": 14400,
-            "poi": "FVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-06T13:25:00+00:00",
-            "shift_utc": "2025-12-06T16:10:00+00:00",
-            "shift_price": 89920.0,
-            "shift_time": 1765037400,
-            "confirmation_tf": 900,
-            "setup_utc": "2025-12-06T16:10:00+00:00"
+            "poi": "OB",
+            "entry_zone": "Rejection",
+            "poi_touch_utc": "2025-12-14T07:55:00+00:00",
+            "poi_episode_utc": "2025-12-12T15:30:00+00:00",
+            "shift_utc": "2025-12-14T08:00:00+00:00",
+            "shift_price": 90205.1,
+            "shift_time": 1765699200,
+            "broken_pivot": 90202.0,
+            "displacement_body": 103.20000000001164,
+            "context_sweep": null,
+            "setup_utc": "2025-12-14T08:00:00+00:00",
+            "session_context": [
+              "London"
+            ],
+            "anchor": 90035.2,
+            "anchor_kind": "M15_entry_zone_invalidation",
+            "anchor_at": "2025-12-14T07:45:00+00:00",
+            "confirmation_tf": 900
           },
           "targets": {
-            "target": 90257.3,
-            "target_kind": "NY high",
-            "fta": 90257.3,
-            "fta_kind": "NY high",
-            "fta_zone": null,
-            "external_boundary": 90257.3,
+            "target": 90405.0,
+            "target_kind": "Asia high",
+            "fta": 90242.2,
+            "fta_kind": "opposing_OB_15m",
+            "fta_zone": {
+              "kind": "OB",
+              "tf": 900,
+              "low": 90242.2,
+              "high": 90284.4,
+              "formed_utc": "2025-12-14T04:45:00+00:00",
+              "first_test_utc": null
+            },
+            "external_boundary": 90202.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 48,
+            "previously_tested_ignored_count": 54,
             "target_ladder": [
               {
-                "price": 90257.3,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "NY high"
-              },
-              {
-                "price": 91445.2,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92227.6,
-                "kind": "London high"
-              },
-              {
-                "price": 92455.4,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92665.5,
+                "price": 90405.0,
                 "kind": "Asia high"
               },
               {
-                "price": 92665.5,
+                "price": 90440.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90599.0,
                 "kind": "PDH"
               },
               {
-                "price": 92665.5,
+                "price": 90599.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 92676.8,
+                "price": 90617.7,
                 "kind": "swing 60m"
               },
               {
-                "price": 93256.3,
+                "price": 92630.0,
                 "kind": "NY high"
               },
               {
-                "price": 93256.3,
+                "price": 92630.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93600.0,
-                "kind": "London high"
+                "price": 92685.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 92719.0,
+                "kind": "swing 60m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 89634.50158,
-          "net_rr": 0.9266703069106711,
-          "gross_rr": 2.155032446561698,
-          "stop_distance_pct": 0.21974200701532276,
-          "target_distance_pct": 0.47355115499060885,
+          "initial_sl": 90008.18944,
+          "net_rr": 1.087379989555155,
+          "gross_rr": 5.208841856494042,
+          "stop_distance_pct": 0.07095489058210466,
+          "target_distance_pct": 0.36959280398702166,
           "diagnostic_major_target": {
-            "price": 92665.5,
+            "price": 90599.0,
             "kind": "PDH",
-            "net_rr": 8.37660480273396,
+            "net_rr": 2.1078964747355844,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H1_base_B03": {
-      "rr_rejections": 61,
-      "gross_ge_2_net_below_2": 34,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 36,
+      "rr_rejections": 37,
+      "gross_ge_2_net_below_2": 12,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 16,
       "target_types": {
-        "swing 60m": 12,
-        "NY high": 9,
-        "NY low": 10,
-        "PDH": 1,
-        "Asia low": 11,
-        "London high": 7,
         "Asia high": 7,
-        "PDL": 3,
-        "London low": 1
+        "London low": 3,
+        "swing 60m": 9,
+        "London high": 2,
+        "NY low": 4,
+        "PDH": 4,
+        "Asia low": 3,
+        "NY high": 3,
+        "PDL": 1,
+        "swing 240m": 1
       },
       "examples": [
         {
-          "at_utc": "2025-11-29T18:45:00+00:00",
+          "at_utc": "2025-12-14T08:00:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 90166.1,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-29T18:30:00+00:00",
-            "entry_limit": 90402.5,
-            "lo": 90398.0,
-            "hi": 90402.5,
+            "entry_limit": 90072.1,
+            "lo": 90035.2,
+            "hi": 90072.1,
             "zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
+              "lo": 89200.0,
+              "hi": 90618.0,
+              "born": 1765483200
+            },
+            "local_zone": {
+              "kind": "Rejection",
+              "side": 1,
+              "lo": 90035.2,
+              "hi": 90072.1,
+              "born": 1765698300
             },
             "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-29T15:55:00+00:00",
-            "shift_utc": "2025-11-29T18:45:00+00:00",
-            "shift_price": 90540.4,
-            "shift_time": 1764441900,
-            "confirmation_tf": 3600,
-            "setup_utc": "2025-11-29T18:45:00+00:00"
+            "poi": "OB",
+            "entry_zone": "Rejection",
+            "poi_touch_utc": "2025-12-14T07:55:00+00:00",
+            "poi_episode_utc": "2025-12-12T15:30:00+00:00",
+            "shift_utc": "2025-12-14T08:00:00+00:00",
+            "shift_price": 90205.1,
+            "shift_time": 1765699200,
+            "broken_pivot": 90202.0,
+            "displacement_body": 103.20000000001164,
+            "context_sweep": null,
+            "setup_utc": "2025-12-14T08:00:00+00:00",
+            "session_context": [
+              "London"
+            ],
+            "anchor": 90035.2,
+            "anchor_kind": "M15_entry_zone_invalidation",
+            "anchor_at": "2025-12-14T07:45:00+00:00",
+            "confirmation_tf": 3600
           },
           "targets": {
-            "target": 91209.0,
-            "target_kind": "swing 60m",
-            "fta": 90659.0,
-            "fta_kind": "opposing_IFVG_15m",
+            "target": 90405.0,
+            "target_kind": "Asia high",
+            "fta": 90242.2,
+            "fta_kind": "opposing_OB_15m",
             "fta_zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "tf": 900,
-              "low": 90659.0,
-              "high": 90714.0,
-              "formed_utc": "2025-11-29T17:45:00+00:00",
+              "low": 90242.2,
+              "high": 90284.4,
+              "formed_utc": "2025-12-14T04:45:00+00:00",
               "first_test_utc": null
             },
-            "external_boundary": 90985.0,
+            "external_boundary": 90202.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 46,
+            "previously_tested_ignored_count": 54,
             "target_ladder": [
               {
-                "price": 91209.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "NY high"
-              },
-              {
-                "price": 93080.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93080.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
+                "price": 90405.0,
                 "kind": "Asia high"
               },
               {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
+                "price": 90440.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
+                "price": 90599.0,
                 "kind": "PDH"
               },
               {
-                "price": 93799.1,
+                "price": 90599.0,
                 "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90617.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92630.0,
+                "kind": "NY high"
+              },
+              {
+                "price": 92630.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92685.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 92719.0,
+                "kind": "swing 60m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 90139.05017,
-          "net_rr": 1.7427439535368392,
-          "gross_rr": 3.061303930239799,
-          "stop_distance_pct": 0.2914187439506626,
-          "target_distance_pct": 0.892121346201709,
+          "initial_sl": 90008.18944,
+          "net_rr": 1.087379989555155,
+          "gross_rr": 5.208841856494042,
+          "stop_distance_pct": 0.07095489058210466,
+          "target_distance_pct": 0.36959280398702166,
           "diagnostic_major_target": {
-            "price": 93080.0,
+            "price": 90599.0,
             "kind": "PDH",
-            "net_rr": 6.5389257867238335,
+            "net_rr": 2.1078964747355844,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2025-12-02T13:40:00+00:00",
+          "at_utc": "2025-12-28T08:15:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 87005.0,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-02T13:05:00+00:00",
-            "entry_limit": 87269.4,
-            "lo": 87245.7,
-            "hi": 87269.4,
+            "entry_limit": 87697.7,
+            "lo": 87666.3,
+            "hi": 87697.7,
             "zone": {
               "kind": "OB",
               "side": 1,
-              "lo": 86061.1,
-              "hi": 88477.6,
-              "born": 1764201600
+              "lo": 86902.1,
+              "hi": 88139.2,
+              "born": 1766721600
             },
-            "poi_tf": 86400,
+            "local_zone": {
+              "kind": "FVG",
+              "side": 1,
+              "lo": 87666.3,
+              "hi": 87697.7,
+              "born": 1766909700
+            },
+            "poi_tf": 14400,
             "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-02T11:50:00+00:00",
-            "shift_utc": "2025-12-02T13:40:00+00:00",
-            "shift_price": 87480.1,
-            "shift_time": 1764682800,
-            "confirmation_tf": 3600,
-            "setup_utc": "2025-12-02T13:40:00+00:00"
+            "poi_touch_utc": "2025-12-28T08:05:00+00:00",
+            "poi_episode_utc": "2025-12-26T14:45:00+00:00",
+            "shift_utc": "2025-12-28T08:15:00+00:00",
+            "shift_price": 87763.0,
+            "shift_time": 1766909700,
+            "broken_pivot": 87753.7,
+            "displacement_body": 65.30000000000291,
+            "context_sweep": null,
+            "setup_utc": "2025-12-28T08:15:00+00:00",
+            "session_context": [
+              "London"
+            ],
+            "anchor": 87632.9,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-28T07:30:00+00:00",
+            "confirmation_tf": 3600
           },
           "targets": {
-            "target": 87640.0,
-            "target_kind": "swing 60m",
-            "fta": 87576.5,
+            "target": 87909.9,
+            "target_kind": "Asia high",
+            "fta": 87847.3,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 87516.0,
+            "external_boundary": 87753.7,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 53,
+            "previously_tested_ignored_count": 69,
             "target_ladder": [
               {
-                "price": 87640.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 87713.9,
+                "price": 87909.9,
                 "kind": "Asia high"
               },
               {
-                "price": 90396.9,
+                "price": 87956.9,
                 "kind": "PDH"
               },
               {
-                "price": 91592.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91818.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91934.4,
-                "kind": "NY high"
-              },
-              {
-                "price": 91934.4,
-                "kind": "PDH"
-              },
-              {
-                "price": 91934.4,
+                "price": 87956.9,
                 "kind": "swing 240m"
               },
               {
-                "price": 91934.4,
+                "price": 87956.9,
                 "kind": "swing 60m"
               },
               {
-                "price": 93080.0,
+                "price": 89037.0,
                 "kind": "NY high"
               },
               {
-                "price": 93080.0,
+                "price": 89037.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89557.6,
                 "kind": "PDH"
               },
               {
-                "price": 93080.0,
+                "price": 89557.6,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90451.9,
+                "kind": "NY high"
+              },
+              {
+                "price": 90451.9,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
                 "kind": "swing 1440m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 86978.8985,
-          "net_rr": 0.6016443510615936,
-          "gross_rr": 1.275724910198425,
-          "stop_distance_pct": 0.33287899309494334,
-          "target_distance_pct": 0.42466202357298877,
+          "initial_sl": 87606.61013,
+          "net_rr": 0.4175560893080287,
+          "gross_rr": 2.3295674919725546,
+          "stop_distance_pct": 0.10386802618540299,
+          "target_distance_pct": 0.24196757725686888,
           "diagnostic_major_target": {
-            "price": 90396.9,
+            "price": 87956.9,
             "kind": "PDH",
-            "net_rr": 7.2807599050901,
+            "net_rr": 0.6372308717116908,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H1_weak_B03": {
-      "rr_rejections": 61,
-      "gross_ge_2_net_below_2": 34,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 36,
+      "rr_rejections": 23,
+      "gross_ge_2_net_below_2": 5,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 9,
       "target_types": {
-        "swing 60m": 12,
-        "NY high": 9,
-        "NY low": 10,
-        "PDH": 1,
-        "Asia low": 11,
-        "London high": 7,
-        "Asia high": 7,
-        "PDL": 3,
-        "London low": 1
+        "Asia high": 5,
+        "London low": 2,
+        "PDH": 3,
+        "Asia low": 1,
+        "swing 60m": 6,
+        "London high": 1,
+        "NY high": 3,
+        "swing 240m": 1,
+        "NY low": 1
       },
       "examples": [
         {
-          "at_utc": "2025-11-29T18:45:00+00:00",
+          "at_utc": "2025-12-14T08:00:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 90166.1,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-11-29T18:30:00+00:00",
-            "entry_limit": 90402.5,
-            "lo": 90398.0,
-            "hi": 90402.5,
+            "entry_limit": 90072.1,
+            "lo": 90035.2,
+            "hi": 90072.1,
             "zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 89885.7,
-              "hi": 91388.5,
-              "born": 1764273600
+              "lo": 89200.0,
+              "hi": 90618.0,
+              "born": 1765483200
+            },
+            "local_zone": {
+              "kind": "Rejection",
+              "side": 1,
+              "lo": 90035.2,
+              "hi": 90072.1,
+              "born": 1765698300
             },
             "poi_tf": 14400,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-11-29T15:55:00+00:00",
-            "shift_utc": "2025-11-29T18:45:00+00:00",
-            "shift_price": 90540.4,
-            "shift_time": 1764441900,
-            "confirmation_tf": 3600,
-            "setup_utc": "2025-11-29T18:45:00+00:00"
+            "poi": "OB",
+            "entry_zone": "Rejection",
+            "poi_touch_utc": "2025-12-14T07:55:00+00:00",
+            "poi_episode_utc": "2025-12-12T15:30:00+00:00",
+            "shift_utc": "2025-12-14T08:00:00+00:00",
+            "shift_price": 90205.1,
+            "shift_time": 1765699200,
+            "broken_pivot": 90202.0,
+            "displacement_body": 103.20000000001164,
+            "context_sweep": null,
+            "setup_utc": "2025-12-14T08:00:00+00:00",
+            "session_context": [
+              "London"
+            ],
+            "anchor": 90035.2,
+            "anchor_kind": "M15_entry_zone_invalidation",
+            "anchor_at": "2025-12-14T07:45:00+00:00",
+            "confirmation_tf": 3600
           },
           "targets": {
-            "target": 91209.0,
-            "target_kind": "swing 60m",
-            "fta": 90659.0,
-            "fta_kind": "opposing_IFVG_15m",
+            "target": 90405.0,
+            "target_kind": "Asia high",
+            "fta": 90242.2,
+            "fta_kind": "opposing_OB_15m",
             "fta_zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "tf": 900,
-              "low": 90659.0,
-              "high": 90714.0,
-              "formed_utc": "2025-11-29T17:45:00+00:00",
+              "low": 90242.2,
+              "high": 90284.4,
+              "formed_utc": "2025-12-14T04:45:00+00:00",
               "first_test_utc": null
             },
-            "external_boundary": 90985.0,
+            "external_boundary": 90202.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 46,
+            "previously_tested_ignored_count": 54,
             "target_ladder": [
               {
-                "price": 91209.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "NY high"
-              },
-              {
-                "price": 93080.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93080.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93080.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93150.0,
+                "price": 90405.0,
                 "kind": "Asia high"
               },
               {
-                "price": 93150.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 93150.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 93150.0,
+                "price": 90440.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 93400.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 93799.1,
+                "price": 90599.0,
                 "kind": "PDH"
               },
               {
-                "price": 93799.1,
+                "price": 90599.0,
                 "kind": "swing 240m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90617.7,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92630.0,
+                "kind": "NY high"
+              },
+              {
+                "price": 92630.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92685.5,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 92719.0,
+                "kind": "Asia high"
+              },
+              {
+                "price": 92719.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 92719.0,
+                "kind": "swing 60m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 90139.05017,
-          "net_rr": 1.7427439535368392,
-          "gross_rr": 3.061303930239799,
-          "stop_distance_pct": 0.2914187439506626,
-          "target_distance_pct": 0.892121346201709,
+          "initial_sl": 90008.18944,
+          "net_rr": 1.087379989555155,
+          "gross_rr": 5.208841856494042,
+          "stop_distance_pct": 0.07095489058210466,
+          "target_distance_pct": 0.36959280398702166,
           "diagnostic_major_target": {
-            "price": 93080.0,
+            "price": 90599.0,
             "kind": "PDH",
-            "net_rr": 6.5389257867238335,
+            "net_rr": 2.1078964747355844,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2025-12-02T13:40:00+00:00",
+          "at_utc": "2025-12-28T08:15:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 87005.0,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-02T13:05:00+00:00",
-            "entry_limit": 87269.4,
-            "lo": 87245.7,
-            "hi": 87269.4,
+            "entry_limit": 87697.7,
+            "lo": 87666.3,
+            "hi": 87697.7,
             "zone": {
               "kind": "OB",
               "side": 1,
-              "lo": 86061.1,
-              "hi": 88477.6,
-              "born": 1764201600
+              "lo": 86902.1,
+              "hi": 88139.2,
+              "born": 1766721600
             },
-            "poi_tf": 86400,
+            "local_zone": {
+              "kind": "FVG",
+              "side": 1,
+              "lo": 87666.3,
+              "hi": 87697.7,
+              "born": 1766909700
+            },
+            "poi_tf": 14400,
             "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-02T11:50:00+00:00",
-            "shift_utc": "2025-12-02T13:40:00+00:00",
-            "shift_price": 87480.1,
-            "shift_time": 1764682800,
-            "confirmation_tf": 3600,
-            "setup_utc": "2025-12-02T13:40:00+00:00"
+            "poi_touch_utc": "2025-12-28T08:05:00+00:00",
+            "poi_episode_utc": "2025-12-26T14:45:00+00:00",
+            "shift_utc": "2025-12-28T08:15:00+00:00",
+            "shift_price": 87763.0,
+            "shift_time": 1766909700,
+            "broken_pivot": 87753.7,
+            "displacement_body": 65.30000000000291,
+            "context_sweep": null,
+            "setup_utc": "2025-12-28T08:15:00+00:00",
+            "session_context": [
+              "London"
+            ],
+            "anchor": 87632.9,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2025-12-28T07:30:00+00:00",
+            "confirmation_tf": 3600
           },
           "targets": {
-            "target": 87640.0,
-            "target_kind": "swing 60m",
-            "fta": 87576.5,
+            "target": 87909.9,
+            "target_kind": "Asia high",
+            "fta": 87847.3,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 87516.0,
+            "external_boundary": 87753.7,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 53,
+            "previously_tested_ignored_count": 69,
             "target_ladder": [
               {
-                "price": 87640.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 87713.9,
+                "price": 87909.9,
                 "kind": "Asia high"
               },
               {
-                "price": 90396.9,
+                "price": 87956.9,
                 "kind": "PDH"
               },
               {
-                "price": 91592.3,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91818.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 91934.4,
-                "kind": "NY high"
-              },
-              {
-                "price": 91934.4,
-                "kind": "PDH"
-              },
-              {
-                "price": 91934.4,
+                "price": 87956.9,
                 "kind": "swing 240m"
               },
               {
-                "price": 91934.4,
+                "price": 87956.9,
                 "kind": "swing 60m"
               },
               {
-                "price": 93080.0,
+                "price": 89037.0,
                 "kind": "NY high"
               },
               {
-                "price": 93080.0,
+                "price": 89037.0,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 89557.6,
                 "kind": "PDH"
               },
               {
-                "price": 93080.0,
+                "price": 89557.6,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 90451.9,
+                "kind": "NY high"
+              },
+              {
+                "price": 90451.9,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 90599.0,
+                "kind": "PDH"
+              },
+              {
+                "price": 90599.0,
                 "kind": "swing 1440m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 86978.8985,
-          "net_rr": 0.6016443510615936,
-          "gross_rr": 1.275724910198425,
-          "stop_distance_pct": 0.33287899309494334,
-          "target_distance_pct": 0.42466202357298877,
+          "initial_sl": 87606.61013,
+          "net_rr": 0.4175560893080287,
+          "gross_rr": 2.3295674919725546,
+          "stop_distance_pct": 0.10386802618540299,
+          "target_distance_pct": 0.24196757725686888,
           "diagnostic_major_target": {
-            "price": 90396.9,
+            "price": 87956.9,
             "kind": "PDH",
-            "net_rr": 7.2807599050901,
+            "net_rr": 0.6372308717116908,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H4_base_B03": {
-      "rr_rejections": 12,
-      "gross_ge_2_net_below_2": 7,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 9,
+      "rr_rejections": 10,
+      "gross_ge_2_net_below_2": 2,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 4,
       "target_types": {
-        "swing 60m": 4,
-        "NY high": 1,
-        "NY low": 2,
-        "Asia high": 3,
-        "PDH": 2
+        "London low": 1,
+        "swing 60m": 2,
+        "PDH": 2,
+        "Asia high": 2,
+        "London high": 1,
+        "NY high": 2
       },
       "examples": [
         {
-          "at_utc": "2025-12-26T06:45:00+00:00",
+          "at_utc": "2026-01-01T14:30:00+00:00",
           "idea": {
-            "d": 1,
-            "anchor": 88780.0,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-26T05:40:00+00:00",
-            "entry_limit": 89085.0,
-            "lo": 89057.7,
-            "hi": 89085.0,
+            "d": -1,
+            "entry_limit": 87853.9,
+            "lo": 87853.9,
+            "hi": 87884.3,
             "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 88445.9,
-              "hi": 89102.0,
-              "born": 1766718000
+              "kind": "OB",
+              "side": -1,
+              "lo": 86768.8,
+              "hi": 90363.2,
+              "born": 1766001600
             },
-            "poi_tf": 3600,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-26T03:55:00+00:00",
-            "shift_utc": "2025-12-26T06:45:00+00:00",
-            "shift_price": 89199.8,
-            "shift_time": 1766731500,
-            "confirmation_tf": 14400,
-            "setup_utc": "2025-12-26T06:45:00+00:00"
+            "local_zone": {
+              "kind": "IFVG",
+              "side": -1,
+              "lo": 87853.9,
+              "hi": 87884.3,
+              "born": 1767277800
+            },
+            "poi_tf": 14400,
+            "poi": "OB",
+            "entry_zone": "IFVG",
+            "poi_touch_utc": "2026-01-01T14:25:00+00:00",
+            "poi_episode_utc": "2025-12-19T03:25:00+00:00",
+            "shift_utc": "2026-01-01T14:30:00+00:00",
+            "shift_price": 87822.3,
+            "shift_time": 1767277800,
+            "broken_pivot": 87843.0,
+            "displacement_body": 87.69999999999709,
+            "context_sweep": null,
+            "setup_utc": "2026-01-01T14:30:00+00:00",
+            "session_context": [
+              "NY"
+            ],
+            "anchor": 87981.6,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2026-01-01T13:15:00+00:00",
+            "confirmation_tf": 14400
           },
           "targets": {
-            "target": 89432.0,
-            "target_kind": "swing 60m",
-            "fta": 89432.0,
+            "target": 87590.0,
+            "target_kind": "London low",
+            "fta": 87753.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 89100.0,
+            "external_boundary": 87843.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 60,
+            "previously_tested_ignored_count": 28,
             "target_ladder": [
               {
-                "price": 89432.0,
+                "price": 87590.0,
+                "kind": "London low"
+              },
+              {
+                "price": 87558.5,
                 "kind": "swing 60m"
               },
               {
-                "price": 90451.9,
-                "kind": "NY high"
+                "price": 87508.4,
+                "kind": "Asia low"
               },
               {
-                "price": 90451.9,
+                "price": 87508.4,
                 "kind": "swing 60m"
               },
               {
-                "price": 90599.0,
-                "kind": "PDH"
+                "price": 87189.2,
+                "kind": "PDL"
               },
               {
-                "price": 90599.0,
-                "kind": "swing 1440m"
-              },
-              {
-                "price": 90599.0,
+                "price": 87189.2,
                 "kind": "swing 240m"
               },
               {
-                "price": 90599.0,
+                "price": 87189.2,
                 "kind": "swing 60m"
               },
               {
-                "price": 90617.7,
+                "price": 86789.0,
+                "kind": "Asia low"
+              },
+              {
+                "price": 86789.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 86789.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86789.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 92630.0,
-                "kind": "NY high"
-              },
-              {
-                "price": 92630.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92685.5,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92719.0,
-                "kind": "Asia high"
+                "price": 86760.0,
+                "kind": "PDL"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88753.36600000001,
-          "net_rr": 0.4867966801737606,
-          "gross_rr": 1.0463342118118453,
-          "stop_distance_pct": 0.37226693607228034,
-          "target_distance_pct": 0.3895156311388,
+          "initial_sl": 88007.99448000001,
+          "net_rr": 0.508984145702844,
+          "gross_rr": 1.7125856812000644,
+          "stop_distance_pct": 0.17539856511778568,
+          "target_distance_pct": 0.30038507112375684,
           "diagnostic_major_target": {
-            "price": 90599.0,
-            "kind": "PDH",
-            "net_rr": 3.043538201763902,
+            "price": 87189.2,
+            "kind": "PDL",
+            "net_rr": 1.9558952283508373,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2026-01-01T21:15:00+00:00",
+          "at_utc": "2026-03-18T20:15:00+00:00",
           "idea": {
-            "d": 1,
-            "anchor": 88193.2,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2026-01-01T20:45:00+00:00",
-            "entry_limit": 88277.3,
-            "lo": 88233.3,
-            "hi": 88277.3,
+            "d": -1,
+            "entry_limit": 70858.3,
+            "lo": 70858.3,
+            "hi": 71114.6,
             "zone": {
               "kind": "IFVG",
-              "side": 1,
-              "lo": 88024.3,
-              "hi": 88233.5,
-              "born": 1767290400
+              "side": -1,
+              "lo": 71971.8,
+              "hi": 72235.6,
+              "born": 1773849600
             },
-            "poi_tf": 3600,
+            "local_zone": {
+              "kind": "OB",
+              "side": -1,
+              "lo": 70858.3,
+              "hi": 71114.6,
+              "born": 1773864900
+            },
+            "poi_tf": 14400,
             "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2026-01-01T19:40:00+00:00",
-            "shift_utc": "2026-01-01T21:15:00+00:00",
-            "shift_price": 88345.5,
-            "shift_time": 1767302100,
-            "confirmation_tf": 14400,
-            "setup_utc": "2026-01-01T21:15:00+00:00"
+            "entry_zone": "OB",
+            "poi_touch_utc": "2026-03-18T18:05:00+00:00",
+            "poi_episode_utc": "2026-03-18T18:05:00+00:00",
+            "shift_utc": "2026-03-18T20:15:00+00:00",
+            "shift_price": 70716.3,
+            "shift_time": 1773864900,
+            "broken_pivot": 70904.5,
+            "displacement_body": 314.0,
+            "context_sweep": null,
+            "setup_utc": "2026-03-18T20:15:00+00:00",
+            "session_context": [
+              "outside_configured_windows"
+            ],
+            "anchor": 71114.6,
+            "anchor_kind": "M15_entry_zone_invalidation",
+            "anchor_at": "2026-03-18T20:15:00+00:00",
+            "confirmation_tf": 14400
           },
           "targets": {
-            "target": 88475.8,
+            "target": 70444.1,
             "target_kind": "swing 60m",
-            "fta": 88403.8,
+            "fta": 70444.1,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 88403.8,
+            "external_boundary": 70858.3,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 64,
+            "previously_tested_ignored_count": 32,
             "target_ladder": [
               {
-                "price": 88475.8,
+                "price": 70444.1,
                 "kind": "swing 60m"
               },
               {
-                "price": 89192.8,
-                "kind": "NY high"
-              },
-              {
-                "price": 89192.8,
-                "kind": "PDH"
-              },
-              {
-                "price": 89192.8,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89192.8,
+                "price": 70350.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 89355.0,
-                "kind": "PDH"
+                "price": 70256.0,
+                "kind": "Asia low"
               },
               {
-                "price": 89355.0,
+                "price": 70256.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 70256.0,
                 "kind": "swing 240m"
               },
               {
-                "price": 89355.0,
+                "price": 70256.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 89791.5,
-                "kind": "London high"
+                "price": 69974.7,
+                "kind": "swing 60m"
               },
               {
-                "price": 90373.4,
-                "kind": "Asia high"
+                "price": 69303.8,
+                "kind": "NY low"
               },
               {
-                "price": 90373.4,
-                "kind": "PDH"
+                "price": 69150.0,
+                "kind": "Asia low"
               },
               {
-                "price": 90373.4,
+                "price": 69150.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 69150.0,
                 "kind": "swing 240m"
+              },
+              {
+                "price": 69150.0,
+                "kind": "swing 60m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88166.74204,
-          "net_rr": 0.3194481694931421,
-          "gross_rr": 1.7954383384062986,
-          "stop_distance_pct": 0.12523939903010803,
-          "target_distance_pct": 0.22485961849762057,
+          "initial_sl": 71135.93438,
+          "net_rr": 0.8362412818101413,
+          "gross_rr": 1.491890161441794,
+          "stop_distance_pct": 0.3918163150964716,
+          "target_distance_pct": 0.5845469055848038,
           "diagnostic_major_target": {
-            "price": 89192.8,
-            "kind": "PDH",
-            "net_rr": 3.3805061585078526,
+            "price": 70256.0,
+            "kind": "PDL",
+            "net_rr": 1.3354893606762213,
             "not_traded": true
           }
         }
       ]
     },
     "OF_H4_weak_B03": {
-      "rr_rejections": 12,
-      "gross_ge_2_net_below_2": 7,
-      "first_major_liquidity_net_ge_2_diagnostic_only": 9,
+      "rr_rejections": 5,
+      "gross_ge_2_net_below_2": 0,
+      "first_major_liquidity_net_ge_2_diagnostic_only": 1,
       "target_types": {
-        "swing 60m": 4,
-        "NY high": 1,
-        "NY low": 2,
-        "Asia high": 3,
-        "PDH": 2
+        "London low": 1,
+        "PDH": 1,
+        "London high": 1,
+        "NY high": 2
       },
       "examples": [
         {
-          "at_utc": "2025-12-26T06:45:00+00:00",
+          "at_utc": "2026-01-01T14:30:00+00:00",
           "idea": {
-            "d": 1,
-            "anchor": 88780.0,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2025-12-26T05:40:00+00:00",
-            "entry_limit": 89085.0,
-            "lo": 89057.7,
-            "hi": 89085.0,
+            "d": -1,
+            "entry_limit": 87853.9,
+            "lo": 87853.9,
+            "hi": 87884.3,
             "zone": {
-              "kind": "IFVG",
-              "side": 1,
-              "lo": 88445.9,
-              "hi": 89102.0,
-              "born": 1766718000
+              "kind": "OB",
+              "side": -1,
+              "lo": 86768.8,
+              "hi": 90363.2,
+              "born": 1766001600
             },
-            "poi_tf": 3600,
-            "poi": "IFVG",
-            "entry_zone": "FVG",
-            "poi_touch_utc": "2025-12-26T03:55:00+00:00",
-            "shift_utc": "2025-12-26T06:45:00+00:00",
-            "shift_price": 89199.8,
-            "shift_time": 1766731500,
-            "confirmation_tf": 14400,
-            "setup_utc": "2025-12-26T06:45:00+00:00"
+            "local_zone": {
+              "kind": "IFVG",
+              "side": -1,
+              "lo": 87853.9,
+              "hi": 87884.3,
+              "born": 1767277800
+            },
+            "poi_tf": 14400,
+            "poi": "OB",
+            "entry_zone": "IFVG",
+            "poi_touch_utc": "2026-01-01T14:25:00+00:00",
+            "poi_episode_utc": "2025-12-19T03:25:00+00:00",
+            "shift_utc": "2026-01-01T14:30:00+00:00",
+            "shift_price": 87822.3,
+            "shift_time": 1767277800,
+            "broken_pivot": 87843.0,
+            "displacement_body": 87.69999999999709,
+            "context_sweep": null,
+            "setup_utc": "2026-01-01T14:30:00+00:00",
+            "session_context": [
+              "NY"
+            ],
+            "anchor": 87981.6,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2026-01-01T13:15:00+00:00",
+            "confirmation_tf": 14400
           },
           "targets": {
-            "target": 89432.0,
-            "target_kind": "swing 60m",
-            "fta": 89432.0,
+            "target": 87590.0,
+            "target_kind": "London low",
+            "fta": 87753.0,
             "fta_kind": "swing 15m",
             "fta_zone": null,
-            "external_boundary": 89100.0,
+            "external_boundary": 87843.0,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 60,
+            "previously_tested_ignored_count": 28,
             "target_ladder": [
               {
-                "price": 89432.0,
+                "price": 87590.0,
+                "kind": "London low"
+              },
+              {
+                "price": 87558.5,
                 "kind": "swing 60m"
               },
               {
-                "price": 90451.9,
-                "kind": "NY high"
+                "price": 87508.4,
+                "kind": "Asia low"
               },
               {
-                "price": 90451.9,
+                "price": 87508.4,
                 "kind": "swing 60m"
               },
               {
-                "price": 90599.0,
-                "kind": "PDH"
+                "price": 87189.2,
+                "kind": "PDL"
               },
               {
-                "price": 90599.0,
-                "kind": "swing 1440m"
-              },
-              {
-                "price": 90599.0,
+                "price": 87189.2,
                 "kind": "swing 240m"
               },
               {
-                "price": 90599.0,
+                "price": 87189.2,
                 "kind": "swing 60m"
               },
               {
-                "price": 90617.7,
+                "price": 86789.0,
+                "kind": "Asia low"
+              },
+              {
+                "price": 86789.0,
+                "kind": "PDL"
+              },
+              {
+                "price": 86789.0,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 86789.0,
                 "kind": "swing 60m"
               },
               {
-                "price": 92630.0,
-                "kind": "NY high"
-              },
-              {
-                "price": 92630.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92685.5,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 92719.0,
-                "kind": "Asia high"
+                "price": 86760.0,
+                "kind": "PDL"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88753.36600000001,
-          "net_rr": 0.4867966801737606,
-          "gross_rr": 1.0463342118118453,
-          "stop_distance_pct": 0.37226693607228034,
-          "target_distance_pct": 0.3895156311388,
+          "initial_sl": 88007.99448000001,
+          "net_rr": 0.508984145702844,
+          "gross_rr": 1.7125856812000644,
+          "stop_distance_pct": 0.17539856511778568,
+          "target_distance_pct": 0.30038507112375684,
           "diagnostic_major_target": {
-            "price": 90599.0,
-            "kind": "PDH",
-            "net_rr": 3.043538201763902,
+            "price": 87189.2,
+            "kind": "PDL",
+            "net_rr": 1.9558952283508373,
             "not_traded": true
           }
         },
         {
-          "at_utc": "2026-01-01T21:15:00+00:00",
+          "at_utc": "2026-08-05T02:00:00+00:00",
           "idea": {
             "d": 1,
-            "anchor": 88193.2,
-            "anchor_kind": "protecting_swing",
-            "anchor_at": "2026-01-01T20:45:00+00:00",
-            "entry_limit": 88277.3,
-            "lo": 88233.3,
-            "hi": 88277.3,
+            "entry_limit": 64151.0,
+            "lo": 64095.0,
+            "hi": 64151.0,
             "zone": {
-              "kind": "IFVG",
+              "kind": "OB",
               "side": 1,
-              "lo": 88024.3,
-              "hi": 88233.5,
-              "born": 1767290400
+              "lo": 61806.0,
+              "hi": 64411.8,
+              "born": 1784073600
             },
-            "poi_tf": 3600,
-            "poi": "IFVG",
+            "local_zone": {
+              "kind": "FVG",
+              "side": 1,
+              "lo": 64095.0,
+              "hi": 64151.0,
+              "born": 1785895200
+            },
+            "poi_tf": 86400,
+            "poi": "OB",
             "entry_zone": "FVG",
-            "poi_touch_utc": "2026-01-01T19:40:00+00:00",
-            "shift_utc": "2026-01-01T21:15:00+00:00",
-            "shift_price": 88345.5,
-            "shift_time": 1767302100,
-            "confirmation_tf": 14400,
-            "setup_utc": "2026-01-01T21:15:00+00:00"
+            "poi_touch_utc": "2026-08-05T01:55:00+00:00",
+            "poi_episode_utc": "2026-07-31T02:15:00+00:00",
+            "shift_utc": "2026-08-05T02:00:00+00:00",
+            "shift_price": 64306.3,
+            "shift_time": 1785895200,
+            "broken_pivot": 64163.8,
+            "displacement_body": 154.3000000000029,
+            "context_sweep": null,
+            "setup_utc": "2026-08-05T02:00:00+00:00",
+            "session_context": [
+              "Asia"
+            ],
+            "anchor": 63917.1,
+            "anchor_kind": "protecting_M15_swing",
+            "anchor_at": "2026-08-05T01:00:00+00:00",
+            "confirmation_tf": 14400
           },
           "targets": {
-            "target": 88475.8,
-            "target_kind": "swing 60m",
-            "fta": 88403.8,
-            "fta_kind": "swing 15m",
+            "target": 64512.9,
+            "target_kind": "PDH",
+            "fta": 64512.9,
+            "fta_kind": "PDH",
             "fta_zone": null,
-            "external_boundary": 88403.8,
+            "external_boundary": 64163.8,
             "overlap_zones": [],
             "shift_inside_zones": [],
-            "previously_tested_ignored_count": 64,
+            "previously_tested_ignored_count": 53,
             "target_ladder": [
               {
-                "price": 88475.8,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89192.8,
-                "kind": "NY high"
-              },
-              {
-                "price": 89192.8,
+                "price": 64512.9,
                 "kind": "PDH"
               },
               {
-                "price": 89192.8,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89192.8,
+                "price": 64512.9,
                 "kind": "swing 60m"
               },
               {
-                "price": 89355.0,
-                "kind": "PDH"
-              },
-              {
-                "price": 89355.0,
-                "kind": "swing 240m"
-              },
-              {
-                "price": 89355.0,
-                "kind": "swing 60m"
-              },
-              {
-                "price": 89791.5,
-                "kind": "London high"
-              },
-              {
-                "price": 90373.4,
+                "price": 65391.3,
                 "kind": "Asia high"
               },
               {
-                "price": 90373.4,
+                "price": 65391.3,
                 "kind": "PDH"
               },
               {
-                "price": 90373.4,
+                "price": 65391.3,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 65391.3,
+                "kind": "swing 240m"
+              },
+              {
+                "price": 65391.3,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 65689.6,
+                "kind": "NY high"
+              },
+              {
+                "price": 65689.6,
+                "kind": "swing 60m"
+              },
+              {
+                "price": 65722.5,
+                "kind": "PDH"
+              },
+              {
+                "price": 65722.5,
+                "kind": "swing 1440m"
+              },
+              {
+                "price": 65722.5,
                 "kind": "swing 240m"
               }
-            ]
+            ],
+            "target_policy": "nearest_external_fallback"
           },
           "events": [
             "net_rr_below_two"
           ],
-          "initial_sl": 88166.74204,
-          "net_rr": 0.3194481694931421,
-          "gross_rr": 1.7954383384062986,
-          "stop_distance_pct": 0.12523939903010803,
-          "target_distance_pct": 0.22485961849762057,
+          "initial_sl": 63897.92487,
+          "net_rr": 0.793194770949627,
+          "gross_rr": 1.4300101317739327,
+          "stop_distance_pct": 0.39449911926547904,
+          "target_distance_pct": 0.564137737525528,
           "diagnostic_major_target": {
-            "price": 89192.8,
+            "price": 64512.9,
             "kind": "PDH",
-            "net_rr": 3.3805061585078526,
+            "net_rr": 0.793194770949627,
             "not_traded": true
           }
         }
       ]
     },
     "IB_M15_market_B03": {
-      "rr_rejections": 72,
+      "rr_rejections": 71,
       "gross_ge_2_net_below_2": 13,
       "first_major_liquidity_net_ge_2_diagnostic_only": 0,
       "target_types": {
-        "opposite_IB_boundary": 72
+        "opposite_IB_boundary": 71
       },
       "examples": [
         {
@@ -2116,7 +2433,8 @@
                 "price": 92665.5,
                 "kind": "Asia high"
               }
-            ]
+            ],
+            "target_policy": "fixed_IB_boundary"
           },
           "events": [
             "net_rr_below_two"
@@ -2214,7 +2532,8 @@
                 "price": 96012.2,
                 "kind": "PDH"
               }
-            ]
+            ],
+            "target_policy": "fixed_IB_boundary"
           },
           "events": [
             "net_rr_below_two"
@@ -2292,33 +2611,24 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 336,
-      "trades": 16,
-      "wins": 1,
-      "losses": 9,
-      "be": 6,
-      "win_rate_pct": 10.0,
-      "expectancy_r": -0.026403140200679333,
-      "net_r": -0.4224502432108693,
-      "pnl_usd": -8.734318617580584,
-      "equity": 991.2656813824194,
-      "profit_factor": 0.9216924759720734,
-      "drawdown_pct": 7.86214400385894,
+      "events": 10,
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.770158208812973,
+      "equity": 990.229841791187,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9770158208812996,
       "outcomes": {
-        "SL": 9,
-        "BE": 6,
-        "TP": 1
+        "SL": 1
       },
       "rejections": {
-        "net_rr_below_two": 106,
-        "shift_inside_fresh_fta": 24,
-        "setup_invalidated_or_expired": 96,
-        "target_or_stop_before_retest": 68,
-        "censored_fill_bar": 8,
-        "expired_limit": 7,
-        "fta_or_stop_before_fill": 5,
-        "structural_stop_breached_on_confirmation": 1,
-        "limit_inside_active_opposing_zone": 5
+        "net_rr_below_two": 8,
+        "fta_or_stop_before_fill": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2326,104 +2636,90 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 1488,
-      "trades": 84,
-      "wins": 10,
-      "losses": 53,
-      "be": 21,
-      "win_rate_pct": 15.873015873015873,
-      "expectancy_r": -0.2234792063775869,
-      "net_r": -18.7722533357173,
-      "pnl_usd": -183.832193884331,
-      "equity": 816.167806115669,
-      "profit_factor": 0.6522594038625708,
-      "drawdown_pct": 27.649957075159527,
-      "outcomes": {
-        "SL": 52,
-        "BE": 21,
-        "gap_SL": 1,
-        "TP": 10
-      },
-      "rejections": {
-        "structural_stop_breached_on_confirmation": 135,
-        "net_rr_below_two": 582,
-        "fta_or_stop_before_fill": 32,
-        "target_or_stop_before_retest": 289,
-        "shift_inside_fresh_fta": 214,
-        "setup_invalidated_or_expired": 80,
-        "censored_fill_bar": 25,
-        "expired_limit": 40,
-        "no_external_liquidity": 4,
-        "fta_already_reached_at_limit_placement": 2
-      },
-      "pending_at_end": 0,
-      "setup_at_end": 1
-    },
-    "OF_M5_weak_B03": {
-      "model": "OF_M5_weak",
-      "buffer_bps": 3,
-      "events": 1514,
-      "trades": 9,
+      "events": 240,
+      "trades": 19,
       "wins": 1,
-      "losses": 4,
-      "be": 4,
-      "win_rate_pct": 20.0,
-      "expectancy_r": -0.43461982753513617,
-      "net_r": -3.9115784478162254,
-      "pnl_usd": -37.38943753878425,
-      "equity": 962.6105624612157,
-      "profit_factor": 0.3647626451280138,
-      "drawdown_pct": 5.877588797244937,
+      "losses": 15,
+      "be": 3,
+      "win_rate_pct": 6.25,
+      "expectancy_r": -0.7103924605308855,
+      "net_r": -13.497456750086824,
+      "pnl_usd": -123.71429222907454,
+      "equity": 876.2857077709255,
+      "profit_factor": 0.14880207786018831,
+      "drawdown_pct": 12.923797798234904,
       "outcomes": {
-        "BE": 4,
-        "TP": 1,
-        "SL": 4
+        "SL": 15,
+        "BE": 3,
+        "TP": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 136,
-        "net_rr_below_two": 588,
-        "weakness_filter": 174,
-        "target_or_stop_before_retest": 300,
-        "shift_inside_fresh_fta": 216,
-        "setup_invalidated_or_expired": 81,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 4,
-        "expired_limit": 2,
+        "net_rr_below_two": 169,
+        "fta_or_stop_before_fill": 26,
+        "structural_stop_breached_on_confirmation": 1,
+        "expired_limit": 3,
+        "shift_inside_fresh_fta": 20,
         "censored_fill_bar": 1,
         "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 1
+      "setup_at_end": 0
+    },
+    "OF_M5_weak_B03": {
+      "model": "OF_M5_weak",
+      "buffer_bps": 3,
+      "events": 101,
+      "trades": 7,
+      "wins": 0,
+      "losses": 6,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.8874659313934272,
+      "net_r": -6.212261519753991,
+      "pnl_usd": -59.78346584214148,
+      "equity": 940.2165341578585,
+      "profit_factor": 0.0,
+      "drawdown_pct": 6.571014093071725,
+      "outcomes": {
+        "SL": 6,
+        "BE": 1
+      },
+      "rejections": {
+        "net_rr_below_two": 71,
+        "fta_or_stop_before_fill": 11,
+        "shift_inside_fresh_fta": 12
+      },
+      "pending_at_end": 0,
+      "setup_at_end": 0
     },
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 174,
-      "trades": 14,
+      "events": 255,
+      "trades": 21,
       "wins": 1,
-      "losses": 4,
-      "be": 9,
-      "win_rate_pct": 20.0,
-      "expectancy_r": -0.2589634296282973,
-      "net_r": -3.625488014796163,
-      "pnl_usd": -34.96626690017433,
-      "equity": 965.0337330998257,
-      "profit_factor": 0.4678972465797417,
-      "drawdown_pct": 9.871869777537912,
+      "losses": 17,
+      "be": 3,
+      "win_rate_pct": 5.555555555555555,
+      "expectancy_r": -0.7379741309565154,
+      "net_r": -15.497456750086824,
+      "pnl_usd": -141.06781070835302,
+      "equity": 858.932189291647,
+      "profit_factor": 0.13293040999437986,
+      "drawdown_pct": 14.648210818569984,
       "outcomes": {
-        "BE": 9,
-        "SL": 3,
-        "gap_SL": 1,
+        "SL": 17,
+        "BE": 3,
         "TP": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 10,
-        "net_rr_below_two": 123,
-        "shift_inside_fresh_fta": 19,
-        "setup_invalidated_or_expired": 4,
-        "structural_stop_breached_on_confirmation": 2,
+        "net_rr_below_two": 177,
+        "fta_or_stop_before_fill": 30,
+        "structural_stop_breached_on_confirmation": 1,
+        "expired_limit": 3,
+        "shift_inside_fresh_fta": 21,
         "censored_fill_bar": 1,
-        "fta_or_stop_before_fill": 1
+        "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2431,26 +2727,26 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 175,
-      "trades": 0,
+      "events": 102,
+      "trades": 7,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 6,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.8874659313934272,
+      "net_r": -6.212261519753991,
+      "pnl_usd": -59.78346584214148,
+      "equity": 940.2165341578585,
+      "profit_factor": 0.0,
+      "drawdown_pct": 6.571014093071725,
+      "outcomes": {
+        "SL": 6,
+        "BE": 1
+      },
       "rejections": {
-        "target_or_stop_before_retest": 10,
-        "net_rr_below_two": 123,
-        "shift_inside_fresh_fta": 20,
-        "setup_invalidated_or_expired": 4,
-        "weakness_filter": 16,
-        "structural_stop_breached_on_confirmation": 2
+        "net_rr_below_two": 72,
+        "fta_or_stop_before_fill": 11,
+        "shift_inside_fresh_fta": 12
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2458,31 +2754,25 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 7,
-      "wins": 1,
-      "losses": 1,
-      "be": 5,
-      "win_rate_pct": 50.0,
-      "expectancy_r": 0.11438688561376757,
-      "net_r": 0.800708199296373,
-      "pnl_usd": 7.447333258907975,
-      "equity": 1007.447333258908,
-      "profit_factor": 1.3061637092365246,
-      "drawdown_pct": 5.6988520187165275,
+      "events": 52,
+      "trades": 3,
+      "wins": 0,
+      "losses": 3,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.9992194323480827,
+      "net_r": -2.9976582970442482,
+      "pnl_usd": -28.746520246853493,
+      "equity": 971.2534797531465,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.94785081956066,
       "outcomes": {
-        "BE": 5,
-        "SL": 1,
-        "TP": 1
+        "SL": 3
       },
       "rejections": {
-        "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 61,
-        "expired_limit": 5,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "fta_or_stop_before_fill": 4,
-        "censored_fill_bar": 1
+        "net_rr_below_two": 37,
+        "fta_or_stop_before_fill": 5,
+        "shift_inside_fresh_fta": 7
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2490,28 +2780,25 @@
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 1,
+      "events": 31,
+      "trades": 2,
       "wins": 0,
-      "losses": 0,
-      "be": 1,
-      "win_rate_pct": null,
-      "expectancy_r": -0.23056506312537275,
-      "net_r": -0.23056506312537275,
-      "pnl_usd": -2.2304360399999723,
-      "equity": 997.76956396,
+      "losses": 2,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -2.0,
+      "pnl_usd": -19.388378059233446,
+      "equity": 980.6116219407666,
       "profit_factor": 0.0,
-      "drawdown_pct": 0.3549089576639908,
+      "drawdown_pct": 1.9388378059233435,
       "outcomes": {
-        "BE": 1
+        "SL": 2
       },
       "rejections": {
-        "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 61,
-        "weakness_filter": 15,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "expired_limit": 1
+        "net_rr_below_two": 23,
+        "fta_or_stop_before_fill": 3,
+        "shift_inside_fresh_fta": 3
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2519,25 +2806,25 @@
     "OF_H4_base_B03": {
       "model": "OF_H4_base",
       "buffer_bps": 3,
-      "events": 17,
-      "trades": 0,
+      "events": 16,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
+      "losses": 3,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0021200383578863,
+      "net_r": -3.006360115073659,
+      "pnl_usd": -28.535444457453764,
+      "equity": 971.4645555425462,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.9267591484076094,
+      "outcomes": {
+        "SL": 3
+      },
       "rejections": {
-        "expired_limit": 1,
-        "net_rr_below_two": 12,
-        "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "net_rr_below_two": 10,
+        "fta_or_stop_before_fill": 1,
+        "shift_inside_fresh_fta": 2
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2545,25 +2832,25 @@
     "OF_H4_weak_B03": {
       "model": "OF_H4_weak",
       "buffer_bps": 3,
-      "events": 17,
-      "trades": 0,
+      "events": 8,
+      "trades": 1,
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.823680399311343,
+      "equity": 990.1763196006887,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9823680399311363,
+      "outcomes": {
+        "SL": 1
+      },
       "rejections": {
-        "weakness_filter": 1,
-        "net_rr_below_two": 12,
-        "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "net_rr_below_two": 5,
+        "fta_or_stop_before_fill": 1,
+        "shift_inside_fresh_fta": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2571,26 +2858,25 @@
     "IB_M15_market_B03": {
       "model": "IB_M15_market",
       "buffer_bps": 3,
-      "events": 96,
-      "trades": 20,
-      "wins": 2,
-      "losses": 3,
-      "be": 15,
-      "win_rate_pct": 40.0,
-      "expectancy_r": -0.037770237440023946,
-      "net_r": -0.7554047488004789,
-      "pnl_usd": -7.951059203383807,
-      "equity": 992.0489407966162,
-      "profit_factor": 0.8483395932528041,
-      "drawdown_pct": 3.864365157554006,
+      "events": 93,
+      "trades": 18,
+      "wins": 3,
+      "losses": 6,
+      "be": 9,
+      "win_rate_pct": 33.333333333333336,
+      "expectancy_r": 0.06743275063165458,
+      "net_r": 1.2137895113697823,
+      "pnl_usd": 10.82200421775292,
+      "equity": 1010.8220042177529,
+      "profit_factor": 1.1435040078720222,
+      "drawdown_pct": 4.925257603126698,
       "outcomes": {
-        "BE": 15,
-        "TP": 2,
-        "SL": 2,
-        "gap_SL": 1
+        "SL": 6,
+        "BE": 9,
+        "TP": 3
       },
       "rejections": {
-        "net_rr_below_two": 72,
+        "net_rr_below_two": 71,
         "shift_inside_fresh_fta": 3,
         "limit_inside_active_opposing_zone": 1
       },
@@ -2602,33 +2888,24 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 240,
-      "trades": 15,
-      "wins": 1,
-      "losses": 8,
-      "be": 6,
-      "win_rate_pct": 11.11111111111111,
-      "expectancy_r": 0.038503317119275376,
-      "net_r": 0.5775497567891307,
-      "pnl_usd": 1.2604728421863456,
-      "equity": 1001.2604728421863,
-      "profit_factor": 1.0124130830606726,
-      "drawdown_pct": 7.184419788791607,
+      "events": 10,
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.770158208812973,
+      "equity": 990.229841791187,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9770158208812996,
       "outcomes": {
-        "SL": 8,
-        "BE": 6,
-        "TP": 1
+        "SL": 1
       },
       "rejections": {
-        "net_rr_below_two": 66,
-        "shift_inside_fresh_fta": 13,
-        "setup_invalidated_or_expired": 76,
-        "target_or_stop_before_retest": 53,
-        "censored_fill_bar": 7,
-        "expired_limit": 3,
-        "fta_or_stop_before_fill": 3,
-        "structural_stop_breached_on_confirmation": 1,
-        "limit_inside_active_opposing_zone": 3
+        "net_rr_below_two": 8,
+        "fta_or_stop_before_fill": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2636,35 +2913,29 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 1105,
-      "trades": 64,
-      "wins": 7,
-      "losses": 42,
-      "be": 15,
-      "win_rate_pct": 14.285714285714286,
-      "expectancy_r": -0.2684132258330057,
-      "net_r": -17.178446453312365,
-      "pnl_usd": -166.653106189323,
-      "equity": 833.346893810677,
-      "profit_factor": 0.598491019147112,
-      "drawdown_pct": 27.649957075159527,
+      "events": 172,
+      "trades": 11,
+      "wins": 1,
+      "losses": 8,
+      "be": 2,
+      "win_rate_pct": 11.11111111111111,
+      "expectancy_r": -0.5557393324704447,
+      "net_r": -6.113132657174892,
+      "pnl_usd": -57.63317420101839,
+      "equity": 942.3668257989816,
+      "profit_factor": 0.27286179881811773,
+      "drawdown_pct": 6.391833346465425,
       "outcomes": {
-        "SL": 41,
-        "BE": 15,
-        "gap_SL": 1,
-        "TP": 7
+        "SL": 8,
+        "BE": 2,
+        "TP": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 99,
-        "net_rr_below_two": 431,
-        "fta_or_stop_before_fill": 25,
-        "target_or_stop_before_retest": 218,
-        "shift_inside_fresh_fta": 156,
-        "setup_invalidated_or_expired": 55,
-        "censored_fill_bar": 20,
-        "expired_limit": 32,
-        "no_external_liquidity": 4,
-        "fta_already_reached_at_limit_placement": 1
+        "net_rr_below_two": 128,
+        "fta_or_stop_before_fill": 17,
+        "structural_stop_breached_on_confirmation": 1,
+        "expired_limit": 3,
+        "shift_inside_fresh_fta": 12
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2672,35 +2943,26 @@
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 1123,
-      "trades": 6,
-      "wins": 1,
+      "events": 66,
+      "trades": 3,
+      "wins": 0,
       "losses": 2,
-      "be": 3,
-      "win_rate_pct": 33.333333333333336,
-      "expectancy_r": -0.20981548660502478,
-      "net_r": -1.2588929196301486,
-      "pnl_usd": -11.774299709058369,
-      "equity": 988.2257002909416,
-      "profit_factor": 0.6458203774423404,
-      "drawdown_pct": 3.4161331864290156,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.7402804817532914,
+      "net_r": -2.2208414452598744,
+      "pnl_usd": -21.902314931890828,
+      "equity": 978.0976850681092,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.8067774667694168,
       "outcomes": {
-        "BE": 3,
-        "TP": 1,
-        "SL": 2
+        "SL": 2,
+        "BE": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 100,
-        "net_rr_below_two": 435,
-        "weakness_filter": 135,
-        "target_or_stop_before_retest": 225,
-        "shift_inside_fresh_fta": 157,
-        "setup_invalidated_or_expired": 56,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 4,
-        "expired_limit": 2,
-        "censored_fill_bar": 1,
-        "fta_already_reached_at_limit_placement": 1
+        "net_rr_below_two": 48,
+        "fta_or_stop_before_fill": 8,
+        "shift_inside_fresh_fta": 7
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2708,29 +2970,29 @@
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 126,
-      "trades": 12,
-      "wins": 0,
-      "losses": 4,
-      "be": 8,
-      "win_rate_pct": 0.0,
-      "expectancy_r": -0.5532954170827568,
-      "net_r": -6.6395450049930815,
-      "pnl_usd": -62.983394357716634,
-      "equity": 937.0166056422834,
-      "profit_factor": 0.0,
-      "drawdown_pct": 9.871869777537912,
+      "events": 182,
+      "trades": 13,
+      "wins": 1,
+      "losses": 10,
+      "be": 2,
+      "win_rate_pct": 9.090909090909092,
+      "expectancy_r": -0.6240871274749916,
+      "net_r": -8.11313265717489,
+      "pnl_usd": -76.109837940523,
+      "equity": 923.890162059477,
+      "profit_factor": 0.22127868459448985,
+      "drawdown_pct": 8.193359939241295,
       "outcomes": {
-        "BE": 8,
-        "SL": 3,
-        "gap_SL": 1
+        "SL": 10,
+        "BE": 2,
+        "TP": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 7,
-        "net_rr_below_two": 91,
-        "shift_inside_fresh_fta": 12,
-        "setup_invalidated_or_expired": 2,
-        "structural_stop_breached_on_confirmation": 2
+        "net_rr_below_two": 132,
+        "fta_or_stop_before_fill": 20,
+        "structural_stop_breached_on_confirmation": 1,
+        "expired_limit": 3,
+        "shift_inside_fresh_fta": 13
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2738,26 +3000,26 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 127,
-      "trades": 0,
+      "events": 66,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 2,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.7402804817532914,
+      "net_r": -2.2208414452598744,
+      "pnl_usd": -21.902314931890828,
+      "equity": 978.0976850681092,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.8067774667694168,
+      "outcomes": {
+        "SL": 2,
+        "BE": 1
+      },
       "rejections": {
-        "target_or_stop_before_retest": 7,
-        "net_rr_below_two": 91,
-        "shift_inside_fresh_fta": 13,
-        "setup_invalidated_or_expired": 2,
-        "weakness_filter": 12,
-        "structural_stop_breached_on_confirmation": 2
+        "net_rr_below_two": 48,
+        "fta_or_stop_before_fill": 8,
+        "shift_inside_fresh_fta": 7
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2765,30 +3027,25 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 69,
-      "trades": 5,
+      "events": 31,
+      "trades": 2,
       "wins": 0,
-      "losses": 1,
-      "be": 4,
+      "losses": 2,
+      "be": 0,
       "win_rate_pct": 0.0,
-      "expectancy_r": -0.4373781767553602,
-      "net_r": -2.186890883776801,
-      "pnl_usd": -21.204626947219026,
-      "equity": 978.795373052781,
+      "expectancy_r": -0.9988291485221241,
+      "net_r": -1.9976582970442482,
+      "pnl_usd": -19.18182258693139,
+      "equity": 980.8181774130686,
       "profit_factor": 0.0,
-      "drawdown_pct": 5.606892225857251,
+      "drawdown_pct": 1.9921018997292594,
       "outcomes": {
-        "BE": 4,
-        "SL": 1
+        "SL": 2
       },
       "rejections": {
-        "shift_inside_fresh_fta": 9,
-        "net_rr_below_two": 45,
-        "expired_limit": 3,
-        "setup_invalidated_or_expired": 3,
-        "target_or_stop_before_retest": 2,
-        "fta_or_stop_before_fill": 1,
-        "censored_fill_bar": 1
+        "net_rr_below_two": 22,
+        "fta_or_stop_before_fill": 4,
+        "shift_inside_fresh_fta": 3
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2796,28 +3053,25 @@
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 69,
+      "events": 18,
       "trades": 1,
       "wins": 0,
-      "losses": 0,
-      "be": 1,
-      "win_rate_pct": null,
-      "expectancy_r": -0.23056506312537275,
-      "net_r": -0.23056506312537275,
-      "pnl_usd": -2.2304360399999723,
-      "equity": 997.76956396,
+      "losses": 1,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.823680399311343,
+      "equity": 990.1763196006887,
       "profit_factor": 0.0,
-      "drawdown_pct": 0.3549089576639908,
+      "drawdown_pct": 0.9823680399311363,
       "outcomes": {
-        "BE": 1
+        "SL": 1
       },
       "rejections": {
-        "shift_inside_fresh_fta": 9,
-        "net_rr_below_two": 45,
-        "weakness_filter": 8,
-        "setup_invalidated_or_expired": 3,
-        "target_or_stop_before_retest": 2,
-        "expired_limit": 1
+        "net_rr_below_two": 13,
+        "fta_or_stop_before_fill": 3,
+        "shift_inside_fresh_fta": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2825,25 +3079,25 @@
     "OF_H4_base_B03": {
       "model": "OF_H4_base",
       "buffer_bps": 3,
-      "events": 12,
-      "trades": 0,
+      "events": 13,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
+      "losses": 3,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0021200383578863,
+      "net_r": -3.006360115073659,
+      "pnl_usd": -28.535444457453764,
+      "equity": 971.4645555425462,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.9267591484076094,
+      "outcomes": {
+        "SL": 3
+      },
       "rejections": {
-        "expired_limit": 1,
         "net_rr_below_two": 8,
-        "shift_inside_fresh_fta": 1,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "fta_or_stop_before_fill": 1,
+        "shift_inside_fresh_fta": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2851,25 +3105,24 @@
     "OF_H4_weak_B03": {
       "model": "OF_H4_weak",
       "buffer_bps": 3,
-      "events": 12,
-      "trades": 0,
+      "events": 5,
+      "trades": 1,
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.823680399311343,
+      "equity": 990.1763196006887,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9823680399311363,
+      "outcomes": {
+        "SL": 1
+      },
       "rejections": {
-        "weakness_filter": 1,
-        "net_rr_below_two": 8,
-        "shift_inside_fresh_fta": 1,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "net_rr_below_two": 3,
+        "fta_or_stop_before_fill": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -2880,19 +3133,19 @@
       "events": 61,
       "trades": 11,
       "wins": 2,
-      "losses": 1,
-      "be": 8,
-      "win_rate_pct": 66.66666666666667,
-      "expectancy_r": 0.15059531133616447,
-      "net_r": 1.656548424697809,
-      "pnl_usd": 15.575281614698042,
-      "equity": 1015.575281614698,
-      "profit_factor": 1.5389298217134877,
-      "drawdown_pct": 3.79036046813902,
+      "losses": 3,
+      "be": 6,
+      "win_rate_pct": 40.0,
+      "expectancy_r": 0.019493419954030845,
+      "net_r": 0.2144276194943393,
+      "pnl_usd": 2.2731921155472037,
+      "equity": 1002.2731921155472,
+      "profit_factor": 1.0538639479018188,
+      "drawdown_pct": 4.142266181830301,
       "outcomes": {
-        "BE": 8,
-        "TP": 2,
-        "SL": 1
+        "SL": 3,
+        "BE": 6,
+        "TP": 2
       },
       "rejections": {
         "net_rr_below_two": 48,
@@ -2906,126 +3159,105 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 95,
-      "trades": 1,
+      "events": 0,
+      "trades": 0,
       "wins": 0,
-      "losses": 1,
+      "losses": 0,
       "be": 0,
-      "win_rate_pct": 0.0,
-      "expectancy_r": -1.0,
-      "net_r": -1.0,
-      "pnl_usd": -9.99479145976693,
-      "equity": 990.0052085402331,
-      "profit_factor": 0.0,
-      "drawdown_pct": 0.9994791459766894,
-      "outcomes": {
-        "SL": 1
-      },
-      "rejections": {
-        "net_rr_below_two": 40,
-        "censored_fill_bar": 1,
-        "target_or_stop_before_retest": 15,
-        "setup_invalidated_or_expired": 20,
-        "fta_or_stop_before_fill": 2,
-        "expired_limit": 4,
-        "shift_inside_fresh_fta": 10,
-        "limit_inside_active_opposing_zone": 2
-      },
+      "win_rate_pct": null,
+      "expectancy_r": null,
+      "net_r": 0,
+      "pnl_usd": 0.0,
+      "equity": 1000.0,
+      "profit_factor": null,
+      "drawdown_pct": 0.0,
+      "outcomes": {},
+      "rejections": {},
       "pending_at_end": 0,
       "setup_at_end": 0
     },
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 379,
-      "trades": 20,
-      "wins": 3,
-      "losses": 11,
-      "be": 6,
-      "win_rate_pct": 21.428571428571427,
-      "expectancy_r": -0.07969034412024681,
-      "net_r": -1.593806882404936,
-      "pnl_usd": -20.907813558012663,
-      "equity": 979.0921864419873,
-      "profit_factor": 0.8472929240063574,
-      "drawdown_pct": 10.383201352108106,
+      "events": 67,
+      "trades": 7,
+      "wins": 0,
+      "losses": 6,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.9120462989874188,
+      "net_r": -6.384324092911932,
+      "pnl_usd": -61.06412064102608,
+      "equity": 938.9358793589739,
+      "profit_factor": 0.0,
+      "drawdown_pct": 6.672119602937854,
       "outcomes": {
-        "TP": 3,
-        "SL": 11,
-        "BE": 6
+        "SL": 6,
+        "BE": 1
       },
       "rejections": {
-        "net_rr_below_two": 151,
-        "setup_invalidated_or_expired": 25,
-        "structural_stop_breached_on_confirmation": 35,
-        "shift_inside_fresh_fta": 57,
-        "target_or_stop_before_retest": 68,
-        "censored_fill_bar": 5,
-        "expired_limit": 8,
-        "fta_or_stop_before_fill": 7,
+        "net_rr_below_two": 41,
+        "shift_inside_fresh_fta": 7,
+        "fta_or_stop_before_fill": 9,
+        "censored_fill_bar": 1,
         "fta_already_reached_at_limit_placement": 1,
         "no_external_liquidity": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 1
+      "setup_at_end": 0
     },
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 387,
+      "events": 35,
       "trades": 3,
       "wins": 0,
-      "losses": 2,
-      "be": 1,
+      "losses": 3,
+      "be": 0,
       "win_rate_pct": 0.0,
-      "expectancy_r": -0.8842285093953589,
-      "net_r": -2.6526855281860766,
-      "pnl_usd": -25.94089226244364,
-      "equity": 974.0591077375564,
+      "expectancy_r": -0.9971400248313721,
+      "net_r": -2.9914200744941164,
+      "pnl_usd": -28.81256838089587,
+      "equity": 971.1874316191041,
       "profit_factor": 0.0,
-      "drawdown_pct": 2.9965532304502163,
+      "drawdown_pct": 3.4663958915295945,
       "outcomes": {
-        "BE": 1,
-        "SL": 2
+        "SL": 3
       },
       "rejections": {
-        "net_rr_below_two": 153,
-        "setup_invalidated_or_expired": 25,
-        "weakness_filter": 39,
-        "target_or_stop_before_retest": 72,
-        "structural_stop_breached_on_confirmation": 35,
-        "shift_inside_fresh_fta": 58,
+        "net_rr_below_two": 23,
+        "shift_inside_fresh_fta": 5,
+        "fta_or_stop_before_fill": 3,
         "no_external_liquidity": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 1
+      "setup_at_end": 0
     },
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 48,
-      "trades": 2,
-      "wins": 1,
-      "losses": 0,
+      "events": 72,
+      "trades": 7,
+      "wins": 0,
+      "losses": 6,
       "be": 1,
-      "win_rate_pct": 100.0,
-      "expectancy_r": 1.5070284950984596,
-      "net_r": 3.014056990196919,
-      "pnl_usd": 29.884935954711864,
-      "equity": 1029.8849359547119,
-      "profit_factor": 11.262762994713611,
-      "drawdown_pct": 2.1649928314723788,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.9120462989874188,
+      "net_r": -6.384324092911932,
+      "pnl_usd": -61.06412064102608,
+      "equity": 938.9358793589739,
+      "profit_factor": 0.0,
+      "drawdown_pct": 6.672119602937854,
       "outcomes": {
-        "TP": 1,
+        "SL": 6,
         "BE": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 3,
-        "net_rr_below_two": 32,
+        "net_rr_below_two": 45,
+        "shift_inside_fresh_fta": 7,
+        "fta_or_stop_before_fill": 10,
         "censored_fill_bar": 1,
-        "shift_inside_fresh_fta": 6,
-        "setup_invalidated_or_expired": 2,
-        "fta_or_stop_before_fill": 1,
+        "fta_already_reached_at_limit_placement": 1,
         "no_external_liquidity": 1
       },
       "pending_at_end": 0,
@@ -3034,25 +3266,25 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 48,
-      "trades": 0,
+      "events": 36,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
+      "losses": 3,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.9971400248313721,
+      "net_r": -2.9914200744941164,
+      "pnl_usd": -28.81256838089587,
+      "equity": 971.1874316191041,
+      "profit_factor": 0.0,
+      "drawdown_pct": 3.4663958915295945,
+      "outcomes": {
+        "SL": 3
+      },
       "rejections": {
-        "target_or_stop_before_retest": 3,
-        "net_rr_below_two": 32,
-        "weakness_filter": 4,
-        "shift_inside_fresh_fta": 6,
-        "setup_invalidated_or_expired": 2,
+        "net_rr_below_two": 24,
+        "shift_inside_fresh_fta": 5,
+        "fta_or_stop_before_fill": 3,
         "no_external_liquidity": 1
       },
       "pending_at_end": 0,
@@ -3061,29 +3293,25 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 28,
-      "trades": 2,
-      "wins": 1,
-      "losses": 0,
-      "be": 1,
-      "win_rate_pct": 100.0,
-      "expectancy_r": 1.493799541536587,
-      "net_r": 2.987599083073174,
-      "pnl_usd": 29.676863754711803,
-      "equity": 1029.6768637547118,
-      "profit_factor": 10.511663485215356,
-      "drawdown_pct": 2.1476642513565625,
+      "events": 20,
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.564697659922103,
+      "equity": 990.4353023400779,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9564697659922072,
       "outcomes": {
-        "TP": 1,
-        "BE": 1
+        "SL": 1
       },
       "rejections": {
-        "net_rr_below_two": 16,
         "shift_inside_fresh_fta": 3,
-        "fta_or_stop_before_fill": 3,
-        "target_or_stop_before_retest": 1,
-        "expired_limit": 2,
-        "setup_invalidated_or_expired": 1
+        "net_rr_below_two": 15,
+        "fta_or_stop_before_fill": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3091,25 +3319,24 @@
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 28,
-      "trades": 0,
+      "events": 13,
+      "trades": 1,
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.564697659922103,
+      "equity": 990.4353023400779,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9564697659922072,
+      "outcomes": {
+        "SL": 1
+      },
       "rejections": {
-        "net_rr_below_two": 16,
-        "weakness_filter": 7,
-        "shift_inside_fresh_fta": 3,
-        "target_or_stop_before_retest": 1,
-        "setup_invalidated_or_expired": 1
+        "shift_inside_fresh_fta": 2,
+        "net_rr_below_two": 10
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3117,7 +3344,7 @@
     "OF_H4_base_B03": {
       "model": "OF_H4_base",
       "buffer_bps": 3,
-      "events": 5,
+      "events": 3,
       "trades": 0,
       "wins": 0,
       "losses": 0,
@@ -3131,7 +3358,7 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 4,
+        "net_rr_below_two": 2,
         "shift_inside_fresh_fta": 1
       },
       "pending_at_end": 0,
@@ -3140,7 +3367,7 @@
     "OF_H4_weak_B03": {
       "model": "OF_H4_weak",
       "buffer_bps": 3,
-      "events": 5,
+      "events": 3,
       "trades": 0,
       "wins": 0,
       "losses": 0,
@@ -3154,7 +3381,7 @@
       "drawdown_pct": 0.0,
       "outcomes": {},
       "rejections": {
-        "net_rr_below_two": 4,
+        "net_rr_below_two": 2,
         "shift_inside_fresh_fta": 1
       },
       "pending_at_end": 0,
@@ -3163,25 +3390,25 @@
     "IB_M15_market_B03": {
       "model": "IB_M15_market",
       "buffer_bps": 3,
-      "events": 35,
-      "trades": 9,
-      "wins": 0,
-      "losses": 2,
-      "be": 7,
-      "win_rate_pct": 0.0,
-      "expectancy_r": -0.26799479705536533,
-      "net_r": -2.411953173498288,
-      "pnl_usd": -22.93791200120893,
-      "equity": 977.0620879987911,
-      "profit_factor": 0.0,
-      "drawdown_pct": 2.293791200120898,
+      "events": 32,
+      "trades": 7,
+      "wins": 1,
+      "losses": 3,
+      "be": 3,
+      "win_rate_pct": 25.0,
+      "expectancy_r": 0.1427659845536347,
+      "net_r": 0.999361891875443,
+      "pnl_usd": 8.548812102205716,
+      "equity": 1008.5488121022057,
+      "profit_factor": 1.2574161961515802,
+      "drawdown_pct": 3.1643668534750646,
       "outcomes": {
-        "BE": 7,
-        "gap_SL": 1,
-        "SL": 1
+        "SL": 3,
+        "BE": 3,
+        "TP": 1
       },
       "rejections": {
-        "net_rr_below_two": 24,
+        "net_rr_below_two": 23,
         "shift_inside_fresh_fta": 1,
         "limit_inside_active_opposing_zone": 1
       },
@@ -3191,139 +3418,73 @@
   },
   "selected": {
     "QM_M15": {
-      "chosen_before_holdout": "QM_M15_B03",
-      "holdout": {
-        "model": "QM_M15",
-        "buffer_bps": 3,
-        "events": 95,
-        "trades": 1,
-        "wins": 0,
-        "losses": 1,
-        "be": 0,
-        "win_rate_pct": 0.0,
-        "expectancy_r": -1.0,
-        "net_r": -1.0,
-        "pnl_usd": -9.99479145976693,
-        "equity": 990.0052085402331,
-        "profit_factor": 0.0,
-        "drawdown_pct": 0.9994791459766894,
-        "outcomes": {
-          "SL": 1
-        },
-        "rejections": {
-          "net_rr_below_two": 40,
-          "censored_fill_bar": 1,
-          "target_or_stop_before_retest": 15,
-          "setup_invalidated_or_expired": 20,
-          "fta_or_stop_before_fill": 2,
-          "expired_limit": 4,
-          "shift_inside_fresh_fta": 10,
-          "limit_inside_active_opposing_zone": 2
-        },
-        "pending_at_end": 0,
-        "setup_at_end": 0
-      }
+      "chosen_before_holdout": null,
+      "holdout": null
     },
     "OF_M5_base": {
       "chosen_before_holdout": "OF_M5_base_B03",
       "holdout": {
         "model": "OF_M5_base",
         "buffer_bps": 3,
-        "events": 379,
-        "trades": 20,
-        "wins": 3,
-        "losses": 11,
-        "be": 6,
-        "win_rate_pct": 21.428571428571427,
-        "expectancy_r": -0.07969034412024681,
-        "net_r": -1.593806882404936,
-        "pnl_usd": -20.907813558012663,
-        "equity": 979.0921864419873,
-        "profit_factor": 0.8472929240063574,
-        "drawdown_pct": 10.383201352108106,
+        "events": 67,
+        "trades": 7,
+        "wins": 0,
+        "losses": 6,
+        "be": 1,
+        "win_rate_pct": 0.0,
+        "expectancy_r": -0.9120462989874188,
+        "net_r": -6.384324092911932,
+        "pnl_usd": -61.06412064102608,
+        "equity": 938.9358793589739,
+        "profit_factor": 0.0,
+        "drawdown_pct": 6.672119602937854,
         "outcomes": {
-          "TP": 3,
-          "SL": 11,
-          "BE": 6
+          "SL": 6,
+          "BE": 1
         },
         "rejections": {
-          "net_rr_below_two": 151,
-          "setup_invalidated_or_expired": 25,
-          "structural_stop_breached_on_confirmation": 35,
-          "shift_inside_fresh_fta": 57,
-          "target_or_stop_before_retest": 68,
-          "censored_fill_bar": 5,
-          "expired_limit": 8,
-          "fta_or_stop_before_fill": 7,
+          "net_rr_below_two": 41,
+          "shift_inside_fresh_fta": 7,
+          "fta_or_stop_before_fill": 9,
+          "censored_fill_bar": 1,
           "fta_already_reached_at_limit_placement": 1,
           "no_external_liquidity": 1
         },
         "pending_at_end": 0,
-        "setup_at_end": 1
+        "setup_at_end": 0
       }
     },
     "OF_M5_weak": {
-      "chosen_before_holdout": "OF_M5_weak_B03",
-      "holdout": {
-        "model": "OF_M5_weak",
-        "buffer_bps": 3,
-        "events": 387,
-        "trades": 3,
-        "wins": 0,
-        "losses": 2,
-        "be": 1,
-        "win_rate_pct": 0.0,
-        "expectancy_r": -0.8842285093953589,
-        "net_r": -2.6526855281860766,
-        "pnl_usd": -25.94089226244364,
-        "equity": 974.0591077375564,
-        "profit_factor": 0.0,
-        "drawdown_pct": 2.9965532304502163,
-        "outcomes": {
-          "BE": 1,
-          "SL": 2
-        },
-        "rejections": {
-          "net_rr_below_two": 153,
-          "setup_invalidated_or_expired": 25,
-          "weakness_filter": 39,
-          "target_or_stop_before_retest": 72,
-          "structural_stop_breached_on_confirmation": 35,
-          "shift_inside_fresh_fta": 58,
-          "no_external_liquidity": 1
-        },
-        "pending_at_end": 0,
-        "setup_at_end": 1
-      }
+      "chosen_before_holdout": null,
+      "holdout": null
     },
     "OF_M15_base": {
       "chosen_before_holdout": "OF_M15_base_B03",
       "holdout": {
         "model": "OF_M15_base",
         "buffer_bps": 3,
-        "events": 48,
-        "trades": 2,
-        "wins": 1,
-        "losses": 0,
+        "events": 72,
+        "trades": 7,
+        "wins": 0,
+        "losses": 6,
         "be": 1,
-        "win_rate_pct": 100.0,
-        "expectancy_r": 1.5070284950984596,
-        "net_r": 3.014056990196919,
-        "pnl_usd": 29.884935954711864,
-        "equity": 1029.8849359547119,
-        "profit_factor": 11.262762994713611,
-        "drawdown_pct": 2.1649928314723788,
+        "win_rate_pct": 0.0,
+        "expectancy_r": -0.9120462989874188,
+        "net_r": -6.384324092911932,
+        "pnl_usd": -61.06412064102608,
+        "equity": 938.9358793589739,
+        "profit_factor": 0.0,
+        "drawdown_pct": 6.672119602937854,
         "outcomes": {
-          "TP": 1,
+          "SL": 6,
           "BE": 1
         },
         "rejections": {
-          "target_or_stop_before_retest": 3,
-          "net_rr_below_two": 32,
+          "net_rr_below_two": 45,
+          "shift_inside_fresh_fta": 7,
+          "fta_or_stop_before_fill": 10,
           "censored_fill_bar": 1,
-          "shift_inside_fresh_fta": 6,
-          "setup_invalidated_or_expired": 2,
-          "fta_or_stop_before_fill": 1,
+          "fta_already_reached_at_limit_placement": 1,
           "no_external_liquidity": 1
         },
         "pending_at_end": 0,
@@ -3335,37 +3496,8 @@
       "holdout": null
     },
     "OF_H1_base": {
-      "chosen_before_holdout": "OF_H1_base_B03",
-      "holdout": {
-        "model": "OF_H1_base",
-        "buffer_bps": 3,
-        "events": 28,
-        "trades": 2,
-        "wins": 1,
-        "losses": 0,
-        "be": 1,
-        "win_rate_pct": 100.0,
-        "expectancy_r": 1.493799541536587,
-        "net_r": 2.987599083073174,
-        "pnl_usd": 29.676863754711803,
-        "equity": 1029.6768637547118,
-        "profit_factor": 10.511663485215356,
-        "drawdown_pct": 2.1476642513565625,
-        "outcomes": {
-          "TP": 1,
-          "BE": 1
-        },
-        "rejections": {
-          "net_rr_below_two": 16,
-          "shift_inside_fresh_fta": 3,
-          "fta_or_stop_before_fill": 3,
-          "target_or_stop_before_retest": 1,
-          "expired_limit": 2,
-          "setup_invalidated_or_expired": 1
-        },
-        "pending_at_end": 0,
-        "setup_at_end": 0
-      }
+      "chosen_before_holdout": null,
+      "holdout": null
     },
     "OF_H1_weak": {
       "chosen_before_holdout": null,
@@ -3384,25 +3516,25 @@
       "holdout": {
         "model": "IB_M15_market",
         "buffer_bps": 3,
-        "events": 35,
-        "trades": 9,
-        "wins": 0,
-        "losses": 2,
-        "be": 7,
-        "win_rate_pct": 0.0,
-        "expectancy_r": -0.26799479705536533,
-        "net_r": -2.411953173498288,
-        "pnl_usd": -22.93791200120893,
-        "equity": 977.0620879987911,
-        "profit_factor": 0.0,
-        "drawdown_pct": 2.293791200120898,
+        "events": 32,
+        "trades": 7,
+        "wins": 1,
+        "losses": 3,
+        "be": 3,
+        "win_rate_pct": 25.0,
+        "expectancy_r": 0.1427659845536347,
+        "net_r": 0.999361891875443,
+        "pnl_usd": 8.548812102205716,
+        "equity": 1008.5488121022057,
+        "profit_factor": 1.2574161961515802,
+        "drawdown_pct": 3.1643668534750646,
         "outcomes": {
-          "BE": 7,
-          "gap_SL": 1,
-          "SL": 1
+          "SL": 3,
+          "BE": 3,
+          "TP": 1
         },
         "rejections": {
-          "net_rr_below_two": 24,
+          "net_rr_below_two": 23,
           "shift_inside_fresh_fta": 1,
           "limit_inside_active_opposing_zone": 1
         },
@@ -3415,33 +3547,24 @@
     "QM_M15_B03": {
       "model": "QM_M15",
       "buffer_bps": 3,
-      "events": 336,
-      "trades": 15,
-      "wins": 1,
-      "losses": 9,
-      "be": 5,
-      "win_rate_pct": 10.0,
-      "expectancy_r": -0.16939534000892956,
-      "net_r": -2.5409301001339433,
-      "pnl_usd": -27.088918843172678,
-      "equity": 972.9110811568273,
-      "profit_factor": 0.757243935418618,
-      "drawdown_pct": 7.600560759640251,
+      "events": 10,
+      "trades": 1,
+      "wins": 0,
+      "losses": 1,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.88023368968743,
+      "equity": 990.1197663103126,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9880233689687379,
       "outcomes": {
-        "SL": 9,
-        "BE": 5,
-        "TP": 1
+        "SL": 1
       },
       "rejections": {
-        "net_rr_below_two": 127,
-        "shift_inside_fresh_fta": 24,
-        "setup_invalidated_or_expired": 90,
-        "target_or_stop_before_retest": 56,
-        "censored_fill_bar": 8,
-        "expired_limit": 7,
-        "fta_or_stop_before_fill": 3,
-        "structural_stop_breached_on_confirmation": 1,
-        "limit_inside_active_opposing_zone": 5
+        "net_rr_below_two": 8,
+        "fta_or_stop_before_fill": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3449,101 +3572,90 @@
     "OF_M5_base_B03": {
       "model": "OF_M5_base",
       "buffer_bps": 3,
-      "events": 1497,
-      "trades": 60,
-      "wins": 6,
-      "losses": 40,
-      "be": 14,
-      "win_rate_pct": 13.043478260869565,
-      "expectancy_r": -0.35087853749190073,
-      "net_r": -21.052712249514045,
-      "pnl_usd": -193.60306703237643,
-      "equity": 806.3969329676236,
-      "profit_factor": 0.5341622741369194,
-      "drawdown_pct": 24.633150945936865,
+      "events": 240,
+      "trades": 15,
+      "wins": 1,
+      "losses": 12,
+      "be": 2,
+      "win_rate_pct": 7.6923076923076925,
+      "expectancy_r": -0.7128720013010247,
+      "net_r": -10.69308001951537,
+      "pnl_usd": -98.790875787956,
+      "equity": 901.209124212044,
+      "profit_factor": 0.16685552800938921,
+      "drawdown_pct": 10.28102695072679,
       "outcomes": {
-        "SL": 40,
-        "BE": 14,
-        "TP": 6
+        "SL": 12,
+        "BE": 2,
+        "TP": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 136,
-        "net_rr_below_two": 714,
-        "fta_or_stop_before_fill": 27,
-        "target_or_stop_before_retest": 221,
-        "shift_inside_fresh_fta": 215,
-        "setup_invalidated_or_expired": 71,
-        "censored_fill_bar": 21,
-        "expired_limit": 25,
-        "no_external_liquidity": 4,
-        "fta_already_reached_at_limit_placement": 2
+        "net_rr_below_two": 182,
+        "fta_or_stop_before_fill": 17,
+        "structural_stop_breached_on_confirmation": 1,
+        "expired_limit": 3,
+        "shift_inside_fresh_fta": 20,
+        "censored_fill_bar": 1,
+        "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
-      "setup_at_end": 1
+      "setup_at_end": 0
     },
     "OF_M5_weak_B03": {
       "model": "OF_M5_weak",
       "buffer_bps": 3,
-      "events": 1517,
-      "trades": 4,
+      "events": 101,
+      "trades": 7,
       "wins": 0,
-      "losses": 2,
-      "be": 2,
+      "losses": 6,
+      "be": 1,
       "win_rate_pct": 0.0,
-      "expectancy_r": -0.8934049707830474,
-      "net_r": -3.5736198831321895,
-      "pnl_usd": -34.86268470205721,
-      "equity": 965.1373152979428,
+      "expectancy_r": -0.8970834960722928,
+      "net_r": -6.279584472506049,
+      "pnl_usd": -59.05931007979848,
+      "equity": 940.9406899202015,
       "profit_factor": 0.0,
-      "drawdown_pct": 3.4862684702057223,
+      "drawdown_pct": 6.325590662737223,
       "outcomes": {
-        "SL": 2,
-        "BE": 2
+        "SL": 6,
+        "BE": 1
       },
       "rejections": {
-        "structural_stop_breached_on_confirmation": 136,
-        "net_rr_below_two": 725,
-        "weakness_filter": 129,
-        "target_or_stop_before_retest": 226,
-        "shift_inside_fresh_fta": 216,
-        "setup_invalidated_or_expired": 72,
-        "fta_or_stop_before_fill": 1,
-        "no_external_liquidity": 4,
-        "censored_fill_bar": 1,
-        "fta_already_reached_at_limit_placement": 1,
-        "expired_limit": 1
+        "net_rr_below_two": 74,
+        "fta_or_stop_before_fill": 8,
+        "shift_inside_fresh_fta": 12
       },
       "pending_at_end": 0,
-      "setup_at_end": 1
+      "setup_at_end": 0
     },
     "OF_M15_base_B03": {
       "model": "OF_M15_base",
       "buffer_bps": 3,
-      "events": 174,
-      "trades": 12,
+      "events": 255,
+      "trades": 16,
       "wins": 1,
-      "losses": 4,
-      "be": 7,
-      "win_rate_pct": 20.0,
-      "expectancy_r": -0.33775474012353196,
-      "net_r": -4.053056881482384,
-      "pnl_usd": -38.90294088083965,
-      "equity": 961.0970591191603,
-      "profit_factor": 0.3952700499926437,
-      "drawdown_pct": 9.683606266799726,
+      "losses": 13,
+      "be": 2,
+      "win_rate_pct": 7.142857142857143,
+      "expectancy_r": -0.7308175012197107,
+      "net_r": -11.69308001951537,
+      "pnl_usd": -107.89540831941156,
+      "equity": 892.1045916805884,
+      "profit_factor": 0.15495753186117805,
+      "drawdown_pct": 11.187419581327473,
       "outcomes": {
-        "BE": 7,
-        "SL": 3,
-        "gap_SL": 1,
+        "SL": 13,
+        "BE": 2,
         "TP": 1
       },
       "rejections": {
-        "target_or_stop_before_retest": 5,
-        "net_rr_below_two": 131,
-        "shift_inside_fresh_fta": 19,
-        "setup_invalidated_or_expired": 4,
-        "structural_stop_breached_on_confirmation": 2,
-        "fta_or_stop_before_fill": 1
+        "net_rr_below_two": 191,
+        "fta_or_stop_before_fill": 21,
+        "structural_stop_breached_on_confirmation": 1,
+        "expired_limit": 3,
+        "shift_inside_fresh_fta": 21,
+        "censored_fill_bar": 1,
+        "fta_already_reached_at_limit_placement": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3551,26 +3663,26 @@
     "OF_M15_weak_B03": {
       "model": "OF_M15_weak",
       "buffer_bps": 3,
-      "events": 175,
-      "trades": 0,
+      "events": 102,
+      "trades": 7,
       "wins": 0,
-      "losses": 0,
-      "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "losses": 6,
+      "be": 1,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.8970834960722928,
+      "net_r": -6.279584472506049,
+      "pnl_usd": -59.05931007979848,
+      "equity": 940.9406899202015,
+      "profit_factor": 0.0,
+      "drawdown_pct": 6.325590662737223,
+      "outcomes": {
+        "SL": 6,
+        "BE": 1
+      },
       "rejections": {
-        "target_or_stop_before_retest": 5,
-        "net_rr_below_two": 131,
-        "shift_inside_fresh_fta": 20,
-        "setup_invalidated_or_expired": 4,
-        "weakness_filter": 13,
-        "structural_stop_breached_on_confirmation": 2
+        "net_rr_below_two": 75,
+        "fta_or_stop_before_fill": 8,
+        "shift_inside_fresh_fta": 12
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3578,29 +3690,25 @@
     "OF_H1_base_B03": {
       "model": "OF_H1_base",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 4,
-      "wins": 1,
-      "losses": 0,
-      "be": 3,
-      "win_rate_pct": 100.0,
-      "expectancy_r": 0.38659468136551683,
-      "net_r": 1.5463787254620673,
-      "pnl_usd": 14.709240017076354,
-      "equity": 1014.7092400170764,
-      "profit_factor": 2.257530852759195,
-      "drawdown_pct": 4.60180618411764,
+      "events": 52,
+      "trades": 3,
+      "wins": 0,
+      "losses": 3,
+      "be": 0,
+      "win_rate_pct": 0.0,
+      "expectancy_r": -0.9992762514677848,
+      "net_r": -2.997828754403354,
+      "pnl_usd": -28.994197502645875,
+      "equity": 971.0058024973541,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.9013004725266245,
       "outcomes": {
-        "BE": 3,
-        "TP": 1
+        "SL": 3
       },
       "rejections": {
-        "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 66,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "expired_limit": 4,
-        "fta_or_stop_before_fill": 4
+        "net_rr_below_two": 39,
+        "fta_or_stop_before_fill": 3,
+        "shift_inside_fresh_fta": 7
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3608,26 +3716,25 @@
     "OF_H1_weak_B03": {
       "model": "OF_H1_weak",
       "buffer_bps": 3,
-      "events": 97,
-      "trades": 0,
+      "events": 31,
+      "trades": 2,
       "wins": 0,
-      "losses": 0,
+      "losses": 2,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -2.0,
+      "pnl_usd": -19.62069271073085,
+      "equity": 980.3793072892691,
+      "profit_factor": 0.0,
+      "drawdown_pct": 1.9620692710730858,
+      "outcomes": {
+        "SL": 2
+      },
       "rejections": {
-        "shift_inside_fresh_fta": 12,
-        "net_rr_below_two": 66,
-        "weakness_filter": 11,
-        "setup_invalidated_or_expired": 4,
-        "target_or_stop_before_retest": 3,
-        "expired_limit": 1
+        "net_rr_below_two": 24,
+        "fta_or_stop_before_fill": 2,
+        "shift_inside_fresh_fta": 3
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3635,24 +3742,24 @@
     "OF_H4_base_B03": {
       "model": "OF_H4_base",
       "buffer_bps": 3,
-      "events": 17,
-      "trades": 0,
+      "events": 16,
+      "trades": 3,
       "wins": 0,
-      "losses": 0,
+      "losses": 3,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.001856734773152,
+      "net_r": -3.005570204319456,
+      "pnl_usd": -28.51766367426012,
+      "equity": 971.4823363257399,
+      "profit_factor": 0.0,
+      "drawdown_pct": 2.853648012677157,
+      "outcomes": {
+        "SL": 3
+      },
       "rejections": {
-        "net_rr_below_two": 13,
-        "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "net_rr_below_two": 11,
+        "shift_inside_fresh_fta": 2
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3660,24 +3767,24 @@
     "OF_H4_weak_B03": {
       "model": "OF_H4_weak",
       "buffer_bps": 3,
-      "events": 17,
-      "trades": 0,
+      "events": 8,
+      "trades": 1,
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "be": 0,
-      "win_rate_pct": null,
-      "expectancy_r": null,
-      "net_r": 0,
-      "pnl_usd": 0.0,
-      "equity": 1000.0,
-      "profit_factor": null,
-      "drawdown_pct": 0.0,
-      "outcomes": {},
+      "win_rate_pct": 0.0,
+      "expectancy_r": -1.0,
+      "net_r": -1.0,
+      "pnl_usd": -9.892462868915345,
+      "equity": 990.1075371310847,
+      "profit_factor": 0.0,
+      "drawdown_pct": 0.9892462868915319,
+      "outcomes": {
+        "SL": 1
+      },
       "rejections": {
-        "net_rr_below_two": 13,
-        "shift_inside_fresh_fta": 2,
-        "setup_invalidated_or_expired": 1,
-        "target_or_stop_before_retest": 1
+        "net_rr_below_two": 6,
+        "shift_inside_fresh_fta": 1
       },
       "pending_at_end": 0,
       "setup_at_end": 0
@@ -3685,26 +3792,25 @@
     "IB_M15_market_B03": {
       "model": "IB_M15_market",
       "buffer_bps": 3,
-      "events": 96,
-      "trades": 15,
-      "wins": 1,
-      "losses": 2,
-      "be": 12,
+      "events": 93,
+      "trades": 13,
+      "wins": 2,
+      "losses": 4,
+      "be": 7,
       "win_rate_pct": 33.333333333333336,
-      "expectancy_r": -0.14013865929527933,
-      "net_r": -2.10207988942919,
-      "pnl_usd": -21.37504435092137,
-      "equity": 978.6249556490786,
-      "profit_factor": 0.5117142504803633,
-      "drawdown_pct": 4.046347753565815,
+      "expectancy_r": 0.048418803036021904,
+      "net_r": 0.6294444394682848,
+      "pnl_usd": 5.216766963021996,
+      "equity": 1005.216766963022,
+      "profit_factor": 1.0935284051387468,
+      "drawdown_pct": 4.842883685328381,
       "outcomes": {
-        "BE": 12,
-        "TP": 1,
-        "SL": 1,
-        "gap_SL": 1
+        "SL": 4,
+        "BE": 7,
+        "TP": 2
       },
       "rejections": {
-        "net_rr_below_two": 77,
+        "net_rr_below_two": 76,
         "shift_inside_fresh_fta": 3,
         "limit_inside_active_opposing_zone": 1
       },
@@ -3716,12 +3822,13 @@
     "OHLC-derived structural proxies; not live OKX replay or full CVD",
     "nearest external target beyond confirmed M15 pivot; no RR-based target skipping",
     "session windows Asia 02-08 Warsaw, London 08-10 London, NY 08-11 New York",
-    "limit after closed M5 retest, 15m expiry; conservative ambiguous fill handling",
-    "BE nominal entry after FTA or confirmed favorable M5 shift, costs included",
+    "first prospective limit on M15 POI immediately after confirmed M15 shift; expiry three hours; M5 for intrabar execution only",
+    "BE only after FTA test plus opposite closed M15 shift or opposite M5 shift within 0.5R of entry; never after FTA alone or favorable continuation",
     "fixed 3bp buffer; OB wick touch is not FVG full-fill; structural audit includes rejected setups",
     "BB excluded from POI and FTA; shift CLOSE in a pre-existing active opposing zone blocks, overlapping limit waits for new setup",
     "FTA recomputed at retest before placement; frozen TP and SL; post-placement FTA touch cancels pending, post-fill touch moves BE",
     "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
-    "all ten original research variants; OF weak uses Binance taker delta proxy; IB market next open with opposite range boundary and RR recheck; no Sweep model in this configured suite"
+    "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
+    "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"
   ]
 }
