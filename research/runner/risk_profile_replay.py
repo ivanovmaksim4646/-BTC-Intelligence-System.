@@ -17,7 +17,6 @@ from research.runner.inputs import verified_bars, verified_funding
 from research.runner.confirmed_filters import protection_trigger
 from research.runner.protected_structure import ProtectedStructure, self_test as test_protected_structure
 from research.runner.local_context_shift import local_reversal, reaction_reversal, self_test as test_local_shift
-from research.runner.fibonacci_context import FibLeg, context as fib_context, self_test as test_fib
 from research.runner.impulse_context import Impulse, MODES as FIB_MODES, context as impulse_context, linked_zone, self_test as test_impulse
 
 UTC=ZoneInfo("UTC")
@@ -314,8 +313,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
         raise ValueError("archive continuity/warmup")
     frames={tf:b.Frame(tf) for tf in b.FRAMES}
     structures={tf:ProtectedStructure() for tf in b.FRAMES}
-    fib_legs={tf:FibLeg() for tf in (900,3600,14400,86400)}
-    impulses={tf:Impulse(tf) for tf in fib_legs}
+    impulses={tf:Impulse(tf) for tf in (900,3600,14400,86400)}
     classification_counts=Counter()
     levels=Levels();filled=set();first_tests={};shift_fresh={};contact_state={};m15_history=deque(maxlen=32)
     touches={1:deque(),-1:deque()}
@@ -375,9 +373,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             if tf==900:m15_prev_pivots=list(f.pivots)
             pivot,legacy_event,pattern=f.close(bar,now)
             event=structures[tf].close(bar,now,f.last)
-            if tf in fib_legs:
-                fib_legs[tf].close(bar,now,event)
-                impulses[tf].close(bar,now,event,pivot)
+            if tf in impulses:impulses[tf].close(bar,now,event,pivot)
             if eligible:
                 if event:classification_counts[f"{tf}:{event['kind']}"]+=1
                 if legacy_event:classification_counts[f"{tf}:legacy_shift"]+=1
@@ -510,8 +506,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                         classification_counts["900:local_ib_context"]+=1
                         excursion.pop(d,None);excursion_at.pop(d,None)
         for (model,mode),idea in ideas.items():
-            if mode=="control":idea["fibonacci"]=fib_context(fib_legs,idea,now)
-            else:idea["impulse_context"]=impulse_context(impulses,idea,now)
+            idea["impulse_context"]=impulse_context(impulses,idea,now)
             # Local shifts are evaluated at their own close. No future
             # freshness state is used; external event snapshots not required.
             targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,
@@ -529,7 +524,6 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
 def self_test():
     test_protected_structure()
     test_local_shift()
-    test_fib()
     test_impulse()
     from types import SimpleNamespace
     f={tf:SimpleNamespace(last={},zones=[]) for tf in b.FRAMES}
@@ -660,7 +654,7 @@ def main():
                            "FTA selected at order placement; frozen TP and SL; pre-entry FTA touch retains the pending limit; final TP before fill invalidates; post-fill FTA touch alone never moves BE",
                            "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
                            "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
-                           "v11 control unchanged from v10; impulse mode selects a still-fresh M15 zone whose creation source belongs to the confirmed head-to-neckline impulse; nearest prospective edge, no RR selection. IB unchanged. Fibonacci at head and shift is descriptive only, no mandatory filter. HTF structure, POI touch requirements, sessions, SL/TP and pending/BE policies retained.",
+                           "v11 control unchanged from v10; impulse mode selects a still-fresh M15 zone whose creation source belongs to the confirmed head-to-neckline impulse; nearest prospective edge, no RR selection. IB unchanged. Fibonacci only after structurally confirmed impulse endpoint; no ratios used to identify impulse or direction. Context snapshots are descriptive only, no mandatory filter. HTF structure, POI touch requirements, sessions, SL/TP and pending/BE policies retained.",
                            "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
     previous=Path("research/risk-results/summary.json")
     pointer=Path("research/risk-results/latest.json")
