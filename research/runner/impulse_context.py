@@ -46,12 +46,14 @@ class Impulse:
                 elif d*(tip-p["extreme"])>0:
                     p.update(extreme=tip,extreme_t=bar.t)
                 if p["phase"]=="impulse":
-                    v=depth(d,p["origin"],p["extreme"],bar.c)
+                    # The end of an impulse is defined by a causally confirmed
+                    # price swing. No Fibonacci ratio can define an impulse,
+                    # its direction, or when it ends.
                     confirmed_tip=(pivot is not None and pivot.side==d and
                                    pivot.t==p["extreme_t"] and pivot.px==p["extreme"])
-                    if confirmed_tip or (v is not None and v>=.236):
+                    if confirmed_tip:
                         p.update(phase="correction",correction_at=now,
-                                 correction_reason="confirmed_tip" if confirmed_tip else "closed_retracement_236")
+                                 correction_reason="confirmed_tip")
                 if p["phase"]=="correction":
                     v=depth(d,p["origin"],p["extreme"],adverse)
                     if v is not None:p["deepest"]=max(p["deepest"],v)
@@ -63,7 +65,8 @@ class Impulse:
         return next((dict(p) if p else None for close,p in reversed(self.states) if close<=t),None)
 
 def view(p,d,entry,head,as_of):
-    if not p:return {"available":False,"as_of":as_of}
+    if not p:return {"available":False,"as_of":as_of,"reason":"no_confirmed_impulse"}
+    if p["phase"]!="correction":return {"available":False,"as_of":as_of,"reason":"impulse_not_completed","structure":dict(p)}
     en=depth(p["d"],p["origin"],p["extreme"],entry)
     hd=depth(p["d"],p["origin"],p["extreme"],head)
     levels={str(v):p["extreme"]+(p["origin"]-p["extreme"])*v for v in LEVELS}
@@ -117,13 +120,21 @@ def self_test():
         p=b.Pivot(-d,cv(100),0);neck=b.Pivot(d,cv(120),-900)
         leg.close(c(0,105,110,100,107),900,None,None)
         leg.close(c(900,107,130,106,129),1800,{"kind":"initial_break","direction":d,"protected":p,"pivot":neck},None)
-        leg.close(c(1800,129,130,115,117),2700,None,None)
-        old=leg.at(2700);assert old["phase"]=="correction"
-        leg.close(c(2700,117,131,110,115),3600,None,None)
-        assert leg.at(3600)["extreme"]==cv(130) and leg.at(3600)["sweep_at"]==3600
-        assert leg.at(2700)==old
-        leg.close(c(3600,115,120,99,110),4500,None,None)
-        assert leg.at(4500) is None and leg.at(2700)==old
+        assert not view(leg.at(1800),d,cv(120),cv(117),1800)["available"]
+        leg.close(c(1800,129,128+1,115,117),2700,None,None)
+        assert leg.at(2700)["phase"]=="impulse"
+        assert not view(leg.at(2700),d,cv(120),cv(117),2700)["available"]
+        leg.close(c(2700,117,125,110,115),3600,None,b.Pivot(d,cv(130),900))
+        old=leg.at(3600);assert old["phase"]=="correction"
+        assert view(old,d,cv(112),cv(109),3600)["head_in_ote"]
+        leg.close(c(3600,115,131,110,115),4500,None,None)
+        assert leg.at(4500)["extreme"]==cv(130) and leg.at(4500)["sweep_at"]==4500
+        assert leg.at(3600)==old
+        leg.close(c(4500,115,135,114,134),5400,None,None)
+        assert leg.at(5400)["phase"]=="impulse"
+        assert not view(leg.at(5400),d,cv(120),cv(117),5400)["available"]
+        leg.close(c(5400,134,135,99,110),6300,None,None)
+        assert leg.at(6300) is None and leg.at(3600)==old
         head=b.Pivot(-d,cv(100),0)
         prior=[c(0,105,110,100,109),c(900,109,120,108,119)]
         bar=c(1800,119,130,118,129)
