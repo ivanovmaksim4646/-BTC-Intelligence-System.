@@ -174,7 +174,7 @@ class Account:
         if d*(e-s)<=0:self.reject("invalid_stop");return
         self.current_audit["initial_sl"]=s
         # The confirmation candle predates the order. Its wick alone is not
-        # a pending-order cancellation; a close beyond FTA still rejects.
+        # a pending-order cancellation; only final TP or structural invalidation rejects.
         if stop_hit(d,bar,s):
             self.reject("structural_stop_breached_on_confirmation");return
         # A confirmed break beyond a former FTA is not an automatic veto.
@@ -199,8 +199,6 @@ class Account:
         else:
             if d*(bar.c-e)<=0:
                 self.reject("entry_not_a_prospective_retest");return
-            if d*(bar.c-targets["fta"])>=0:
-                self.reject("fta_already_reached_at_limit_placement");return
             self.pending={**setup,"expires":now+TTL,"limit_placed_utc":b.utc(now)}
             self.current_audit["events"].append("first_M15_retest_limit_placed")
     def close(self,x,raw,outcome):
@@ -223,7 +221,7 @@ class Account:
                 stop=p["stop"]*(1-d*self.slip);target=p["target"]*(1-d*self.slip)
                 loss=d*(entry-stop)+self.fee*(entry+stop)
                 gain=d*(target-entry)-self.fee*(entry+target)
-                if d*(raw-p["stop"])<=0 or d*(p["fta"]-raw)<=0 or loss<=0 or gain<2*loss:
+                if d*(raw-p["stop"])<=0 or d*(p["target"]-raw)<=0 or loss<=0 or gain<2*loss:
                     self.reject("market_open_invalid_or_rr_below_two")
                 else:
                     qty=math.floor(min(self.equity*.01/loss,self.equity*5/entry)*1000)/1000
@@ -235,7 +233,7 @@ class Account:
                     else:self.reject("quantity_below_step")
                 self.pending=None
             touch=x.l<=e<=x.h
-            fta=hit(d,x,p["fta"]);stop=stop_hit(d,x,p["stop"])
+            target_reached=hit(d,x,p["target"]);stop=stop_hit(d,x,p["stop"])
             zone=p.get("zone")
             valid=zone is None or (zone in frames[p["poi_tf"]].zones and zone not in filled)
             # On the first touch the local M15 entry zone may become filled;
@@ -247,8 +245,12 @@ class Account:
                 self.reject("pending_poi_invalidated");self.pending=None
             elif x.t>=p["expires"]:
                 self.reject("expired_limit");self.pending=None
-            elif fta or stop:
-                self.reject("censored_fill_bar" if touch else "fta_or_stop_before_fill");self.pending=None
+            elif target_reached or stop:
+                self.reject("censored_fill_bar" if touch else "target_before_fill" if target_reached else "stop_before_fill");self.pending=None
+            elif not touch and hit(d,x,p["fta"]):
+                if not p.get("pre_entry_fta_utc"):
+                    p["pre_entry_fta_utc"]=b.utc(now)
+                    self.current_audit["events"].append("FTA_before_fill_limit_retained")
             elif touch:
                 fill=e*(1+d*self.slip)
                 qty=math.floor(min(self.equity*.01/p["loss_per_btc"],self.equity*5/fill)*1000)/1000
@@ -532,7 +534,30 @@ def self_test():
     a=Account("QM_M15",3,.0005,.0002)
     a.propose(idea,result,300,b.Bar(0,100,101,99.5,100.5,1,0))
     a.on_bar(b.Bar(300,101,102.1,100.5,101.8,1,0),600,3600,{},f,set())
-    assert not a.pending and not a.pos
+    assert a.pending and not a.pos
+    assert a.pending["pre_entry_fta_utc"]==b.utc(600)
+    a.on_bar(b.Bar(600,101,101.2,99.9,100.2,1,0),900,3600,{},f,set())
+    assert a.pos and a.pos["active_stop"]<99 and not a.pos.get("fta_tested_utc")
+    # TP before fill invalidates; FTA on confirmation does not.
+    a=Account("QM_M15",3,.0005,.0002)
+    a.propose(idea,result,300,b.Bar(0,100,103,99.5,102.2,1,0))
+    assert a.pending
+    a.on_bar(b.Bar(300,103,106.1,102,105,1,0),600,3600,{},f,set())
+    assert not a.pending and not a.pos and a.rejects["target_before_fill"]==1
+    # Mirror SHORT: a simple FTA test preserves the order.
+    short={**idea,"d":-1,"anchor":101}
+    short_targets={**result,"target":94,"fta":98}
+    a=Account("QM_M15",3,.0005,.0002)
+    a.propose(short,short_targets,300,b.Bar(0,100,100.5,99,99.5,1,0))
+    assert a.pending
+    a.on_bar(b.Bar(300,99,99.5,97.9,98.2,1,0),600,3600,{},f,set())
+    assert a.pending and not a.pos
+    a.on_bar(b.Bar(600,98.2,100.1,98,99.8,1,0),900,3600,{},f,set())
+    assert a.pos and a.pos["active_stop"]>101
+    a=Account("QM_M15",3,.0005,.0002)
+    a.propose(short,short_targets,300,b.Bar(0,100,100.5,99,99.5,1,0))
+    a.on_bar(b.Bar(300,98,99,93.9,95,1,0),600,3600,{},f,set())
+    assert not a.pending and a.rejects["target_before_fill"]==1
     # Freshness and contextual TP are independent of desired RR.
     z=b.Zone("FVG",-1,99,101,0);f[3600].zones=[z]
     result,err=structural_targets(1,100,f,lv,set(),first_tests={(3600,z):100})
@@ -610,15 +635,15 @@ def main():
                            "BE only after FTA test plus opposite closed M15 shift or opposite M5 shift within 0.5R of entry; never after FTA alone or favorable continuation",
                            "fixed 3bp buffer; OB wick touch is not FVG full-fill; structural audit includes rejected setups",
                            "BB excluded from POI and FTA; shift CLOSE in a pre-existing active opposing zone blocks, overlapping limit waits for new setup",
-                           "FTA selected at order placement; frozen TP and SL; post-placement FTA touch cancels pending; post-fill FTA touch alone never moves BE",
+                           "FTA selected at order placement; frozen TP and SL; pre-entry FTA touch retains the pending limit; final TP before fill invalidates; post-fill FTA touch alone never moves BE",
                            "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
                            "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
                            "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
     previous=Path("research/risk-results/summary.json")
     pointer=Path("research/risk-results/latest.json")
-    if previous.exists() and pointer.exists() and json.loads(pointer.read_text()).get("run_id")=="46172144045":
+    if previous.exists() and pointer.exists() and json.loads(pointer.read_text()).get("run_id")=="46173870583":
         old=json.loads(previous.read_text())
-        report["comparison_v8"]={k:{"trades_before":old["full"][k]["trades"],"trades_after":v["trades"],
+        report["comparison_v9"]={k:{"trades_before":old["full"][k]["trades"],"trades_after":v["trades"],
                                     "pnl_usd_before":old["full"][k]["pnl_usd"],"pnl_usd_after":v["pnl_usd"]}
                                  for k,v in report["full"].items()}
     out=Path("risk-profile-output");out.mkdir(exist_ok=True)
