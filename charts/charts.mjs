@@ -1,4 +1,4 @@
-import {candles,annotations,TF} from './chart-data.mjs';
+import {candles,annotations,TF,advisoryLiquidationZones} from './chart-data.mjs';
 const $=id=>document.getElementById(id);
 function tv(){const symbol=$('symbol').value,root=$('tv');root.replaceChildren();const container=document.createElement('div');container.className='tradingview-widget-container';container.style.cssText='height:100%;width:100%';const slot=document.createElement('div');slot.className='tradingview-widget-container__widget';slot.style.cssText='height:calc(100% - 32px);width:100%';const credit=document.createElement('a');credit.href='https://www.tradingview.com/';credit.textContent='Chart by TradingView';credit.target='_blank';credit.rel='noopener';const script=document.createElement('script');script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;script.textContent=JSON.stringify({autosize:true,symbol,interval:$('tvTf').value,timezone:'Europe/Warsaw',theme:'dark',style:'1',locale:'en',allow_symbol_change:false,hide_side_toolbar:false,support_host:'https://www.tradingview.com'});container.append(slot,credit,script);root.append(container);$('tvLink').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(symbol);}
 let chart,seq=0,cleanup=()=>{};
@@ -38,3 +38,28 @@ async function health() {
   } catch (error) {link.removeAttribute('href'); link.textContent = 'Статус запуску недоступний · ' + error.message;}
 }
 health(); setInterval(health, 300000);
+
+let liqSeq=0;
+async function drawAdvisory(){
+  const req=++liqSeq,host=$('liq-map'),status=$('liq-status');
+  try{
+    const doc=await load('BTC-advisory-completion-v2.json');
+    if(req!==liqSeq)return;
+    const d=advisoryLiquidationZones(doc);host.replaceChildren();
+    if(!d){status.textContent='Свіжі перевірені зони недоступні; відкрий оригінальну карту.';return;}
+    status.textContent='Swolecharts · '+new Date(d.asof*1000).toISOString()+' · BTC $'+d.price.toLocaleString('uk-UA');
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 640 '+(65+42*d.rows.length));svg.setAttribute('role','img');
+    svg.setAttribute('aria-label','Оцінені зони ліквідацій LONG та SHORT, Swolecharts');
+    svg.style.cssText='width:100%;max-width:760px;background:#15202e;border-radius:8px';
+    const node=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text)n.textContent=text;svg.append(n);};
+    const max=Math.max(1,...d.rows.map(z=>z.estimated_usd));
+    node('text',{x:16,y:24,fill:'#cbd5e1','font-size':14},'Діапазон ціни USD · оцінена сума');
+    d.rows.forEach((z,i)=>{const y=46+i*42,color=z.side==='LONG'?'#f87171':'#34d399';
+      node('text',{x:16,y:y+11,fill:color,'font-size':12},z.side+' '+Math.round(z.low)+'–'+Math.round(z.high));
+      node('rect',{x:215,y,width:Math.max(1,270*z.estimated_usd/max),height:18,rx:3,fill:color,opacity:.8});
+      node('text',{x:500,y:y+13,fill:'#e5e7eb','font-size':12},'$'+(z.estimated_usd/1e6).toFixed(2)+' млн');});
+    host.append(svg);
+  }catch(e){if(req===liqSeq){host.replaceChildren();status.textContent='Дані недоступні · '+e.message;}}
+}
+drawAdvisory();setInterval(drawAdvisory,60000);

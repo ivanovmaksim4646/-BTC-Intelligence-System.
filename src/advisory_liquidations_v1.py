@@ -1,6 +1,6 @@
 """Independent public liquidation provider probe. No signal integration."""
 import datetime as dt
-import json, math
+import json, math, base64, binascii
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from urllib.request import Request,urlopen
@@ -74,7 +74,18 @@ def swole(raw,kind,now):
     rows,cols=raw.get("rows"),raw.get("cols")
     if type(rows) is not int or type(cols) is not int or not 0<rows*cols<=10_000_000 or min(rows,cols)<=0:return {"status":"invalid"}
     if not isinstance(raw.get("cells"),str) or not raw["cells"] or not raw.get("model"):return {"status":"invalid"}
-    return dict(out,status="fresh_encoded_grid_pending_decode",rows=rows,cols=cols,model=raw["model"],encoded_length=len(raw["cells"]))
+    # Public OpenAPI contract: one base64-decoded byte per grid cell, scaled to cap.
+    # Do not publish the provider raw matrix or infer undocumented axis orientation.
+    try:grid=base64.b64decode(raw["cells"],validate=True)
+    except (ValueError,binascii.Error):return {"status":"invalid_encoded_grid"}
+    if len(grid)!=rows*cols or not valid_num(raw.get("cap")) or raw["cap"]<=0:return {"status":"invalid_encoded_grid"}
+    if not valid_num(raw.get("y0")) or raw["y0"]<=0 or not valid_num(raw.get("ratio")) or raw["ratio"]<=0:return {"status":"invalid_axes"}
+    if type(raw.get("t0")) is not int or type(raw.get("dt")) is not int or raw["dt"]<=0:return {"status":"invalid_axes"}
+    return dict(out,status="provider_grid_decoded",rows=rows,cols=cols,model=raw["model"],
+                encoded_length=len(raw["cells"]),decoded_cells=len(grid),nonzero_cells=sum(v>0 for v in grid),
+                display_cap_usd=raw["cap"],original_chart_url="https://swolecharts.com/liquidation-heatmap/BTC",
+                original_chart_image="https://swolecharts.com/liquidation-heatmap/BTC.png",
+                grid_schema_source="https://swolecharts.com/openapi.json")
 def collect(item):
     name,url=item
     out={"source_url":url,"status":"unavailable","classification":"provider_raw_unverified"}
@@ -100,7 +111,7 @@ def collect(item):
 def main():
     with ThreadPoolExecutor(max_workers=3) as pool:sources=dict(pool.map(collect,SOURCES.items()))
     doc={"classification":"advisory_only","generated_at_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
-         "sources":sources,"trade_signal":None,"limitations":["Providers are not independent if they use overlapping OI or venues; never sum their estimates.","No provider estimate is a verified liquidation order.","Provider timestamps checked at collection; reports must recheck age. Encoded grid and individual level schema not yet decoded."]}
+         "sources":sources,"trade_signal":None,"limitations":["Providers are not independent if they use overlapping OI or venues; never sum their estimates.","No provider estimate is a verified liquidation order.","Provider timestamps checked at collection; reports must recheck age. Encoded grid validated against public OpenAPI byte count; raw matrix not redistributed. Display original chart and separate normalized zone estimates."]}
     Path("data/BTC-advisory-liquidations-v1.json").write_text(json.dumps(doc,allow_nan=False))
     for k,v in sources.items():
         print(k,json.dumps({x:y for x,y in v.items() if x not in ("raw","clusters")},allow_nan=False)[:6500])

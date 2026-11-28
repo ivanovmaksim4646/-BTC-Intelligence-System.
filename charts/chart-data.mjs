@@ -45,3 +45,19 @@ export function annotations(doc,bars,tf,ctx,poi,now=Date.now()/1000){
  }
  return {zones,marks,context:c,poiAvailable:validPoi};
 }
+
+export function advisoryLiquidationZones(doc,now=Date.now()){
+  const x=doc?.liquidation_visual?.model_zone_chart;
+  const age=now-Number(x?.asof)*1000;
+  if(doc?.classification!=='advisory_only'||x?.status!=='provider_estimate'||!Number.isFinite(age)||age<0||age>900000||!Number.isFinite(x.price)||x.price<=0)return null;
+  const rows=[];
+  for(const side of ['LONG','SHORT']){
+    const list=x.zones?.[side];
+    if(!Array.isArray(list))return null;
+    for(const z of list){
+      if(![z.low,z.high,z.mid,z.estimated_usd].every(Number.isFinite)||z.low<=0||z.low>z.mid||z.mid>z.high||z.estimated_usd<0||(side==='LONG'?z.high>x.price:z.low<x.price))return null;
+      rows.push({...z,side});
+    }
+  }
+  return {price:x.price,asof:x.asof,rows:rows.sort((a,b)=>a.mid-b.mid)};
+}

@@ -5,3 +5,13 @@ test('reject stale, wrong venue, open, duplicate and invalid candles',()=>{asser
 test('no FVG across missing candles',()=>{let x=candles(doc,'5m',now);x[2].time+=300;assert.deepEqual(gaps(x,'5m'),[]);});
 
 test('annotation context rejects mismatched close and stale POI',()=>{const bars=candles(doc,'5m',now);const ctx={source:doc.source,generated_at_utc:new Date(now*1000).toISOString(),timeframes:{'5m':{status:'observed',last_closed_candle_open_s:900,last_closed_candle_close_s:1200,last_close:14}}};assert.ok(alignedContext(doc,ctx,'5m',bars,now));ctx.timeframes['5m'].last_close=99;assert.equal(alignedContext(doc,ctx,'5m',bars,now),null);const a=annotations(doc,bars,'5m',ctx,{source:doc.source,evaluated_at_utc:new Date(0).toISOString(),classification:'futures_research_only'},now);assert.equal(a.poiAvailable,false);assert.equal(a.marks.length,0);assert.equal(a.zones.length,1);});
+
+import {advisoryLiquidationZones} from './chart-data.mjs';
+test('advisory liquidation zones reject stale and invalid levels',()=>{
+  const now=1795887300000;
+  const doc={classification:'advisory_only',liquidation_visual:{model_zone_chart:{status:'provider_estimate',asof:now/1000,price:59000,zones:{LONG:[{low:58000,high:58500,mid:58250,estimated_usd:100000}],SHORT:[{low:60000,high:60500,mid:60250,estimated_usd:200000}]}}}};
+  assert.equal(advisoryLiquidationZones(doc,now).rows.length,2);
+  assert.equal(advisoryLiquidationZones(doc,now+900001),null);
+  doc.liquidation_visual.model_zone_chart.zones.LONG[0].high=60000;
+  assert.equal(advisoryLiquidationZones(doc,now),null);
+});
