@@ -1,7 +1,7 @@
 name: BTC Advisory Report Sync
 on:
   push:
-    branches: [main, feature/advisory-report-production, feature/advisory-completion-v2]
+    branches: [main, feature/advisory-report-production, feature/advisory-completion-v2, fix/advisory-autonomous-recovery]
     paths:
       - 'src/advisory_*.py'
       - 'tests/test_advisory_context_v1.py'
@@ -10,6 +10,10 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['BTC Intelligence Sync']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -17,18 +21,30 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success')
+    outputs:
+      refresh: ${{ steps.guard.outputs.refresh }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - name: Gate duplicate refreshes
+        id: guard
+        env:
+          TRIGGER: ${{ github.event_name }}
+        run: python -m src.advisory_recovery_guard_v1
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.refresh == 'true'
         with:
           python-version: '3.12'
       - name: Unit tests
+        if: steps.guard.outputs.refresh == 'true'
         run: python -m unittest discover -s tests -q
       - name: Validate chart rendering
+        if: steps.guard.outputs.refresh == 'true'
         run: node --check charts/charts.mjs && node --test charts/chart-data.test.mjs
       - name: Read current production data
+        if: steps.guard.outputs.refresh == 'true'
         run: |
           git fetch --depth=1 origin main
           for p in BTC-market-breadth-macro-v1.json BTC-okx-reconciled-flow-current.json BTC-okx-reconciled-m5-history.json BTC-okx-liquidity-history-v1.jsonl BTC-report-feed.json BTC-okx-futures-candles.json BTC-official-bls-fed-calendar-v1.json BTC-official-bea-calendar-v1.json; do
@@ -36,6 +52,7 @@ jobs:
           done
           git show FETCH_HEAD:data/BTC-advisory-completion-v2.json > data/BTC-advisory-completion-v2.json || rm -f data/BTC-advisory-completion-v2.json
       - name: Build independent context
+        if: steps.guard.outputs.refresh == 'true'
         run: |
           python -m src.advisory_context_v1
           python -m src.advisory_history_v1
@@ -43,13 +60,14 @@ jobs:
           python -m src.advisory_liquidations_v1
           python -m src.advisory_completion_v2
       - uses: actions/upload-artifact@v4
+        if: steps.guard.outputs.refresh == 'true'
         with:
           name: btc-advisory
           path: data/BTC-advisory-*.json
           retention-days: 7
   publish:
     needs: verify
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.verify.outputs.refresh == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

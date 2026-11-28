@@ -60,3 +60,12 @@ class CompletionTests(unittest.TestCase):
         self.assertEqual(a["nonzero_cells"],4)
         raw["cells"]=base64.b64encode(bytes([1])).decode()
         self.assertEqual(swole(raw,"heatmap",self.now)["status"],"invalid_encoded_grid")
+
+    def test_recovery_guard(self):
+        from src.advisory_recovery_guard_v1 import refresh_needed,NAMES
+        docs={k:dict(classification="advisory_only",generated_at_utc=self.now.isoformat()) for k in NAMES}
+        self.assertFalse(refresh_needed("workflow_run",docs,self.now))
+        self.assertTrue(refresh_needed("workflow_run",docs,self.now+dt.timedelta(minutes=10)))
+        self.assertTrue(refresh_needed("push",docs,self.now))
+        del docs["completion"]
+        self.assertTrue(refresh_needed("schedule",docs,self.now))
