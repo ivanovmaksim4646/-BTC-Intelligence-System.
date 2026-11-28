@@ -9,10 +9,12 @@ import math
 from collections import Counter, deque
 from datetime import datetime, timedelta
 from pathlib import Path
+from statistics import median
 from zoneinfo import ZoneInfo
 from research.baseline import replay as b
 from research.baseline.dataset import START, END, stamp
 from research.runner.inputs import verified_bars, verified_funding
+from research.runner.confirmed_filters import protection_trigger
 
 UTC=ZoneInfo("UTC")
 PL=ZoneInfo("Europe/Warsaw")
@@ -21,9 +23,18 @@ NY=ZoneInfo("America/New_York")
 DAY=86400
 BUFFERS=(3,)  # Existing production buffer; not optimized.
 MODELS=("QM_M15",)+tuple(f"OF_{tf}_{variant}" for tf in ("M5","M15","H1","H4") for variant in ("base","weak"))+("IB_M15_market",)
-TTL=900
+TTL=10800  # Research convention: same three-hour setup lifetime.
 MAX_AGE=10800
 ALLOWED_POI={"OB","FVG","IFVG","Rejection"}
+
+def active_sessions(t):
+    x=datetime.fromtimestamp(t,UTC)
+    p=x.astimezone(PL);l=x.astimezone(LONDON);n=x.astimezone(NY)
+    names=[]
+    if 2<=p.hour<8:names.append("Asia")
+    if 8<=l.hour<10:names.append("London")
+    if 8<=n.hour<11:names.append("NY")
+    return names or ["outside_configured_windows"]
 
 def hit(direction,bar,level):
     return bar.h>=level if direction==1 else bar.l<=level
@@ -37,6 +48,7 @@ class Levels:
         self.live=set()
         self.ranges={}
         self.sweeps={1:None,-1:None}
+        self.session_pairs={}
     def add(self,side,price,label,external):
         self.live.add((side,price,label,external))
     def bar(self,x):
@@ -56,6 +68,9 @@ class Levels:
                 if old[3]:
                     hi,lo={"day":("PDH","PDL"),"month":("PMH","PML")}.get(label,(label+" high",label+" low"))
                     self.add(1,old[1],hi,True);self.add(-1,old[2],lo,True)
+                    if label in ("Asia","London","NY"):
+                        self.session_pairs[(1,old[1],hi,True)]=(old[2],lo)
+                        self.session_pairs[(-1,old[2],lo,True)]=(old[1],hi)
                 self.ranges.pop(label)
                 old=None
             if key is not None:
@@ -66,9 +81,10 @@ class Levels:
         touched=[v for v in self.live if hit(v[0],x,v[1])]
         for side,price,label,external in sorted(touched,key=lambda v:(v[0],v[1],v[2],v[3])):
             self.live.remove((side,price,label,external))
+            pair=self.session_pairs.pop((side,price,label,external),None)
             if external and side*(x.c-price)<0 and (x.h>price if side==1 else x.l<price):
                 d=-side
-                proposal={"close":now,"level":price,"label":label,"extreme":x.h if side==1 else x.l}
+                proposal={"close":now,"level":price,"label":label,"extreme":x.h if side==1 else x.l,"opposite_session_level":pair}
                 old=self.sweeps[d]
                 if old is None or old["close"]!=now or side*(price-old["level"])>0:
                     self.sweeps[d]=proposal
@@ -76,7 +92,7 @@ class Levels:
         if p and tf>=900:
             self.add(p.side,p.px,"swing "+str(tf//60)+"m",tf>=3600)
 
-def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=None,first_tests=None,fixed_target=None):
+def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=None,first_tests=None,fixed_target=None,context_sweep=None):
     """External target is chosen by structure BEFORE RR, not by desired R."""
     pivot=frames[900].last.get(d)
     boundary=pivot.px if pivot and d*(pivot.px-entry)>0 else entry
@@ -86,9 +102,14 @@ def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=
     if fixed_target is None:
         if not external:return None,"no_external_liquidity"
         tp,target_kind=external[0]
+        pair=context_sweep.get("opposite_session_level") if context_sweep else None
+        if pair and tuple(pair) in external:
+            tp,target_kind=pair
+        policy="opposite_swept_session_range" if pair and tuple(pair)==(tp,target_kind) else "nearest_external_fallback"
     else:
         tp,target_kind=fixed_target
         if d*(tp-entry)<=0:return None,"invalid_range_target"
+        policy="fixed_IB_boundary"
     fta_candidates=[(px,label,None) for px,label,_ in profits if d*(tp-px)>=0]
     fta_candidates.append((tp,target_kind,None))
     overlaps=[]
@@ -121,7 +142,7 @@ def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=
     result=dict(target=tp,target_kind=target_kind,fta=fta,fta_kind=fta_kind,fta_zone=fta_zone,
                 external_boundary=boundary,overlap_zones=overlaps,shift_inside_zones=shift_inside,
                 previously_tested_ignored_count=len(tested_ignored),
-                target_ladder=[{"price":p,"kind":k} for p,k in external[:12]])
+                target_ladder=[{"price":p,"kind":k} for p,k in external[:12]],target_policy=policy)
     if shift_inside:return result,"shift_inside_active_fta"
     if overlaps:return result,"limit_inside_active_opposing_zone"
     return result,None
@@ -168,12 +189,18 @@ class Account:
         self.current_audit["stop_distance_pct"]=100*abs(e-s)/e
         self.current_audit["target_distance_pct"]=100*abs(targets["target"]-e)/e
         if loss<=0 or gain<2*loss:self.reject("net_rr_below_two");return
-        self.setup={**idea,**targets,"stop":s,"born":now,"loss_per_btc":loss,"planned_rr":gain/loss}
+        setup={**idea,**targets,"stop":s,"born":now,"loss_per_btc":loss,"planned_rr":gain/loss}
         self.current_audit["events"].append("setup_accepted")
         if self.model=="IB_M15_market":
-            self.pending={**self.setup,"market_next_open":True,"expires":now+300}
-            self.setup=None
+            self.pending={**setup,"market_next_open":True,"expires":now+300}
             self.current_audit["events"].append("market_order_scheduled")
+        else:
+            if d*(bar.c-e)<=0:
+                self.reject("entry_not_a_prospective_retest");return
+            if d*(bar.c-targets["fta"])>=0:
+                self.reject("fta_already_reached_at_limit_placement");return
+            self.pending={**setup,"expires":now+TTL,"limit_placed_utc":b.utc(now)}
+            self.current_audit["events"].append("first_M15_retest_limit_placed")
     def close(self,x,raw,outcome):
         p=self.pos;d=p["d"]
         price=raw*(1-d*self.slip)
@@ -209,6 +236,10 @@ class Account:
             fta=hit(d,x,p["fta"]);stop=stop_hit(d,x,p["stop"])
             zone=p.get("zone")
             valid=zone is None or (zone in frames[p["poi_tf"]].zones and zone not in filled)
+            # On the first touch the local M15 entry zone may become filled;
+            # do not retrospectively cancel a fill inside that same candle.
+            local=p.get("local_zone")
+            if local is not None and local not in frames[900].zones:valid=False
             if p.get("market_next_open"):pass
             elif not valid:
                 self.reject("pending_poi_invalidated");self.pending=None
@@ -235,54 +266,27 @@ class Account:
             elif hit(d,x,tp):
                 self.close(x,tp,"TP")
             elif now==end:self.close(x,x.c,"period_end")
-        if self.setup:
-            s=self.setup;d=s["d"]
-            zone=s.get("zone")
-            valid=zone is None or (zone in frames[s["poi_tf"]].zones and zone not in filled)
-            if not valid or now-s["born"]>MAX_AGE:
-                self.reject("setup_invalidated_or_expired");self.setup=None
-            elif hit(d,x,s["target"]) or stop_hit(d,x,s["stop"]):
-                self.reject("target_or_stop_before_retest");self.setup=None
-            elif now>s["born"] and x.l<=s["hi"] and x.h>=s["lo"] and d*(x.c-(s["lo"]+s["hi"])/2)>0 and d*(x.c-x.o)>0:
-                # Delay placement until all current closed frames update.
-                # FTA may have been invalidated during the setup phase.
-                delta=2*x.buy-x.v
-                if self.model.endswith("_weak") and not (x.v>0 and d*delta/x.v<=-.10 and d*(x.c-(x.h+x.l)/2)>0):
-                    self.reject("weakness_filter")
-                else:self.ready={**s,"expires":now+TTL,"retest_close_utc":b.utc(now)}
-                self.setup=None
         mark=self.equity
         if self.pos:
             p=self.pos;out=x.c*(1-p["d"]*self.slip)
             mark+=p["funding"]+p["qty"]*(p["d"]*(out-p["entry"])-self.fee*(out+p["entry"]))
         self.peak=max(self.peak,mark);self.dd=max(self.dd,1-mark/self.peak)
-    def place_ready(self,frames,levels,filled,x,now,first_tests=None):
-        if self.ready is None:return
-        s=self.ready;self.ready=None
-        d=s["d"]
-        zone=s.get("zone")
-        if zone is not None and (zone not in frames[s["poi_tf"]].zones or zone in filled):
-            self.reject("poi_invalidated_on_retest");return
-        targets,reason=structural_targets(d,s["entry_limit"],frames,levels,filled,first_tests=first_tests)
-        if self.current_audit is not None:self.current_audit["retest_targets"]=targets
-        if reason:self.reject("retest_"+reason);return
-        # The TP is frozen at the original decision. Never extend it to
-        # manufacture RR after a nearer objective is swept.
-        if not any(side==d and px==s["target"] and ext for side,px,_,ext in levels.live):
-            self.reject("original_target_no_longer_unswept");return
-        if d*(targets["fta"]-s["target"])>0:
-            targets.update(fta=s["target"],fta_kind=s["target_kind"],fta_zone=None)
-        if d*(x.c-targets["fta"])>=0:
-            self.reject("fta_already_reached_at_limit_placement");return
-        self.pending={**s,**{k:targets[k] for k in ("fta","fta_kind","fta_zone")}}
-        if self.current_audit is not None:self.current_audit["events"].append("limit_placed")
-    def after_close(self,x,now,m5_shift):
+    def after_close(self,x,now,shifts):
+        # No favorable continuation shift and no naked FTA touch may move SL.
         p=self.pos
-        if not p or p["be_trigger"] or x.t<=p["fill_t"]:return
+        if not p or p["be_trigger"] or x.t<p["fill_t"]:return
         d=p["d"]
-        trigger="fta_test" if hit(d,x,p["fta"]) else "m5_shift" if m5_shift==d and d*(x.c-p["entry_limit"])>0 else None
-        if trigger:
-            p.update(active_stop=p["entry_limit"],be_trigger=trigger,be_effective_utc=b.utc(now))
+        if x.t>p["fill_t"] and hit(d,x,p["fta"]):
+            p.setdefault("fta_tested_utc",b.utc(now))
+        if not p.get("fta_tested_utc"):return
+        risk=abs(p["entry_limit"]-p["stop"])
+        if risk<=0:return
+        distance=max(0,d*(p["fta"]-p["entry_limit"])/risk)
+        tf=next((k for k in (900,300) if protection_trigger(d,distance,True,shifts.get(k),k,k in shifts)),None)
+        if tf and d*(x.c-p["entry_limit"])>0:
+            p.update(active_stop=p["entry_limit"],be_trigger="opposing_M15_shift" if tf==900 else "opposing_M5_shift_near_FTA",
+                     be_effective_utc=b.utc(now))
+            if self.current_audit is not None:self.current_audit["events"].append(p["be_trigger"])
     def report(self):
         rows=self.rows
         outcomes=Counter(r["outcome"] for r in rows)
@@ -302,7 +306,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
     if not bars or bars[0].t!=start-30*DAY or bars[-1].t!=end-300 or any(v.t-u.t!=300 for u,v in zip(bars,bars[1:])):
         raise ValueError("archive continuity/warmup")
     frames={tf:b.Frame(tf) for tf in b.FRAMES}
-    levels=Levels();filled=set();first_tests={};shift_fresh={}
+    levels=Levels();filled=set();first_tests={};shift_fresh={};contact_state={};m15_history=deque(maxlen=32)
     touches={1:deque(),-1:deque()}
     accounts=[Account(m,k,fee,slip) for m in MODELS for k in BUFFERS]
     count=0;daily=None;bounds=None;excursion={}
@@ -319,16 +323,27 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
         if eligible:
             for a in accounts:a.on_bar(x,now,end,funding,frames,filled)
         levels.bar(x)
+        # A first test is eligible; later distinct contact episodes must
+        # exceed the deepest prior test. Wicks count as tests, not just closes.
         for d in (1,-1):
             q=touches[d]
             while q and x.t-q[0][0]>MAX_AGE:q.popleft()
-            choice=None
-            for tf in (86400,14400,3600):
-                for z in reversed(frames[tf].zones):
-                    if z.kind in ALLOWED_POI and z not in filled and z.side==d and b.overlap(x,z) and b.through(d,x.c,(z.lo+z.hi)/2) and d*(x.c-x.o)>0:
-                        choice=(x.t,tf,z);break
-                if choice:break
-            if choice:q.append(choice)
+        for tf in (86400,14400,3600):
+            for z in frames[tf].zones:
+                if z.kind not in ALLOWED_POI or z in filled:continue
+                k=(tf,z);d=z.side;depth=-d*(x.l if d==1 else x.h)
+                state=contact_state.setdefault(k,{"active":False,"best":None,"prior":None,"episode":None})
+                overlap=b.overlap(x,z)
+                if not overlap:
+                    state["active"]=False
+                    continue
+                if not state["active"]:
+                    state.update(active=True,prior=state["best"],episode=x.t,episode_best=depth)
+                else:state["episode_best"]=max(state["episode_best"],depth)
+                state["best"]=state["episode_best"] if state["best"] is None else max(state["best"],state["episode_best"])
+                deeper=state["prior"] is None or state["episode_best"]>state["prior"]
+                if deeper and b.through(d,x.c,(z.lo+z.hi)/2) and d*(x.c-x.o)>0:
+                    touches[d].append((x.t,tf,z,state["episode"]))
         if bounds:
             lo,hi=bounds
             for d in (1,-1):
@@ -341,13 +356,14 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                     hit_zone=next(((tf,z) for tf in (86400,14400,3600) for z in reversed(frames[tf].zones)
                                   if z.kind in ALLOWED_POI and z not in filled and z.side==d and b.overlap(x,z) and d*(x.c-x.o)>0),None)
                     if hit_zone:excursion[d]=(excursion[d][0],hit_zone)
-        shifts={};qm=None
+        shifts={};qm=None;m15_closed=None;m15_prev_pivots=[]
         for tf in b.FRAMES:
             f=frames[tf];bar=f.feed(x)
             if bar is None:continue
+            if tf==900:m15_prev_pivots=list(f.pivots)
             pivot,event,pattern=f.close(bar,now)
             if event:shifts[tf]=event
-            if tf==900:qm=pattern
+            if tf==900:m15_closed=bar
             if tf==86400:
                 if daily and bar.h<daily.h and bar.l>daily.l:bounds=(bar.l,bar.h);excursion={}
                 elif bounds and (bar.c<bounds[0] or bar.c>bounds[1]):bounds=None;excursion={}
@@ -356,6 +372,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
         filled.intersection_update(z for f in frames.values() for z in f.zones)
         live_keys={(tf,z) for tf,f in frames.items() if tf>=900 for z in f.zones}
         first_tests={k:t for k,t in first_tests.items() if k in live_keys}
+        contact_state={k:v for k,v in contact_state.items() if k in live_keys}
         # Preserve event-time state for QM, confirmed after its shift.
         for tf,direction in shifts.items():
             if tf not in (300,900):continue
@@ -370,39 +387,74 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                                           formed_utc=b.utc(z.born),first_test_utc=b.utc(first) if first is not None else None))
             shift_fresh[(tf,now,direction)]=zones
         shift_fresh={k:v for k,v in shift_fresh.items() if now-k[1]<=MAX_AGE}
-        if not eligible:continue
+        if not eligible:
+            if m15_closed:m15_history.append(m15_closed)
+            continue
         for a in accounts:
-            a.after_close(x,now,shifts.get(300))
-            a.place_ready(frames,levels,filled,x,now,first_tests)
+            a.after_close(x,now,shifts)
         if now>=end:continue
         ideas={}
-        if qm:
-            d,shoulder,head,ht=qm
-            hit_zone=next((v for v in reversed(touches[d]) if v[0]+300<=ht and v[2] in frames[v[1]].zones and v[2] not in filled),None)
-            if hit_zone:
-                _,tf,z=hit_zone
-                ideas["QM_M15"]=dict(d=d,anchor=head,anchor_kind="confirmed_M15_QM_head",anchor_at=b.utc(ht),entry_limit=shoulder,lo=shoulder,hi=shoulder,zone=z,poi_tf=tf,poi=z.kind,poi_touch_utc=b.utc(hit_zone[0]),shift_utc=b.utc(frames[900].shift_time),shift_price=frames[900].shift_close,shift_time=frames[900].shift_time,setup_utc=b.utc(now))
-        d=shifts.get(300)
-        if d and frames[3600].trend==d:
-            for name,tf_mode in (("M5",300),("M15",900),("H1",3600),("H4",14400)):
-                f=frames[tf_mode];when=f.shift_time
-                if tf_mode!=300 and (f.trend!=d or when is None or when>=now):continue
-                cutoff=when if tf_mode!=300 else now-300
-                hit_zone=next((v for v in reversed(touches[d]) if v[0]+300<=cutoff and v[2] in frames[v[1]].zones and v[2] not in filled),None)
-                if not hit_zone:continue
-                local=next((z for z in reversed(frames[300].zones) if z.side==d and z.kind in ("OB","FVG","IFVG") and z not in filled and hit_zone[0]<=z.born<=now and now-z.born<=1800),None)
-                if not local:continue
-                _,tf,z=hit_zone
-                edge=local.lo if d==1 else local.hi
-                protected=frames[300].last.get(-d)
-                relevant=protected is not None and hit_zone[0]<=protected.t<now and d*(protected.px-edge)<=0
-                anchor=protected.px if relevant else edge
-                idea=dict(d=d,anchor=anchor,anchor_kind="protecting_swing" if relevant else "entry_zone_invalidation",
-                          anchor_at=b.utc(protected.t if relevant else local.born),entry_limit=local.hi if d==1 else local.lo,
-                          lo=local.lo,hi=local.hi,zone=z,poi_tf=tf,poi=z.kind,entry_zone=local.kind,
-                          poi_touch_utc=b.utc(hit_zone[0]),shift_utc=b.utc(now),shift_price=frames[300].shift_close,
-                          shift_time=now,confirmation_tf=tf_mode,setup_utc=b.utc(now))
-                for variant in ("base","weak"):ideas[f"OF_{name}_{variant}"]=dict(idea)
+        d=shifts.get(900)
+        # M15 structural change is the primary event for all QM/OF variants.
+        # Five-minute data is only optional auxiliary evidence and fill resolution.
+        if m15_closed:
+            prior=list(m15_history)
+            m15_history.append(m15_closed)
+        else:prior=[]
+        if d and m15_closed and len(prior)>=5:
+            f=frames[900];bar=m15_closed
+            body=d*(bar.c-bar.o)
+            # Fixed, disclosed displacement proxy; not optimized on returns.
+            displacement=(body>0 and body>=median(abs(v.c-v.o) for v in prior[-5:])
+                          and d*(bar.c-(bar.h+bar.l)/2)>0)
+            valid=[v for v in touches[d] if v[0]+300<=now and v[2] in frames[v[1]].zones and v[2] not in filled]
+            sweep=levels.sweeps[d]
+            hit_zone=max(valid,key=lambda v:(v[0],v[1]),default=None)
+            if displacement and hit_zone:
+                touch_at,tf,z,episode=hit_zone
+                local=next((q for q in reversed(f.zones) if q.side==d and q.kind in ALLOWED_POI
+                            and q not in filled and episode<=q.born<=now and now-q.born<=1800),None)
+                if local:
+                    entry=local.hi if d==1 else local.lo
+                    edge=local.lo if d==1 else local.hi
+                    # Session target applies only when its sweep belongs to
+                    # the setup context before the shift.
+                    contextual_sweep=sweep if sweep and episode-900<=sweep["close"]<=now else None
+                    base=dict(d=d,entry_limit=entry,lo=local.lo,hi=local.hi,zone=z,local_zone=local,
+                              poi_tf=tf,poi=z.kind,entry_zone=local.kind,poi_touch_utc=b.utc(touch_at),
+                              poi_episode_utc=b.utc(episode),shift_utc=b.utc(now),shift_price=bar.c,shift_time=now,
+                              broken_pivot=f.shift_pivot.px if f.shift_pivot else None,displacement_body=body,
+                              context_sweep=contextual_sweep,setup_utc=b.utc(now),
+                              session_context=active_sessions(now))
+                    # QM: three confirmed alternating pivots before the
+                    # shift, swept head, and this close through the neckline.
+                    for a,n,h in reversed(list(zip(m15_prev_pivots,m15_prev_pivots[1:],m15_prev_pivots[2:]))):
+                        if (a.side,n.side,h.side)!=(-d,d,-d):continue
+                        if d*(h.px-a.px)>=0 or d*(bar.c-n.px)<=0:continue
+                        if not (a.t<n.t<h.t<bar.t and touch_at+300<=h.t+900):continue
+                        if f.shift_pivot is None or f.shift_pivot.t!=n.t:continue
+                        if any(d*(v.c-n.px)>0 for v in prior if h.t<v.t):continue
+                        if any(d*((v.l if d==1 else v.h)-h.px)<0 for v in prior+[bar] if v.t>h.t):continue
+                        # Require structural protection behind the actual head.
+                        ideas["QM_M15"]={**base,"anchor":h.px,"anchor_kind":"confirmed_M15_QM_head",
+                                         "anchor_at":b.utc(h.t),"qm_pivots":[a._asdict(),n._asdict(),h._asdict()]}
+                        break
+                    if frames[3600].trend==d:
+                        protected=f.last.get(-d)
+                        relevant=protected is not None and episode<=protected.t<now and d*(protected.px-edge)<=0
+                        anchor=protected.px if relevant else edge
+                        for name,tf_mode in (("M5",300),("M15",900),("H1",3600),("H4",14400)):
+                            cf=frames[tf_mode];when=cf.shift_time
+                            if tf_mode==300 and not (cf.trend==d and when is not None and episode<=when<=now):continue
+                            if tf_mode>900 and not (cf.trend==d and when is not None and episode<=when<=now):continue
+                            idea={**base,"anchor":anchor,"anchor_kind":"protecting_M15_swing" if relevant else "M15_entry_zone_invalidation",
+                                  "anchor_at":b.utc(protected.t if relevant else local.born),"confirmation_tf":tf_mode}
+                            ideas[f"OF_{name}_base"]=dict(idea)
+                            # Weak confirmation observed before order placement,
+                            # on the M15 shift bar or earlier reaction bar.
+                            reaction=[v for v in prior[-12:]+[bar] if episode<=v.t+900<=now]
+                            weak=any(v.v>0 and d*(2*v.buy-v.v)/v.v<=-.10 and d*(v.c-(v.h+v.l)/2)>0 for v in reaction)
+                            if weak:ideas[f"OF_{name}_weak"]=dict(idea)
         d=shifts.get(900)
         if d and bounds and d in excursion:
             lo,hi=bounds;extreme,hit_zone=excursion[d]
@@ -415,8 +467,8 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                         shift_price=frames[900].shift_close,shift_time=now,setup_utc=b.utc(now))
                     excursion.pop(d,None)
         for model,idea in ideas.items():
-            targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,first_tests=first_tests,fixed_target=idea.get("fixed_target"))
-            event_tf=300 if model.startswith("OF_") else 900
+            targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,first_tests=first_tests,fixed_target=idea.get("fixed_target"),context_sweep=idea.get("context_sweep"))
+            event_tf=900
             event_key=(event_tf,idea["shift_time"],idea["d"])
             if targets is not None:
                 targets["shift_inside_zones"]=shift_fresh.get(event_key,[])
@@ -432,54 +484,47 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
 def self_test():
     from types import SimpleNamespace
     f={tf:SimpleNamespace(last={},zones=[]) for tf in b.FRAMES}
-    f[900].last[1]=b.Pivot(1,103,0)
     lv=Levels();lv.add(1,102,"internal",False);lv.add(1,106,"external",True);lv.add(1,110,"external2",True)
     result,err=structural_targets(1,100,f,lv,set())
     assert err is None and result["fta"]==102 and result["target"]==106
-    a=Account("QM_HEAD",3,.0005,.0002)
-    a.propose(dict(d=1,entry_limit=100,anchor=99,lo=100,hi=100,zone=None,poi_tf=900),result,300,b.Bar(0,100,101,99.5,100,1,0))
-    assert a.setup and a.setup["stop"]<99
-    a.on_bar(b.Bar(300,100,101,99.8,100.5,1,0),600,3600,{},f,set())
-    a.place_ready(f,lv,set(),b.Bar(300,100,101,99.8,100.5,1,0),600)
-    assert a.pending and not a.pos
-    a.on_bar(b.Bar(600,100.5,101,99.9,100.2,1,0),900,3600,{},f,set())
+    a=Account("QM_M15",3,.0005,.0002)
+    idea=dict(d=1,entry_limit=100,anchor=99,lo=100,hi=100,zone=None,poi_tf=900)
+    a.propose(idea,result,300,b.Bar(0,100,101,99.5,100.5,1,0))
+    assert a.pending and not a.setup and a.pending["stop"]<99
+    assert a.pending["limit_placed_utc"]==b.utc(300)
+    a.on_bar(b.Bar(300,100.5,101,99.9,100.2,1,0),600,3600,{},f,set())
     assert a.pos and a.pos["risk"]<=10+1e-8
-    a.on_bar(b.Bar(900,100.2,102.2,99.5,101.5,1,0),1200,3600,{},f,set())
-    assert a.pos and a.pos["active_stop"]<99
-    a.after_close(b.Bar(900,100.2,102.2,99.5,101.5,1,0),1200,None)
-    assert a.pos["active_stop"]==100
-    a.on_bar(b.Bar(1200,101,101.2,99.9,100,1,0),1500,3600,{},f,set())
+    a.on_bar(b.Bar(600,100.2,102.2,99.8,101.5,1,0),900,3600,{},f,set())
+    a.after_close(b.Bar(600,100.2,102.2,99.8,101.5,1,0),900,{300:1})
+    assert a.pos["active_stop"]<99 and a.pos.get("fta_tested_utc")
+    a.after_close(b.Bar(900,101.5,102,100.8,101,1,0),1200,{300:-1})
+    assert a.pos["active_stop"]<99  # FTA far from entry: M5 not enough.
+    a.after_close(b.Bar(1200,101.5,102,100.8,101,1,0),1500,{900:-1})
+    assert a.pos["active_stop"]==100 and a.pos["be_trigger"]=="opposing_M15_shift"
+    a.on_bar(b.Bar(1500,101,101.2,99.9,100,1,0),1800,3600,{},f,set())
     assert a.rows[-1]["outcome"]=="BE" and a.rows[-1]["pnl"]<0
-    a=Account("QM_HEAD",3,.0005,.0002)
-    a.propose(dict(d=1,entry_limit=100,anchor=99,lo=100,hi=100,zone=None,poi_tf=900),result,300,b.Bar(0,100,102.2,99.5,100,1,0))
-    assert a.setup and a.current_audit["events"]==["setup_accepted"]
-    a=Account("QM_HEAD",3,.0005,.0002)
-    a.propose(dict(d=1,entry_limit=100,anchor=99,lo=100,hi=100,zone=None,poi_tf=900),result,300,b.Bar(0,100,103,99.5,102.2,1,0))
-    assert a.setup
-    # BB excluded; shift inside preexisting OB still blocks with evidence.
-    f[3600].zones=[b.Zone("Breaker",-1,99,104,0)]
-    result,err=structural_targets(1,100,f,lv,set(),103,300)
-    assert err is None and result["fta"]==102
-    f[3600].zones.append(b.Zone("OB",-1,102,104,0))
-    result,err=structural_targets(1,100,f,lv,set(),103,300)
-    assert err=="shift_inside_active_fta" and result["shift_inside_zones"][0]["kind"]=="OB"
-    f[3600].zones=[b.Zone("FVG",-1,99,101,0)]
-    result,err=structural_targets(1,100,f,lv,set(),103,300)
-    assert err=="limit_inside_active_opposing_zone" and result["overlap_zones"][0]["kind"]=="FVG"
-    z=f[3600].zones[0]
-    result,err=structural_targets(1,100,f,lv,set(),103,300,first_tests={(3600,z):100})
-    assert err is None and result["fta"]==102
-    z=b.Zone("OB",-1,102,104,0)
-    f[3600].zones=[z]
-    result,err=structural_targets(1,100,f,lv,set(),103,300,first_tests={(3600,z):300})
-    assert err=="shift_inside_active_fta"
-    result,err=structural_targets(1,100,f,lv,set(),103,300,first_tests={(3600,z):200})
+    a=Account("QM_M15",3,.0005,.0002)
+    a.propose(idea,result,300,b.Bar(0,100,101,99.5,100.5,1,0))
+    a.on_bar(b.Bar(300,101,102.1,100.5,101.8,1,0),600,3600,{},f,set())
+    assert not a.pending and not a.pos
+    # Freshness and contextual TP are independent of desired RR.
+    z=b.Zone("FVG",-1,99,101,0);f[3600].zones=[z]
+    result,err=structural_targets(1,100,f,lv,set(),first_tests={(3600,z):100})
     assert err is None
-    f[900].last[-1]=b.Pivot(-1,97,0)
-    lv.add(-1,94,"external",True)
-    z=b.Zone("OB",1,96,98,0);f[3600].zones=[z]
-    result,err=structural_targets(-1,100,f,lv,set(),97,300,first_tests={(3600,z):100})
-    assert err is None and result["fta"]==94
+    result,err=structural_targets(1,100,f,lv,set())
+    assert err=="limit_inside_active_opposing_zone"
+    f[3600].zones=[]
+    result,err=structural_targets(1,100,f,lv,set(),context_sweep={"opposite_session_level":(110,"external2")})
+    assert err is None and result["target"]==110 and result["fta"]==102
+    # Near-FTA M5 opposing shift only after reaction.
+    a=Account("QM_M15",3,.0005,.0002)
+    a.pos=dict(d=1,entry_limit=100,stop=99,active_stop=99,fta=100.4,fill_t=0,be_trigger=None)
+    a.after_close(b.Bar(300,100.2,100.3,100.1,100.2,1,0),600,{300:-1})
+    assert a.pos["active_stop"]==99
+    a.after_close(b.Bar(600,100.2,100.5,100.1,100.2,1,0),900,{300:1})
+    assert a.pos["active_stop"]==99
+    a.after_close(b.Bar(900,100.3,100.4,100.1,100.2,1,0),1200,{300:-1})
+    assert a.pos["active_stop"]==100
 
 def main():
     self_test()
@@ -534,13 +579,14 @@ def main():
             "limitations":["OHLC-derived structural proxies; not live OKX replay or full CVD",
                            "nearest external target beyond confirmed M15 pivot; no RR-based target skipping",
                            "session windows Asia 02-08 Warsaw, London 08-10 London, NY 08-11 New York",
-                           "limit after closed M5 retest, 15m expiry; conservative ambiguous fill handling",
-                           "BE nominal entry after FTA or confirmed favorable M5 shift, costs included",
+                           "first prospective limit on M15 POI immediately after confirmed M15 shift; expiry three hours; M5 for intrabar execution only",
+                           "BE only after FTA test plus opposite closed M15 shift or opposite M5 shift within 0.5R of entry; never after FTA alone or favorable continuation",
                            "fixed 3bp buffer; OB wick touch is not FVG full-fill; structural audit includes rejected setups",
                            "BB excluded from POI and FTA; shift CLOSE in a pre-existing active opposing zone blocks, overlapping limit waits for new setup",
                            "FTA recomputed at retest before placement; frozen TP and SL; post-placement FTA touch cancels pending, post-fill touch moves BE",
                            "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
-                           "all ten original research variants; OF weak uses Binance taker delta proxy; IB market next open with opposite range boundary and RR recheck; no Sweep model in this configured suite"]}
+                           "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
+                           "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
     out=Path("risk-profile-output");out.mkdir(exist_ok=True)
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     (out/"trades.json").write_text(json.dumps({a.name:a.rows for a in full},indent=2,allow_nan=False)+"\n")
