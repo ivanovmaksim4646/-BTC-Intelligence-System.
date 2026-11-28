@@ -17,6 +17,7 @@ from research.runner.inputs import verified_bars, verified_funding
 from research.runner.confirmed_filters import protection_trigger
 from research.runner.protected_structure import ProtectedStructure, self_test as test_protected_structure
 from research.runner.local_context_shift import local_reversal, reaction_reversal, self_test as test_local_shift
+from research.runner.fibonacci_context import FibLeg, MODES as FIB_MODES, context as fib_context, allows as fib_allows, self_test as test_fib
 
 UTC=ZoneInfo("UTC")
 PL=ZoneInfo("Europe/Warsaw")
@@ -150,9 +151,10 @@ def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=
     return result,None
 
 class Account:
-    def __init__(self,model,buffer,fee,slip):
+    def __init__(self,model,buffer,fee,slip,fib_mode="control"):
         self.model=model;self.buffer=buffer;self.fee=fee;self.slip=slip
-        self.name=f"{model}_B{buffer:02d}"
+        self.fib_mode=fib_mode
+        self.name=f"{model}_B{buffer:02d}"+("" if fib_mode=="control" else "_"+fib_mode.upper())
         self.equity=1000.;self.peak=1000.;self.dd=0.
         self.setup=None;self.pending=None;self.pos=None;self.ready=None
         self.rows=[];self.rejects=Counter();self.events=0;self.audit=[];self.current_audit=None
@@ -298,7 +300,7 @@ class Account:
         losses=sum(r["pnl"]<=0 for r in rows if r["outcome"]!="BE")
         pos=sum(max(0,r["pnl"]) for r in rows)
         neg=-sum(min(0,r["pnl"]) for r in rows)
-        return dict(model=self.model,buffer_bps=self.buffer,events=self.events,trades=len(rows),wins=wins,losses=losses,
+        return dict(model=self.model,fib_mode=self.fib_mode,buffer_bps=self.buffer,events=self.events,trades=len(rows),wins=wins,losses=losses,
                     be=outcomes["BE"],win_rate_pct=100*wins/(wins+losses) if wins+losses else None,
                     expectancy_r=sum(r["R"] for r in rows)/len(rows) if rows else None,
                     net_r=sum(r["R"] for r in rows),pnl_usd=self.equity-1000,equity=self.equity,
@@ -311,10 +313,11 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
         raise ValueError("archive continuity/warmup")
     frames={tf:b.Frame(tf) for tf in b.FRAMES}
     structures={tf:ProtectedStructure() for tf in b.FRAMES}
+    fib_legs={tf:FibLeg() for tf in (900,3600,14400,86400)}
     classification_counts=Counter()
     levels=Levels();filled=set();first_tests={};shift_fresh={};contact_state={};m15_history=deque(maxlen=32)
     touches={1:deque(),-1:deque()}
-    accounts=[Account(m,k,fee,slip) for m in MODELS for k in BUFFERS]
+    accounts=[Account(m,k,fee,slip,mode) for m in MODELS for k in BUFFERS for mode in FIB_MODES]
     count=0;daily=None;bounds=None;excursion={};excursion_at={}
     for x in bars:
         now=x.t+300;eligible=start<=x.t<end
@@ -370,6 +373,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             if tf==900:m15_prev_pivots=list(f.pivots)
             pivot,legacy_event,pattern=f.close(bar,now)
             event=structures[tf].close(bar,now,f.last)
+            if tf in fib_legs:fib_legs[tf].close(bar,now,event)
             if eligible:
                 if event:classification_counts[f"{tf}:{event['kind']}"]+=1
                 if legacy_event:classification_counts[f"{tf}:legacy_shift"]+=1
@@ -493,6 +497,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                         classification_counts["900:local_ib_context"]+=1
                         excursion.pop(d,None);excursion_at.pop(d,None)
         for model,idea in ideas.items():
+            idea["fibonacci"]=fib_context(fib_legs,idea,now)
             # Local shifts are evaluated at their own close. No future
             # freshness state is used; external event snapshots not required.
             targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,
@@ -502,6 +507,8 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             for a in accounts:
                 if a.model!=model or not a.idle():continue
                 if reason:a.events+=1;a.audit_idea(idea,targets,now);a.reject(reason)
+                elif not fib_allows(a.fib_mode,idea["fibonacci"]):
+                    a.events+=1;a.audit_idea(idea,targets,now);a.reject("fibonacci_"+a.fib_mode+"_not_confirmed")
                 else:a.propose(idea,targets,now,x)
     if count!=(end-start)//300:raise ValueError("evaluation coverage")
     for a in accounts:a.structure_counts=dict(classification_counts)
@@ -510,6 +517,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
 def self_test():
     test_protected_structure()
     test_local_shift()
+    test_fib()
     from types import SimpleNamespace
     f={tf:SimpleNamespace(last={},zones=[]) for tf in b.FRAMES}
     lv=Levels();lv.add(1,102,"internal",False);lv.add(1,106,"external",True);lv.add(1,110,"external2",True)
@@ -595,10 +603,11 @@ def main():
     train_stats={a.name:a.report() for a in train}
     holdout_stats={a.name:a.report() for a in test}
     selected={}
-    for m in MODELS:
-        eligible=[a for a in train if a.model==m and a.report()["trades"]>=5]
-        best=max(eligible,key=lambda a:a.report()["expectancy_r"],default=None)
-        selected[m]={"chosen_before_holdout":best.name if best else None,"holdout":holdout_stats[best.name] if best else None}
+    for mode in FIB_MODES:
+        for m in MODELS:
+            eligible=[a for a in train if a.model==m and a.fib_mode==mode and a.report()["trades"]>=5]
+            best=max(eligible,key=lambda a:a.report()["expectancy_r"],default=None)
+            selected[m+"_"+mode]={"chosen_before_holdout":best.name if best else None,"holdout":holdout_stats[best.name] if best else None}
     tp_diagnostics={}
     for a in full:
         rejected=[x for x in a.audit if "net_rr_below_two" in x["events"]]
@@ -619,7 +628,7 @@ def main():
         tp_diagnostics[a.name]={"rr_rejections":len(rejected),"gross_ge_2_net_below_2":sum(x.get("gross_rr",0)>=2 for x in rejected),
                                 "first_major_liquidity_net_ge_2_diagnostic_only":eligible_htf,
                                 "target_types":dict(counts),"examples":rejected[:2]}
-    report={"structure_classification_counts":full[0].structure_counts,"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
+    report={"fibonacci_modes":list(FIB_MODES),"structure_classification_counts":full[0].structure_counts,"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
             "period_utc":[b.utc(start),b.utc(end)],"evaluation_m5":(end-start)//300,
             "warmup_days":30,"archive_sha256":pins,"funding_settlements":len(funding),
             "initial_usd":1000,"risk_fraction":.01,"leverage_cap":5,"min_net_rr":2,
@@ -638,6 +647,7 @@ def main():
                            "FTA selected at order placement; frozen TP and SL; pre-entry FTA touch retains the pending limit; final TP before fill invalidates; post-fill FTA touch alone never moves BE",
                            "fresh FTA only: first M5 wick overlap after confirmed creation retires zone from future FTA selection; first contact at shift retains veto, event-time snapshot prevents QM hindsight; entry POI unchanged",
                            "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
+                           "Fib research modes: control=FTA fix only; PD=entry and head in aligned parent POI range retracement .5–1; OTE=PD entry plus head .618–.786 and parent POI overlaps OTE. Anchor extremes use closed candles before head. No future pivots or timeframe shopping. All modes require existing M15 confirmation and risk rules.",
                            "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
     previous=Path("research/risk-results/summary.json")
     pointer=Path("research/risk-results/latest.json")
@@ -645,7 +655,7 @@ def main():
         old=json.loads(previous.read_text())
         report["comparison_v9"]={k:{"trades_before":old["full"][k]["trades"],"trades_after":v["trades"],
                                     "pnl_usd_before":old["full"][k]["pnl_usd"],"pnl_usd_after":v["pnl_usd"]}
-                                 for k,v in report["full"].items()}
+                                 for k,v in report["full"].items() if k in old["full"]}
     out=Path("risk-profile-output");out.mkdir(exist_ok=True)
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     (out/"trades.json").write_text(json.dumps({a.name:a.rows for a in full},indent=2,allow_nan=False)+"\n")
