@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/advisory_*.py'
       - 'tests/test_advisory_context_v1.py'
+      - 'tests/test_advisory_completion_v2.py'
       - '.github/workflows/advisory-report-sync.yml'
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -31,12 +32,14 @@ jobs:
           for p in BTC-market-breadth-macro-v1.json BTC-okx-reconciled-flow-current.json BTC-okx-reconciled-m5-history.json BTC-okx-liquidity-history-v1.jsonl BTC-report-feed.json BTC-okx-futures-candles.json BTC-official-bls-fed-calendar-v1.json BTC-official-bea-calendar-v1.json; do
             git show FETCH_HEAD:data/$p > data/$p
           done
+          git show FETCH_HEAD:data/BTC-advisory-completion-v2.json > data/BTC-advisory-completion-v2.json || rm -f data/BTC-advisory-completion-v2.json
       - name: Build independent context
         run: |
           python -m src.advisory_context_v1
           python -m src.advisory_history_v1
           python -m src.advisory_events_v1
           python -m src.advisory_liquidations_v1
+          python -m src.advisory_completion_v2
       - uses: actions/upload-artifact@v4
         with:
           name: btc-advisory
@@ -62,7 +65,7 @@ jobs:
         run: |
           git config user.name "btc-advisory-bot"
           git config user.email "btc-advisory-bot@users.noreply.github.com"
-          git add data/BTC-advisory-context-v1.json data/BTC-advisory-history-v1.json data/BTC-advisory-events-v1.json data/BTC-advisory-liquidations-v1.json
+          git add data/BTC-advisory-context-v1.json data/BTC-advisory-history-v1.json data/BTC-advisory-events-v1.json data/BTC-advisory-liquidations-v1.json data/BTC-advisory-completion-v2.json
           git diff --cached --quiet && exit 0
           git commit -m "data: update independent BTC advisory context"
           for attempt in 1 2 3; do

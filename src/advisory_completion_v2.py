@@ -1,0 +1,202 @@
+"""Independent report-only enhancements. No execution, no provider raw feed republishing."""
+import datetime as dt
+import json, math, re, calendar
+from pathlib import Path
+from html.parser import HTMLParser
+from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
+from src.market_breadth_macro_v1 import fetch
+from src.report_feed import timestamp
+from src.advisory_events_v1 import btc_reaction
+from src.advisory_context_v1 import Tables
+DATA=Path("data")
+OUTPUT=DATA/"BTC-advisory-completion-v2.json"
+BLS={"CPI":"cpi","NFP_UNEMPLOYMENT":"empsit","PPI":"ppi"}
+BOOTSTRAP=[("CPI","2026-11-10T13:30:00+00:00"),("NFP_UNEMPLOYMENT","2026-11-06T13:30:00+00:00"),("PPI","2026-11-13T13:30:00+00:00")]
+SOURCES={k:"https://swolecharts.com/api/series/cvd?base=BTC&type="+k+"&range=6h&step=5m" for k in ("spot","perp")}
+def read(name):
+    try:return json.loads((DATA/name).read_text())
+    except (OSError,ValueError):return {}
+def num(x):return type(x) in (float,int) and math.isfinite(x)
+def cvd(raw,kind,now):
+    out={"status":"unavailable","source_url":SOURCES[kind],"classification":"provider_aggregate_cvd_not_sequence_certified"}
+    if raw.get("db") is not True or raw.get("error") or raw.get("base")!="BTC" or raw.get("type")!=kind or raw.get("step")!=300000:return out
+    ts,net,v=raw.get("t"),raw.get("net"),raw.get("v")
+    if not isinstance(ts,list) or not isinstance(net,list) or not isinstance(v,list) or len(ts)!=len(net) or len(ts)!=len(v):return out
+    # Provider t labels are bucket starts; only completed buckets, no interpolation.
+    end=int(now.timestamp()*1000)//300000*300000
+    rows={};conflicts=set()
+    for t,n,x in zip(ts,net,v):
+        if type(t) is not int or t%300000 or t+300000>end or not num(n) or not num(x):continue
+        if t in rows and rows[t]!=(n,x):conflicts.add(t)
+        rows[t]=(n,x)
+    last=end-300000;points=[]
+    for t in range(last,last-72*300000,-300000):
+        if t not in rows or t in conflicts:break
+        points.append((t,*rows[t]))
+    if not points:return out
+    points.reverse()
+    # Do not silently interpret provider unknown units as BTC or USD.
+    # Publish only direction, count and coverage, not raw aggregates.
+    windows={}
+    for n,label in ((1,"M5"),(3,"M15"),(12,"H1"),(48,"H4")):
+        if len(points)<n:continue
+        q=sum(x[1] for x in points[-n:])
+        windows[label]={"net_direction":"LONG" if q>0 else "SHORT" if q<0 else "FLAT",
+                        "bucket_count":n,"provider_unit":raw.get("unit")}
+    return dict(out,status="provider_observed",last_closed_bucket_end_ms=end,
+                contiguous_buckets=len(points),windows=windows,provider_gaps=bool(raw.get("gaps")),
+                note="Recorded bucket labels checked; provider venue coverage and exchange trade sequence not certified.")
+class Text(HTMLParser):
+    def __init__(self):super().__init__(convert_charrefs=True);self.parts=[]
+    def handle_data(self,d):self.parts.append(d)
+def visible(html):
+    p=Text();p.feed(html);return " ".join(" ".join(p.parts).split())
+def number(s):
+    try:
+        x=float(s.replace(",","").replace("−","-"));return x if math.isfinite(x) else None
+    except (ValueError,AttributeError):return None
+def bls_actual(html,event,now):
+    release=timestamp(event.get("release_at_utc"));category=event.get("category")
+    if not release or release>now or category not in BLS:return {}
+    local=release.astimezone(ZoneInfo("America/New_York"))
+    s=visible(html)
+    # Require the release date and period from the actual archived report.
+    header=s[:16000]
+    date=f"{local.strftime('%B')} {local.day}, {local.year}"
+    if not re.search(r"\b"+re.escape(date)+r"\b",header):return {}
+    headings={"CPI":"CONSUMER PRICE INDEX","NFP_UNEMPLOYMENT":"THE EMPLOYMENT SITUATION","PPI":"PRODUCER PRICE INDEXES"}
+    m=re.search(headings[category]+r"\s*[-–—]\s*([A-Z]+)\s+(20\d\d)",s,re.I)
+    if not m:return {}
+    months={x.lower():i for i,x in enumerate(calendar.month_name) if x}
+    month=months.get(m.group(1).lower())
+    if not month:return {}
+    period=f"{m.group(2)}-{month:02}"
+    if dt.date(int(m.group(2)),month,1)>=local.date().replace(day=1):return {}
+    body=s[m.end():m.end()+3500]
+    out={}
+    def add(title,value,unit,prev=None):
+        if value is not None:out[title]={"series":title,"period":period,"unit":unit,"value":value,
+          "previous_official":prev,"release_at_utc":release.isoformat(),"observed_at_utc":now.isoformat(),
+          "source_url":archive_url(event),"first_release_verified":True}
+    if category=="CPI":
+        # Table A has seven monthly columns and a trailing unadjusted annual change.
+        p=Tables();p.feed(html)
+        for _,row in p.rows:
+            if len(row)!=9:continue
+            if row[0]=="All items":
+                add("CPI m/m",number(row[-2]),"pct_mom",number(row[-3]))
+                add("CPI y/y",number(row[-1]),"pct_yoy")
+            elif row[0]=="All items less food and energy":
+                add("Core CPI m/m",number(row[-2]),"pct_mom",number(row[-3]))
+            if "CPI m/m" in out and "Core CPI m/m" in out:break
+    if category=="NFP_UNEMPLOYMENT":
+        q=re.search(r"(?:total )?nonfarm payroll employment (rose|increased|grew|fell|declined|decreased) by ([\d,]+)",body,re.I)
+        if q:add("Non-Farm Employment Change",float(q[2].replace(",",""))/1000*(-1 if q[1].lower() in ("fell","declined","decreased") else 1),"thousand_jobs")
+        else:
+            q=re.search(r"nonfarm payroll employment\s*\(([+−-]?[\d,]+)\)",body,re.I)
+            if q:add("Non-Farm Employment Change",number(q[1])/1000,"thousand_jobs")
+        q=re.search(r"unemployment rate (?:was unchanged at|was|changed little at|held at|edged (?:up|down) to|rose to|fell to|increased to|decreased to) ([\d.]+) percent",body,re.I)
+        if not q:q=re.search(r"unemployment rate\s*\(([\d.]+) percent\)",body,re.I)
+        if q:add("Unemployment Rate",number(q[1]),"pct_rate")
+    if category=="PPI":
+        q=re.search(r"Producer Price Index for final demand (rose|increased|fell|decreased|declined) ([\d.]+) percent in ([A-Za-z]+), seasonally adjusted",body,re.I)
+        if q and months.get(q[3].lower())==month:add("PPI m/m",number(q[2])*(-1 if q[1].lower() in ("fell","decreased","declined") else 1),"pct_mom")
+    return out
+def archive_url(event):
+    t=timestamp(event["release_at_utc"]).astimezone(ZoneInfo("America/New_York"))
+    return "https://www.bls.gov/news.release/archives/"+BLS[event["category"]]+"_"+t.strftime("%m%d%Y")+".htm"
+def forecast_value(f,unit):
+    if not isinstance(f,str):return None
+    f=f.strip().replace(",","").replace("−","-")
+    suffix="K" if unit=="thousand_jobs" else "%"
+    if not f.upper().endswith(suffix):return None
+    return number(f[:-1])
+def ledger(prior,events,forecasts,now):
+    start=now-dt.timedelta(days=90);index={}
+    for row in prior:
+        t=timestamp(row.get("release_at_utc"))
+        if t and t>=start and isinstance(row.get("category"),str):index[(row["category"],t.isoformat())]=row
+    for event in events:
+        t=timestamp(event.get("release_at_utc"))
+        if not t or t<start or event.get("classification")!="official_published_schedule_only":continue
+        key=(event["category"],t.isoformat())
+        index.setdefault(key,{"category":key[0],"release_at_utc":key[1],"event":event,"forecasts":{},"actuals":{},"reaction":None})
+    for f in forecasts:
+        t=timestamp(f.get("release_at_utc"));s=timestamp(f.get("forecast_observed_at_utc"))
+        if not t or not s or not s<t or s>now:continue
+        key=(f["category"],t.isoformat())
+        row=index.get(key)
+        if not row:continue
+        old=row["forecasts"].get(f["title"],{})
+        old_t=timestamp(old.get("forecast_observed_at_utc"))
+        if old_t is None or s>old_t:row["forecasts"][f["title"]]=f
+    return sorted(index.values(),key=lambda x:x["release_at_utc"])
+def macro(previous,now):
+    prior=previous.get("macro_ledger",[])
+    feed=read("BTC-report-feed.json");events=list((feed.get("economic_calendar") or {}).get("events") or [])
+    for name in ("BTC-official-bls-fed-calendar-v1.json","BTC-official-bea-calendar-v1.json"):
+        events.extend(read(name).get("events",[]))
+    for k,t in BOOTSTRAP:events.append({"category":k,"release_at_utc":t,"classification":"official_published_schedule_only","source_url":"https://www.bls.gov/news.release/"})
+    current=read("BTC-advisory-events-v1.json")
+    rows=ledger(prior,events,current.get("forecasts",[]),now)
+    candles=read("BTC-okx-futures-candles.json")
+    for row in rows:
+        t=timestamp(row["release_at_utc"])
+        if t>now:continue
+        # Persist an original release and observed reaction, never overwrite with revision.
+        if row["category"] in BLS and not row["actuals"] and (now-t).days<=35:
+            try:row["actuals"]=bls_actual(fetch(archive_url(row)),row,now)
+            except Exception as e:row["actual_error"]=type(e).__name__
+        if row["reaction"] is None or len(row["reaction"].get("windows",{}))<3:
+            reaction=btc_reaction(row,candles,now)
+            if len(reaction.get("windows",{}))>len((row["reaction"] or {}).get("windows",{})):row["reaction"]=reaction
+        for title,actual in row["actuals"].items():
+            f=row["forecasts"].get(title,{})
+            forecast=forecast_value(f.get("forecast"),actual["unit"])
+            observed=timestamp(f.get("forecast_observed_at_utc"))
+            # The same dated official event and exact named metric fix the period.
+            actual["forecast_value"]=forecast if observed and observed<t else None
+            actual["surprise"]=round(actual["value"]-forecast,6) if forecast is not None and observed and observed<t else None
+    return rows
+def market_history(prior,now):
+    doc=read("BTC-advisory-context-v1.json");b=doc.get("breadth") or {};s=doc.get("stablecoins") or {}
+    history={x["day_utc"]:x for x in prior.get("daily_market_history",[]) if x.get("day_utc","")>=(now.date()-dt.timedelta(days=90)).isoformat()}
+    # First valid daily snapshot is immutable to avoid moving the comparison baseline.
+    stamps=[timestamp(x.get("asof_utc")) for x in [b,s.get("tether",{}),s.get("usd-coin",{})]]
+    if b.get("status")=="observed" and all(t and 0<=(now-t).total_seconds()<=1800 for t in stamps):
+        if all(num(s.get(k,{}).get("circulating_supply")) for k in ("tether","usd-coin")):
+            day=now.date().isoformat()
+            history.setdefault(day,{"day_utc":day,"observed_at_utc":now.isoformat(),"btc_d_pct":b["btc_d_pct"],
+              "usdt_supply":s["tether"]["circulating_supply"],"usdc_supply":s["usd-coin"]["circulating_supply"]})
+    return [history[k] for k in sorted(history)]
+def main():
+    now=dt.datetime.now(dt.timezone.utc);prev=read(OUTPUT.name)
+    def collect(k):
+        try:return k,cvd(json.loads(fetch(SOURCES[k])),k,now)
+        except Exception as e:return k,{"status":"unavailable","source_url":SOURCES[k],"error":type(e).__name__}
+    with ThreadPoolExecutor(max_workers=2) as pool:flow=dict(pool.map(collect,SOURCES))
+    rows=macro(prev,now);hist=market_history(prev,now)
+    liquidity=read("BTC-advisory-liquidations-v1.json").get("sources",{})
+    levels=liquidity.get("swole_estimated_levels",{})
+    # Link the complete original chart rather than guess proprietary encoded-grid semantics.
+    visual={"source_url":"https://swolecharts.com/liquidation-heatmap/BTC","status":"original_provider_chart",
+            "model_zone_chart":{"status":levels.get("status"),"asof":levels.get("provider_as_of_epoch_s"),
+                 "price":levels.get("price"),"zones":levels.get("levels",{})},"classification":"modeled_estimate"}
+    changes={}
+    if len(hist)>=2:
+        a,b=hist[-2:]
+        changes={"from":a["observed_at_utc"],"to":b["observed_at_utc"],
+          "usdt_supply_change":b["usdt_supply"]-a["usdt_supply"],"usdc_supply_change":b["usdc_supply"]-a["usdc_supply"],
+          "btc_d_change_pp":b["btc_d_pct"]-a["btc_d_pct"]}
+    out={"classification":"advisory_only","generated_at_utc":now.isoformat(),"provider_cvd":flow,"macro_ledger":rows,
+      "daily_market_history":hist,"daily_observed_change":changes,"liquidation_visual":visual,"trade_signal":None,
+      "limitations":["Swole CVD is independent provider aggregation, not verified exchange completeness; directions only until unit contract confirmed.",
+        "Original modeled heatmap linked, encoded matrix not decoded; normalized zones are a snapshot, not historical heatmap.",
+        "Official BLS archived releases supported for CPI/NFP/unemployment/PPI headline; BEA and FOMC actuals still independent report verification.",
+        "Forecast not published before release cannot be reconstructed as known in advance. Missing reaction bars remain unknown."]}
+    tmp=OUTPUT.with_suffix(".tmp");tmp.write_text(json.dumps(out,allow_nan=False));tmp.replace(OUTPUT)
+    print("completion",json.dumps({"flow":{k:{x:y for x,y in v.items() if x!="windows"} for k,v in flow.items()},
+       "actuals":[{"event":r["category"],"date":r["release_at_utc"],"metrics":{k:v["value"] for k,v in r["actuals"].items()},"error":r.get("actual_error")} for r in rows if timestamp(r["release_at_utc"])<=now],
+       "market_days":len(hist),"visual":visual["status"]}))
+if __name__=="__main__":main()
