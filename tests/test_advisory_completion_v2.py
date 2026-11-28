@@ -69,3 +69,16 @@ class CompletionTests(unittest.TestCase):
         self.assertTrue(refresh_needed("push",docs,self.now))
         del docs["completion"]
         self.assertTrue(refresh_needed("schedule",docs,self.now))
+
+    def test_fomc_official_fraction(self):
+        from src.advisory_completion_v2 import fed_statement
+        row=dict(category="FOMC",release_at_utc="2026-10-28T18:00:00+00:00")
+        a=fed_statement("October 28, 2026 Federal Reserve issues FOMC statement For release at 2:00 p.m. EDT The Committee decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent.",row,self.now,"official")
+        self.assertEqual(a["Federal Funds target upper bound"]["target_lower_pct"],3.75)
+        self.assertEqual(a["Federal Funds target upper bound"]["value"],4)
+    def test_gdp_official(self):
+        from src.advisory_completion_v2 import official_bea_actual
+        row=dict(category="GDP",release_at_utc="2026-11-25T13:30:00+00:00")
+        a=official_bea_actual("RELEASE AT 8:30 a.m. EST, Wednesday, November 25, 2026 GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2026 Real gross domestic product (GDP) increased at an annual rate of 4.3 percent.",row,self.now,"official")
+        self.assertEqual(a["Real GDP q/q annualized"]["value"],4.3)
+        self.assertEqual(a["Real GDP q/q annualized"]["estimate_stage"],"second")
