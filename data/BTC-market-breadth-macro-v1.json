@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-28T17:30:57.401112+00:00",
+  "generated_at_utc": "2026-11-28T17:35:50.980388+00:00",
   "breadth": {
     "source": "CoinGecko global",
     "asof_utc": "2026-11-28T17:27:46+00:00",
@@ -10,58 +10,27 @@
     "classification": "provider_universe_proxies_not_tradingview_indices"
   },
   "macro": {
-    "cpi_index": {
-      "source": "FRED",
-      "series": "CPIAUCSL",
-      "observation_date": "2026-10-01",
-      "actual": 337.476,
-      "previous": 336.298,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "unemployment_pct": {
-      "source": "FRED",
-      "series": "UNRATE",
-      "observation_date": "2026-10-01",
-      "actual": 4.1,
-      "previous": 4.2,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "payrolls_thousands": {
-      "source": "FRED",
-      "series": "PAYEMS",
-      "observation_date": "2026-10-01",
-      "actual": 159293.0,
-      "previous": 159128.0,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
     "effective_fed_funds_pct": {
-      "source": "FRED",
-      "series": "FEDFUNDS",
-      "observation_date": "2026-10-01",
+      "source": "New York Fed",
+      "series": "EFFR_daily",
+      "observation_date": "2026-11-25",
       "actual": 3.88,
-      "previous": 3.75,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "ppi_index": {
-      "source": "FRED",
-      "series": "PPIACO",
-      "observation_date": "2026-10-01",
-      "actual": 293.921,
-      "previous": 294.473,
-      "previous_date": "2026-09-01",
+      "previous": 3.88,
+      "previous_date": "2026-11-24",
       "consensus_forecast": null,
       "surprise": null
     }
   },
-  "errors": {},
+  "errors": {
+    "cpi_index": "TimeoutError",
+    "unemployment_pct": "TimeoutError",
+    "payrolls_thousands": "TimeoutError",
+    "ppi_index": "TimeoutError",
+    "cpi_index_fallback": "ValueError",
+    "unemployment_pct_fallback": "ValueError",
+    "payrolls_thousands_fallback": "ValueError",
+    "ppi_index_fallback": "ValueError"
+  },
   "trade_signal": null,
   "macro_status": "observations_only_no_release_calendar_or_consensus"
 }
