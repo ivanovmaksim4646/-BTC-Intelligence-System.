@@ -1,0 +1,57 @@
+name: BTC OKX Archive Audit
+on:
+  push:
+    branches: [main, fix/okx-archive-cvd-audit]
+    paths: ['src/okx_archive_audit_v1.py', 'tests/test_okx_archive_audit_v1.py', '.github/workflows/okx-archive-audit.yml']
+  schedule:
+    - cron: '17 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: okx-archive-audit-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -p test_okx_archive_audit_v1.py -v
+      - name: Current REST history
+        run: |
+          git fetch --depth=1 origin main
+          git show FETCH_HEAD:data/BTC-okx-reconciled-m5-history.json > data/BTC-okx-reconciled-m5-history.json
+      - run: python -m src.okx_archive_audit_v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: okx-archive-audit
+          path: data/BTC-okx-archive-audit-v1.json
+          retention-days: 7
+  publish:
+    needs: audit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: okx-archive-audit
+          path: data
+      - run: |
+          git config user.name btc-advisory-bot
+          git config user.email btc-advisory-bot@users.noreply.github.com
+          git add data/BTC-okx-archive-audit-v1.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: publish historical OKX archive audit"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 2))
+          done
+          exit 1
