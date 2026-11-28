@@ -1,6 +1,7 @@
 """Independent report-only enhancements. No execution, no provider raw feed republishing."""
 import datetime as dt
-import json, math, re, calendar
+import json, math, re, calendar, csv, io
+from urllib.parse import urlencode
 from pathlib import Path
 from html.parser import HTMLParser
 from concurrent.futures import ThreadPoolExecutor
@@ -132,6 +133,74 @@ def ledger(prior,events,forecasts,now):
         old_t=timestamp(old.get("forecast_observed_at_utc"))
         if old_t is None or s>old_t:row["forecasts"][f["title"]]=f
     return sorted(index.values(),key=lambda x:x["release_at_utc"])
+VINTAGE_SPECS={
+ "CPI":[("CPI m/m","CPIAUCSL","pct_mom",1),("Core CPI m/m","CPILFESL","pct_mom",1),("CPI y/y","CPIAUCNS","pct_yoy",12)],
+ "NFP_UNEMPLOYMENT":[("Non-Farm Employment Change","PAYEMS","thousand_jobs",1),("Unemployment Rate","UNRATE","pct_rate",0)],
+ "PPI":[("PPI m/m","PPIFIS","pct_mom",1)],
+ "PERSONAL_INCOME_PCE":[("Core PCE Price Index m/m","PCEPILFE","pct_mom",1)],
+ "GDP":[("Real GDP q/q annualized","A191RL1Q225SBEA","pct_saar",0)],
+ "FOMC":[("Federal Funds target upper bound","DFEDTARU","pct_rate",0)]}
+def vintage_url(series,day):
+    return "https://alfred.stlouisfed.org/graph/alfredgraph.csv?"+urlencode({"id":series,"vintage_date":str(day),"cosd":str(day-dt.timedelta(days=460)),"coed":str(day)})
+def vintage_csv(raw,series,day):
+    reader=csv.DictReader(io.StringIO(raw));column=series+"_"+day.strftime("%Y%m%d")
+    if not reader.fieldnames or column not in reader.fieldnames:raise ValueError("unverified_vintage_column")
+    out={}
+    for row in reader:
+        try:d=dt.date.fromisoformat(row.get("observation_date",row.get("DATE","")));v=number(row[column])
+        except (ValueError,TypeError,KeyError):continue
+        if d<=day and v is not None:
+            if d in out and out[d]!=v:raise ValueError("conflicting_vintage")
+            out[d]=v
+    return out
+def shift_month(d,n):
+    x=d.year*12+d.month-1-n
+    return dt.date(x//12,x%12+1,1)
+def vintage_metric(before,after,spec,day,category):
+    title,series,unit,lag=spec
+    if not before or not after:return None
+    d=max(after)
+    if category=="FOMC":
+        # Daily target upper bound may be effective the following day; same-day only.
+        if d!=day:return None
+    elif category=="GDP":
+        if d.day!=1 or d.month not in (1,4,7,10) or (day-d).days>190:return None
+        if d in before and before[d]==after[d]:return None
+    else:
+        if d.day!=1 or d>=day.replace(day=1) or (day-d).days>75 or d in before:return None
+    def value(data,period):
+        if period not in data:return None
+        a=data[period]
+        if not lag:return a
+        z=data.get(shift_month(period,lag))
+        if z is None:return None
+        if unit=="thousand_jobs":return a-z
+        if z<=0:return None
+        return round((a/z-1)*100,1)
+    actual=value(after,d)
+    if actual is None:return None
+    prior=value(before,max(before))
+    return {"series":title,"series_id":series,"period":d.isoformat(),"unit":unit,"value":actual,
+      "previous_vintage_value":prior,"classification":"ALFRED_release_date_vintage_not_intraday_first_print",
+      "vintage_date":str(day),"previous_vintage_date":str(day-dt.timedelta(days=1)),
+      "source_url":vintage_url(series,day),"first_release_verified":False}
+def vintage_actual(row,now):
+    release=timestamp(row["release_at_utc"]);day=release.astimezone(ZoneInfo("America/New_York")).date()
+    if release>now:return {}
+    specs=VINTAGE_SPECS.get(row["category"],[])
+    def load(spec):
+        title,series,*_=spec
+        try:
+            prev=day-dt.timedelta(days=1)
+            before=vintage_csv(fetch(vintage_url(series,prev)),series,prev)
+            after=vintage_csv(fetch(vintage_url(series,day)),series,day)
+            out=vintage_metric(before,after,spec,day,row["category"])
+            if out:out.update(release_at_utc=release.isoformat(),observed_at_utc=now.isoformat())
+            return title,out,None
+        except Exception as e:return title,None,type(e).__name__
+    with ThreadPoolExecutor(max_workers=3) as pool:results=list(pool.map(load,specs))
+    row["vintage_errors"]={k:e for k,v,e in results if e}
+    return {k:v for k,v,e in results if v}
 def macro(previous,now):
     prior=previous.get("macro_ledger",[])
     feed=read("BTC-report-feed.json");events=list((feed.get("economic_calendar") or {}).get("events") or [])
@@ -145,9 +214,13 @@ def macro(previous,now):
         t=timestamp(row["release_at_utc"])
         if t>now:continue
         # Persist an original release and observed reaction, never overwrite with revision.
-        if row["category"] in BLS and not row["actuals"] and (now-t).days<=35:
-            try:row["actuals"]=bls_actual(fetch(archive_url(row)),row,now)
-            except Exception as e:row["actual_error"]=type(e).__name__
+        last=timestamp(row.get("last_actual_attempt_utc"))
+        if row["category"] in VINTAGE_SPECS and not row["actuals"] and (now-t).days<=35 and (not last or (now-last).total_seconds()>=21600):
+            row["last_actual_attempt_utc"]=now.isoformat()
+            if row["category"] in BLS:
+                try:row["actuals"]=bls_actual(fetch(archive_url(row)),row,now)
+                except Exception as e:row["actual_error"]=type(e).__name__
+            if not row["actuals"]:row["actuals"]=vintage_actual(row,now)
         if row["reaction"] is None or len(row["reaction"].get("windows",{}))<3:
             reaction=btc_reaction(row,candles,now)
             if len(reaction.get("windows",{}))>len((row["reaction"] or {}).get("windows",{})):row["reaction"]=reaction
@@ -157,7 +230,8 @@ def macro(previous,now):
             observed=timestamp(f.get("forecast_observed_at_utc"))
             # The same dated official event and exact named metric fix the period.
             actual["forecast_value"]=forecast if observed and observed<t else None
-            actual["surprise"]=round(actual["value"]-forecast,6) if forecast is not None and observed and observed<t else None
+            actual["surprise"]=round(actual["value"]-forecast,6) if forecast is not None and observed and observed<t and actual.get("first_release_verified") is True else None
+            actual["vintage_surprise_candidate"]=round(actual["value"]-forecast,6) if forecast is not None and observed and observed<t and actual.get("first_release_verified") is False else None
     return rows
 def market_history(prior,now):
     doc=read("BTC-advisory-context-v1.json");b=doc.get("breadth") or {};s=doc.get("stablecoins") or {}
@@ -193,7 +267,7 @@ def main():
       "daily_market_history":hist,"daily_observed_change":changes,"liquidation_visual":visual,"trade_signal":None,
       "limitations":["Swole CVD is independent provider aggregation, not verified exchange completeness; directions only until unit contract confirmed.",
         "Original modeled heatmap linked, encoded matrix not decoded; normalized zones are a snapshot, not historical heatmap.",
-        "Official BLS archived releases supported for CPI/NFP/unemployment/PPI headline; BEA and FOMC actuals still independent report verification.",
+        "Official BLS archived releases attempted; ALFRED release-date vintages are separately labeled, not certified first prints. GDP/FOMC forecast matching not assumed.",
         "Forecast not published before release cannot be reconstructed as known in advance. Missing reaction bars remain unknown."]}
     tmp=OUTPUT.with_suffix(".tmp");tmp.write_text(json.dumps(out,allow_nan=False));tmp.replace(OUTPUT)
     print("completion",json.dumps({"flow":{k:{x:y for x,y in v.items() if x!="windows"} for k,v in flow.items()},

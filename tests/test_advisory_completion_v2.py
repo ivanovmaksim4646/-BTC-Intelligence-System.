@@ -33,3 +33,16 @@ class CompletionTests(unittest.TestCase):
         self.assertEqual(ledger(a,[],[],t)[0]["forecasts"],a[0]["forecasts"])
         self.assertEqual(forecast_value("165K","thousand_jobs"),165)
         self.assertIsNone(forecast_value("165%","thousand_jobs"))
+
+    def test_vintage_first_new_period(self):
+        from src.advisory_completion_v2 import vintage_csv,vintage_metric
+        day=dt.date(2026,11,10)
+        before={dt.date(2026,9,1):100,dt.date(2026,8,1):99}
+        after=dict(before);after[dt.date(2026,10,1)]=100.4
+        spec=("CPI m/m","CPIAUCSL","pct_mom",1)
+        a=vintage_metric(before,after,spec,day,"CPI")
+        self.assertAlmostEqual(a["value"],.4)
+        self.assertFalse(a["first_release_verified"])
+        self.assertIsNone(vintage_metric(after,after,spec,day,"CPI"))
+        self.assertEqual(vintage_csv("observation_date,CPIAUCSL_20261110\n2026-10-01,100.4\n", "CPIAUCSL",day),{dt.date(2026,10,1):100.4})
+        with self.assertRaises(ValueError):vintage_csv("observation_date,CPIAUCSL\n2026-10-01,100.4\n","CPIAUCSL",day)
