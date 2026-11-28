@@ -1,0 +1,41 @@
+name: BTC Telegram one-time DEMO signal
+on:
+  push:
+    branches: [feature/telegram-demo-20261128]
+    paths: ['.github/workflows/btc-telegram-demo.yml']
+permissions:
+  contents: read
+concurrency:
+  group: btc-telegram-demo-20261128
+  cancel-in-progress: false
+jobs:
+  demo:
+    if: github.ref_name == 'feature/telegram-demo-20261128' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -p test_telegram_delivery_v1.py -v
+      - name: Send one labeled DEMO through actual formatter without journal writes
+        env:
+          BTC_TELEGRAM_BOT_TOKEN: ${{ secrets.BTC_TELEGRAM_BOT_TOKEN }}
+          BTC_TELEGRAM_CHAT_ID: ${{ secrets.BTC_TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import os, datetime as dt
+          from src.telegram_delivery_v1 import paper_candidate, send
+          now=dt.datetime.now(dt.timezone.utc)
+          start=int(now.timestamp())//300*300+300
+          row=dict(source="OKX BTC-USDT-SWAP",paper_only=True,status="pending",direction="short",
+                   id="0"*24,issued_at_utc=now.isoformat(),eligible_from=start,expires_at=start+900,
+                   entry=62000,stop_loss=62400,take_profit=60800,cost_bps=14)
+          demo=paper_candidate(row,now)
+          assert demo is not None
+          msg="⚠️ DEMO / ТЕСТ — НЕ АКТУАЛЬНИЙ СИГНАЛ\nУсі ціни умовні. НЕ ВХОДИТИ В УГОДУ.\n\n"+demo["text"]+"\n\nDEMO: не записується в Notion або Paper Trading."
+          try:
+              send(os.environ["BTC_TELEGRAM_BOT_TOKEN"],os.environ["BTC_TELEGRAM_CHAT_ID"],msg)
+          except Exception as exc:
+              print("DEMO failed:",type(exc).__name__)
+              raise SystemExit(1) from None
+          print("Telegram API accepted DEMO; no journal/state writes; handset receipt unverified")
+          PY
