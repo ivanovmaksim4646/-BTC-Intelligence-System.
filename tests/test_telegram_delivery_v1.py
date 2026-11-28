@@ -53,3 +53,32 @@ class TelegramDeliveryTests(unittest.TestCase):
         self.assertIsNone(paper_candidate(dict(row,paper_only=False),now))
         self.assertIsNone(paper_candidate(dict(row,take_profit=60600),now))
         self.assertIsNone(paper_candidate(row,now+dt.timedelta(minutes=8)))
+
+
+    def test_watch_summary_higher_tf_conflict_and_futures(self):
+        now,doc=self.fixture()
+        end=int(now.timestamp()*1000)
+        def window(n,d,v):
+            return {"coverage":"volume_reconciled_not_sequence_certified",
+                    "end_ms":end,"start_ms":end-n*300000,
+                    "required_m5":n,"reconciled_m5":n,
+                    "delta_btc_reconciled":str(d),"volume_btc_reconciled":str(v)}
+        doc["okx_reconciled_flow"]={"classification":"volume_reconciled_rest_research_only",
+            "end_ms":end,"instruments":{
+                "BTC-USDT":{"rolling_windows":{"1h":window(12,10,40),"4h":window(48,-20,100)}},
+                "BTC-USDT-SWAP":{"rolling_windows":{"15m":window(3,-10,40),"1h":window(12,20,100)}}}}
+        msg=candidate(doc,now)["text"]
+        self.assertIn("M15 +2.00 (+20%)",msg)
+        self.assertIn("H1 +10.0, H4 -20.0",msg)
+        self.assertIn("розбіжність",msg)
+        self.assertIn("проти H4 потоку",msg)
+        doc["okx_reconciled_flow"]["instruments"]["BTC-USDT"]["rolling_windows"]["4h"]["end_ms"]-=300000
+        self.assertIn("H4 н/д",candidate(doc,now)["text"])
+
+    def test_watch_summary_no_missing_context_invention(self):
+        now,doc=self.fixture()
+        msg=candidate(doc,now)["text"]
+        self.assertIn("H1 н/д, H4 н/д",msg)
+        self.assertIn("неповні дані",msg)
+        self.assertIn("контекст неповний",msg)
+        self.assertIn("WATCH, не вхід",msg)
