@@ -1,7 +1,7 @@
-name: Causal impulse and linked M15 POI v11
+name: Fibonacci only after confirmed impulse v12
 on:
   push:
-    branches: [research/causal-impulse-v11]
+    branches: [research/fib-after-impulse-v12]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/causal-impulse-v11'
+    if: github.ref == 'refs/heads/research/fib-after-impulse-v12'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -59,4 +59,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/risk-results/
           git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/causal-impulse-v11
+          git push origin HEAD:research/fib-after-impulse-v12
