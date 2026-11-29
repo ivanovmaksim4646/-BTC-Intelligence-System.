@@ -1,4 +1,4 @@
-name: Journal Context v14 - validation only
+name: Journal Context v14 - annual research backtest
 on:
   push:
     branches: [research/journal-context-v14]
@@ -19,7 +19,7 @@ jobs:
   replay:
     if: github.ref == 'refs/heads/research/journal-context-v14'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,30 +36,43 @@ jobs:
             btc-um-m5-v1-${{ hashFiles('research/baseline/checksums.json') }}-
       - name: Research regression tests
         run: python -m unittest discover -s tests -p 'test_research_runner.py' -v
-      - name: Short control replay (seven days)
+      - name: Replay verified archives
+        run: python -m research.runner.risk_profile_replay
+      - name: Verify unchanged control and impulse results
         run: |
           python - <<'PY'
-          from pathlib import Path
-          from research.runner.risk_profile_replay import run, self_test, DAY
-          from research.runner.inputs import verified_bars, verified_funding
-          from research.baseline.dataset import START, END, stamp
           import json
-          self_test()
-          bars,pins=verified_bars(START,END,Path(".research-cache"))
-          end=stamp(END); start=end-7*DAY
-          rows=[x for x in bars if start-30*DAY<=x.t<end]
-          results=run(rows,verified_funding(start,end),start,end)
-          assert any(a.fib_mode=="journal" for a in results)
-          summary={"classification":"technical_validation_only","days":7,
-                   "journal_examples_verified":False,
-                   "accounts":{a.name:a.report() for a in results}}
-          Path("validation-output").mkdir(exist_ok=True)
-          Path("validation-output/summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
-          print(json.dumps(summary))
+          from pathlib import Path
+          old=json.loads(Path("research/risk-results/summary.json").read_text())
+          p=Path("risk-profile-output/summary.json")
+          new=json.loads(p.read_text())
+          assert "journal" in new["fibonacci_modes"]
+          for window in ("full","train","holdout","stress_fee7_slip3"):
+              for k,v in old[window].items():
+                  for field in ("trades","outcomes","pnl_usd","net_r","rejections"):
+                      assert v[field]==new[window][k][field], (window,k,field)
+          new["v13_control_and_impulse_parity"]="exact"
+          p.write_text(json.dumps(new,indent=2,allow_nan=False)+"\n")
           PY
+      - name: Show result and input revision
+        run: |
+          echo "Input commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python -c 'import json; s=json.load(open("risk-profile-output/summary.json")); print(json.dumps({"period":s["period_utc"],"full":s["full"],"holdout":s["holdout"],"parity":s["v13_control_and_impulse_parity"]},indent=2))' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: journal-v14-validation-${{ github.run_id }}
-          path: validation-output/
+          name: btc-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: risk-profile-output/
           if-no-files-found: error
           retention-days: 30
+      - name: Publish tables for GitHub connector
+        run: |
+          mkdir -p research/risk-results
+          cp risk-profile-output/summary.json research/risk-results/summary.json
+          cp risk-profile-output/structural-audit.json research/risk-results/structural-audit.json
+          cp risk-profile-output/trades.json research/risk-results/trades.json
+          python -c 'import json,os; from pathlib import Path; Path("research/risk-results/latest.json").write_text(json.dumps({"input_commit":os.environ["GITHUB_SHA"],"run_id":os.environ["GITHUB_RUN_ID"]},indent=2)+"\n")'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/risk-results/
+          git commit -m "data: publish structural risk research results"
+          git push origin HEAD:research/journal-context-v14
