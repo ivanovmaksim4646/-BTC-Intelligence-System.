@@ -97,6 +97,22 @@ class Levels:
         if p and tf>=900:
             self.add(p.side,p.px,"swing "+str(tf//60)+"m",tf>=3600)
 
+def major_objective(d,entry,impulses,structures,levels,now):
+    """V19 hypothesis: intact, confirmed H4/D1 impulse tip during aligned correction.
+    Use only live liquidity at decision time; no RR or future outcome input.
+    """
+    for tf in (86400,14400):
+        leg=impulses[tf].at(now)
+        if not leg or structures[tf].trend!=d or leg["d"]!=d:
+            continue
+        if leg["phase"]!="correction" or leg.get("sweep_at") is not None:
+            continue
+        px=leg["extreme"]
+        label="swing "+str(tf//60)+"m"
+        if d*(px-entry)>0 and (d,px,label,True) in levels.live:
+            return {"direction":d,"objective":(px,label),"timeframe":tf}
+    return None
+
 def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=None,first_tests=None,fixed_target=None,context_sweep=None,major_target_context=None):
     """External target is chosen by structure BEFORE RR, not by desired R."""
     pivot=frames[900].last.get(d)
@@ -581,7 +597,8 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True,sweep_c
             # freshness state is used; external event snapshots not required.
             targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,
                 shift_price=idea["shift_price"],shift_time=idea["shift_time"],first_tests=first_tests,
-                fixed_target=idea.get("fixed_target"),context_sweep=idea.get("context_sweep"))
+                fixed_target=idea.get("fixed_target"),context_sweep=idea.get("context_sweep"),
+                major_target_context=major_objective(idea["d"],idea["entry_limit"],impulses,structures,levels,now))
             if reason=="shift_inside_active_fta":reason="shift_inside_fresh_fta"
             for a in accounts:
                 if a.model!=model or a.fib_mode!=mode or not a.idle():continue
@@ -671,6 +688,22 @@ def self_test():
         assert err is None and result["target"]==near
         result,err=structural_targets(direction,100,f,v,set(),context_sweep={"opposite_session_level":(near,"swing 60m")},major_target_context=obj)
         assert err is None and result["target"]==near
+    # V19 integration input: aligned confirmed correction, live tip only.
+    for d in (1,-1):
+        tip=100+6*d
+        leg=dict(d=d,phase="correction",extreme=tip,sweep_at=None)
+        legs={tf:SimpleNamespace(at=lambda now:dict(leg)) for tf in (86400,14400)}
+        st={tf:SimpleNamespace(trend=d) for tf in legs}
+        lv2=Levels();lv2.add(d,tip,"swing 240m",True)
+        obj=major_objective(d,100,legs,st,lv2,1000)
+        assert obj["objective"]==(tip,"swing 240m")
+        lv2.add(d,100+2*d,"swing 60m",True)
+        result,err=structural_targets(d,100,f,lv2,set(),major_target_context=obj)
+        assert err is None and result["target"]==tip and result["fta"]==100+2*d
+        leg["sweep_at"]=999
+        assert major_objective(d,100,legs,st,lv2,1000) is None
+        leg["sweep_at"]=None;lv2.live.remove((d,tip,"swing 240m",True))
+        assert major_objective(d,100,legs,st,lv2,1000) is None
     # Near-FTA M5 opposing shift only after reaction.
     a=Account("QM_M15",3,.0005,.0002)
     a.pos=dict(d=1,entry_limit=100,stop=99,active_stop=99,fta=100.4,fill_t=0,be_trigger=None)
