@@ -11,12 +11,12 @@ class TelegramDeliveryTests(unittest.TestCase):
         return now,{"generated_at_utc":now.isoformat(),"okx_spot_persistence":{
             "source":"OKX BTC-USDT","status":"observed","coverage":"volume_reconciled_not_sequence_certified",
             "direction":"WATCH LONG","end_ms":end,"blocks":[
-                {"end_ms":end-(3-i)*900000,"pressure":.2,"delta_btc":2,"price_return":.001}
+                {"end_ms":end-(3-i)*900000,"pressure":.5 if i>=2 else .2,"delta_btc":40 if i>=2 else 2,"price_return":.001}
                 for i in range(4)]}}
     def test_candidate(self):
         now,doc=self.fixture()
-        self.assertIn("WATCH LONG",candidate(doc,now)["text"])
-        self.assertTrue(candidate(doc,now)["text"].startswith("📊 BTC | WATCH LONG"))
+        self.assertIn("FLOW BUY ANOMALY",candidate(doc,now)["text"])
+        self.assertTrue(candidate(doc,now)["text"].startswith("⚠️ BTC | FLOW BUY ANOMALY"))
         self.assertNotIn("ТОРГОВИЙ СИГНАЛ",candidate(doc,now)["text"])
         self.assertIsNone(candidate(doc,now+dt.timedelta(minutes=8)))
     def test_missing_block(self):
@@ -27,8 +27,27 @@ class TelegramDeliveryTests(unittest.TestCase):
         def fake(req,timeout):
             self.assertEqual(json.loads(req.data)["chat_id"],"123")
             self.assertEqual(timeout,10)
+            self.assertFalse(json.loads(req.data)["disable_notification"])
             return io.BytesIO(b'{"ok":true,"result":{"message_id":42}}')
         self.assertEqual(send("123:dummy","123","TEST",fake),42)
+    def test_silent_analytics(self):
+        def fake(req,timeout):
+            self.assertTrue(json.loads(req.data)["disable_notification"])
+            return io.BytesIO(b'{"ok":true,"result":{"message_id":43}}')
+        self.assertEqual(send("123:dummy","123","ANOMALY",fake,silent=True),43)
+
+    def test_routine_and_nonexceptional_flow_suppressed(self):
+        now,doc=self.fixture()
+        blocks=doc["okx_spot_persistence"]["blocks"]
+        for b in blocks: b.update(pressure=.2,delta_btc=2)
+        self.assertIsNone(candidate(doc,now))
+        for b in blocks: b.update(pressure=.5,delta_btc=40)
+        self.assertIsNone(candidate(doc,now))
+        for b in blocks[:2]: b.update(pressure=.1,delta_btc=2)
+        self.assertIsNotNone(candidate(doc,now))
+        blocks[-1]["delta_btc"]=19
+        self.assertIsNone(candidate(doc,now))
+
     def test_bad_provider_response(self):
         with self.assertRaises(ValueError):
             send("123:dummy","123","TEST",lambda *a,**k:io.BytesIO(b'{"ok":false}'))
@@ -69,17 +88,19 @@ class TelegramDeliveryTests(unittest.TestCase):
             "end_ms":end,"instruments":{
                 "BTC-USDT":{"rolling_windows":{"1h":window(12,10,40),"4h":window(48,-20,100)}},
                 "BTC-USDT-SWAP":{"rolling_windows":{"15m":window(3,-10,40),"1h":window(12,20,100)}}}}
-        msg=candidate(doc,now)["text"]
-        self.assertIn("M15 +2.00 (+20%)",msg)
+        from src.telegram_delivery_v1 import watch_summary
+        msg=watch_summary(doc,doc["okx_spot_persistence"]["blocks"],end,1,True)
+        self.assertIn("M15 +40.00 (+50%)",msg)
         self.assertIn("H1 +10.0, H4 -20.0",msg)
         self.assertIn("розбіжність",msg)
         self.assertIn("Проти H4 потоку",msg)
         doc["okx_reconciled_flow"]["instruments"]["BTC-USDT"]["rolling_windows"]["4h"]["end_ms"]-=300000
-        self.assertIn("H4 н/д",candidate(doc,now)["text"])
+        self.assertIn("H4 н/д",watch_summary(doc,doc["okx_spot_persistence"]["blocks"],end,1,True))
 
     def test_watch_summary_no_missing_context_invention(self):
         now,doc=self.fixture()
-        msg=candidate(doc,now)["text"]
+        from src.telegram_delivery_v1 import watch_summary
+        msg=watch_summary(doc,doc["okx_spot_persistence"]["blocks"],int(now.timestamp()*1000),1,True)
         self.assertIn("H1 н/д, H4 н/д",msg)
         self.assertIn("неповні дані",msg)
         self.assertIn("Контекст неповний",msg)
@@ -92,9 +113,9 @@ class TelegramDeliveryTests(unittest.TestCase):
         for b in doc["okx_spot_persistence"]["blocks"]:
             b["price_return"]=-.001
         item=candidate(doc,now)
-        self.assertEqual(item["direction"],"FLOW BUY DIVERGENCE")
+        self.assertEqual(item["direction"],"FLOW BUY DIVERGENCE ANOMALY")
         self.assertNotIn("WATCH LONG",item["text"])
-        self.assertIn("можлива дивергенція",item["text"])
+        self.assertIn("ціна проти потоку",item["text"])
 
     def test_real_20261129_session_sweep_causal_prefix(self):
         # Actual OKX SWAP M15 closed candles, copied from the verified snapshot.
@@ -107,21 +128,35 @@ class TelegramDeliveryTests(unittest.TestCase):
                     "collected_at_utc":now.isoformat(),"timeframes":{"15m":{"bars":[b for b in bars if b["t"]+900<=close]}}}}
         # At 08:55 the sweep is confirmed, but the M15 shift/FVG is not.
         now,doc=feed_at(1795938900)
-        item=candidate(doc,now)
-        self.assertEqual(item["direction"],"WATCH SHORT")
-        self.assertTrue(item["episode_id"].endswith(":sweep"))
-        self.assertNotIn("FVG ",item["text"])
+        self.assertIsNone(candidate(doc,now))
         # Shift closes 09:00 Warsaw; three-candle FVG closes 09:15.
         now,doc=feed_at(1795939200)
-        self.assertTrue(candidate(doc,now)["episode_id"].endswith(":shift"))
-        self.assertEqual(candidate(doc,now)["direction"],"SETUP SHORT")
-        self.assertNotIn("FVG ",candidate(doc,now)["text"])
+        self.assertIsNone(candidate(doc,now))
+        from src.telegram_delivery_v1 import session_structure_candidate
+        self.assertEqual(session_structure_candidate(doc,now)["direction"],"SETUP SHORT")
         now,doc=feed_at(1795940100)
-        item=candidate(doc,now)
-        self.assertTrue(item["episode_id"].endswith(":fvg"))
-        self.assertIn("59,350.10–59,483.50",item["text"])
-        self.assertNotIn("ТОРГОВИЙ СИГНАЛ",item["text"])
+        self.assertIsNone(candidate(doc,now))
         # No stale or cross-venue retroactive alerts.
         self.assertIsNone(candidate(doc,now+dt.timedelta(minutes=15)))
         doc["chart_snapshot"]["source"]="Binance"
         self.assertIsNone(candidate(doc,now))
+
+    def test_paper_two_loud_messages_and_restart_dedup(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from src import telegram_delivery_v1 as mod
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/"BTC-forward-paper-journal-v1.json").write_text("[{}]")
+            env={"BTC_TELEGRAM_ENABLED":"1","BTC_TELEGRAM_PAPER_READY":"1",
+                 "BTC_TELEGRAM_WATCH_READY":"0","BTC_TELEGRAM_BOT_TOKEN":"123:dummy",
+                 "BTC_TELEGRAM_CHAT_ID":"123"}
+            with patch.dict(mod.os.environ,env), patch.object(mod,"DATA",root), patch.object(mod,"STATE",root/"state.json"), patch.object(mod,"paper_candidate",return_value={"id":"a","text":"PAPER SHORT"}), patch.object(mod,"send",side_effect=[1,2]) as sender:
+                mod.main()
+                mod.main()
+                self.assertEqual(sender.call_count,2)
+                self.assertEqual(sender.call_args_list[0].args[-1],"PAPER SHORT")
+                self.assertIn("PAPER SHORT",sender.call_args_list[1].args[-1])
+                self.assertTrue(all(not call.kwargs.get("silent",False) for call in sender.call_args_list))
+                self.assertEqual(mod.load(mod.STATE)["paper_repeat_pending"],[])
