@@ -104,3 +104,26 @@ class ConfirmedRuleIntegrationTests(unittest.TestCase):
                                    retest_close_utc=replay.utc(3300))
             render(path,bars,[row])
             self.assertIn("Retest low",path.read_text())
+
+
+class JournalContextTests(unittest.TestCase):
+    def test_context_and_calendar(self):
+        from research.runner.journal_context import self_test
+        self_test()
+
+    def test_h1_impulse_zone_without_m15_confirmation(self):
+        from research.runner.impulse_context import linked_zone
+        for d in (1,-1):
+            cv=lambda x: x if d==1 else 300-x
+            def bar(t,o,h,l,c):
+                return replay.Bar(t,cv(o),max(cv(h),cv(l)),min(cv(h),cv(l)),cv(c),1,.5)
+            head=replay.Pivot(-d,cv(100),0)
+            prior=[bar(0,105,110,100,109),bar(3600,109,120,108,119)]
+            close=bar(7200,119,130,118,129)
+            zone=replay.Zone("FVG",d,min(cv(110),cv(118)),max(cv(110),cv(118)),10800)
+            self.assertEqual(linked_zone(d,head,close,prior,[zone],set(),{},10800,{"FVG"},tf=3600)[0],zone)
+            self.assertIsNone(linked_zone(d,head,close,prior,[zone],set(),{(3600,zone):10800},10800,{"FVG"},tf=3600))
+
+    def test_replay_regression(self):
+        from research.runner.risk_profile_replay import self_test
+        self_test()
