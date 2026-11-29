@@ -1,7 +1,7 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-11-29T10:58:18.181895+00:00",
+  "generated_at_utc": "2026-11-29T11:01:18.090394+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
@@ -12,45 +12,22 @@
   "missing": [
     "macro",
     "liquidation_heatmap",
+    "reconciled_flow_5m",
+    "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
   ],
   "flow": {
     "5m": {
-      "spot": {
-        "delta_btc": "3.17424464",
-        "volume_btc": "24.52405092",
-        "direction": "long",
-        "quality": "volume_reconciled_not_sequence_certified"
-      },
-      "futures": {
-        "delta_btc": "7.5260",
-        "volume_btc": "163.7448",
-        "direction": "long",
-        "quality": "volume_reconciled_not_sequence_certified"
-      }
+      "spot": null,
+      "futures": null
     },
     "15m": {
-      "spot": {
-        "delta_btc": "10.35882214",
-        "volume_btc": "51.87743364",
-        "direction": "long",
-        "quality": "volume_reconciled_not_sequence_certified"
-      },
-      "futures": {
-        "delta_btc": "37.5794",
-        "volume_btc": "694.6328",
-        "direction": "long",
-        "quality": "volume_reconciled_not_sequence_certified"
-      }
+      "spot": null,
+      "futures": null
     },
     "1h": {
-      "spot": {
-        "delta_btc": "82.86885911",
-        "volume_btc": "327.81050221",
-        "direction": "long",
-        "quality": "volume_reconciled_not_sequence_certified"
-      },
+      "spot": null,
       "futures": null
     },
     "4h": {
@@ -59,7 +36,7 @@
     }
   },
   "structure": {
-    "5m": "bearish",
+    "5m": "mixed",
     "15m": "bearish",
     "1h": "mixed",
     "4h": "bullish"
@@ -67,40 +44,40 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": 4.4597,
-      "delta_percent": 0.01349,
-      "elapsed_seconds": 293.692,
-      "previous_timestamp_ms": 1795949587353,
-      "current_timestamp_ms": 1795949881045,
+      "delta_btc": -38.6035,
+      "delta_percent": -0.11676,
+      "elapsed_seconds": 194.984,
+      "previous_timestamp_ms": 1795949881045,
+      "current_timestamp_ms": 1795950076029,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": -8.5649557489e-06,
-      "rate_percent": -0.0008565,
+      "rate_fraction": -8.6868758631e-06,
+      "rate_percent": -0.0008687,
       "next_funding_time_ms": 1795996800000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 58454.4,
-      "index_price": 58487.9,
-      "mark_timestamp_ms": 1795949881905,
-      "index_timestamp_ms": 1795949880583,
-      "mark_minus_index_usdt": -33.5,
-      "premium_bps": -5.72768,
+      "mark_price": 58741.6,
+      "index_price": 58759.7,
+      "mark_timestamp_ms": 1795950076913,
+      "index_timestamp_ms": 1795950076848,
+      "mark_minus_index_usdt": -18.1,
+      "premium_bps": -3.080342,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
-    "resting_side": "bid_heavier",
-    "timestamp_ms": 1795949881556,
+    "resting_side": "ask_heavier",
+    "timestamp_ms": 1795950076556,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
     "cpi_index": {
-      "source": "BLS",
-      "series": "CUSR0000SA0",
+      "source": "FRED",
+      "series": "CPIAUCSL",
       "observation_date": "2026-10-01",
       "actual": 337.476,
       "previous": 336.298,
@@ -109,8 +86,8 @@
       "surprise": null
     },
     "unemployment_pct": {
-      "source": "BLS",
-      "series": "LNS14000000",
+      "source": "FRED",
+      "series": "UNRATE",
       "observation_date": "2026-10-01",
       "actual": 4.1,
       "previous": 4.2,
@@ -119,8 +96,8 @@
       "surprise": null
     },
     "payrolls_thousands": {
-      "source": "BLS",
-      "series": "CES0000000001",
+      "source": "FRED",
+      "series": "PAYEMS",
       "observation_date": "2026-10-01",
       "actual": 159293.0,
       "previous": 159128.0,
@@ -128,40 +105,40 @@
       "consensus_forecast": null,
       "surprise": null
     },
+    "effective_fed_funds_pct": {
+      "source": "FRED",
+      "series": "FEDFUNDS",
+      "observation_date": "2026-10-01",
+      "actual": 3.88,
+      "previous": 3.75,
+      "previous_date": "2026-09-01",
+      "consensus_forecast": null,
+      "surprise": null
+    },
     "ppi_index": {
-      "source": "BLS",
-      "series": "WPU00000000",
+      "source": "FRED",
+      "series": "PPIACO",
       "observation_date": "2026-10-01",
       "actual": 293.921,
       "previous": 294.473,
       "previous_date": "2026-09-01",
       "consensus_forecast": null,
       "surprise": null
-    },
-    "effective_fed_funds_pct": {
-      "source": "New York Fed",
-      "series": "EFFR_daily",
-      "observation_date": "2026-11-25",
-      "actual": 3.88,
-      "previous": 3.88,
-      "previous_date": "2026-11-24",
-      "consensus_forecast": null,
-      "surprise": null
     }
   },
   "breadth": {
     "source": "CoinGecko global",
-    "asof_utc": "2026-11-29T10:50:15+00:00",
-    "btc_d_pct": 58.44996402383876,
-    "total_usd": 2005227425437.4817,
-    "total_ex_btc_usd": 833172716673.1254,
-    "total_ex_btc_eth_usd": 636506791738.7274,
+    "asof_utc": "2026-11-29T11:00:29+00:00",
+    "btc_d_pct": 58.480076396904515,
+    "total_usd": 2009633304050.8025,
+    "total_ex_btc_usd": 834398212544.2568,
+    "total_ex_btc_eth_usd": 637211561053.309,
     "classification": "provider_universe_proxies_not_tradingview_indices"
   },
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1795949700,
+  "m5_close_s": 1795950000,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
