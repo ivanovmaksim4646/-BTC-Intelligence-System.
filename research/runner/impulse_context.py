@@ -3,7 +3,7 @@ from collections import deque
 from research.baseline import replay as b
 from research.runner.fibonacci_context import depth, LEVELS, TF_NAMES
 
-MODES=("control","impulse")
+MODES=("control","impulse","journal")
 
 class Impulse:
     def __init__(self,tf):
@@ -80,7 +80,7 @@ def context(legs,idea,now):
                           "at_shift":view(leg.at(now),d,entry,h["px"],now)}
             for tf,leg in legs.items()}
 
-def linked_zone(d,head,bar,prior,zones,filled,first_tests,now,allowed):
+def linked_zone(d,head,bar,prior,zones,filled,first_tests,now,allowed,tf=900):
     """Choose closest still-fresh zone in the head-to-neckline impulse.
     Zone source timestamps must be >= head. Inversion uses its confirmation
     bar, not a fictional new original FVG. No target/RR input.
@@ -89,11 +89,11 @@ def linked_zone(d,head,bar,prior,zones,filled,first_tests,now,allowed):
     tip=max(d*(x.h if d==1 else x.l) for x in sequence.values())
     found=[]
     for q in zones:
-        if q.side!=d or q.kind not in allowed or q in filled or (900,q) in first_tests:continue
+        if q.side!=d or q.kind not in allowed or q in filled or (tf,q) in first_tests:continue
         if not head.t<q.born<=now:continue
-        span={"FVG":2700,"OB":1800,"IFVG":900,"Rejection":900}.get(q.kind)
+        span={"FVG":3*tf,"OB":2*tf,"IFVG":tf,"Rejection":tf}.get(q.kind)
         if span is None or q.born-span<head.t:continue
-        source=[sequence.get(t) for t in range(q.born-span,q.born,900)]
+        source=[sequence.get(t) for t in range(q.born-span,q.born,tf)]
         if any(x is None for x in source):continue
         confirm=source[-1]
         entry=q.hi if d==1 else q.lo
@@ -104,7 +104,7 @@ def linked_zone(d,head,bar,prior,zones,filled,first_tests,now,allowed):
         elif q.kind=="OB":
             if d*(source[0].c-source[0].o)>=0 or d*(confirm.c-confirm.o)<=0:continue
         elif d*(confirm.c-confirm.o)<=0:continue
-        found.append((abs(bar.c-entry),-q.born,q.kind,q,{"source_from":source[0].t,"source_to":confirm.t+900,
+        found.append((abs(bar.c-entry),-q.born,q.kind,q,{"source_from":source[0].t,"source_to":confirm.t+tf,
                     "head_t":head.t,"shift_at":now,"entry":entry,"zone_kind":q.kind}))
     if not found:return None
     _,_,_,q,trace=min(found,key=lambda v:v[:3])
