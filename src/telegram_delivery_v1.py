@@ -237,7 +237,7 @@ def main():
                     save(STATE,previous)
                     print("Telegram API accepted PAPER message; handset receipt unverified")
                 if paper and paper["id"] in repeat_pending:
-                    reminder=send(token,chat,"🚨 ПОВТОР СИГНАЛУ\n".replace("\n","\\n")+paper["text"])
+                    reminder=send(token,chat,"🚨 ПОВТОР СИГНАЛУ\n"+paper["text"])
                     repeat_pending.remove(paper["id"])
                     previous["last_paper_repeat_message_id"]=reminder
                     save(STATE,previous)
