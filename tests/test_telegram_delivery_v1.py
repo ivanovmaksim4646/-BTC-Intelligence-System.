@@ -131,9 +131,9 @@ class TelegramDeliveryTests(unittest.TestCase):
         self.assertIsNone(candidate(doc,now))
         # Shift closes 09:00 Warsaw; three-candle FVG closes 09:15.
         now,doc=feed_at(1795939200)
-        self.assertTrue(candidate(doc,now)["episode_id"].endswith(":shift"))
-        self.assertEqual(candidate(doc,now)["direction"],"SETUP SHORT")
-        self.assertNotIn("FVG ",candidate(doc,now)["text"])
+        self.assertIsNone(candidate(doc,now))
+        from src.telegram_delivery_v1 import session_structure_candidate
+        self.assertEqual(session_structure_candidate(doc,now)["direction"],"SETUP SHORT")
         now,doc=feed_at(1795940100)
         self.assertIsNone(candidate(doc,now))
         # No stale or cross-venue retroactive alerts.
