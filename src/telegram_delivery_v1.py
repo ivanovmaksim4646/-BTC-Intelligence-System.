@@ -78,7 +78,7 @@ def watch_summary(feed,blocks,end,sign,aligned):
             f"{conclusion}")
 
 def session_structure_candidate(feed, now):
-    """Closed M15 early-Europe session sweep/local break/FVG WATCH, never an entry."""
+    """Closed M15 sweep/shift setup, FVG only if available; no order."""
     import math
     from zoneinfo import ZoneInfo
     chart=feed.get("chart_snapshot") or {}
@@ -95,55 +95,20 @@ def session_structure_candidate(feed, now):
             or not 0<b["l"]<=min(b["o"],b["c"])<=max(b["o"],b["c"])<=b["h"]
             or (i and b["t"]-bars[i-1]["t"]!=900)):
             return None
-    # Configured observation windows in Poland time, not cash-market hours.
-    tz=ZoneInfo("Europe/Warsaw")
-    day=now.astimezone(tz).date()
-    def boundary(hour):
-        return int(dt.datetime.combine(day,dt.time(hour),tzinfo=tz).timestamp())
-    start,finish,eu_end=boundary(2),boundary(8),boundary(11)
-    asia=[b for b in bars if start<=b["t"]<finish]
-    if len(asia)!=(finish-start)//900 or not asia or asia[0]["t"]!=start or asia[-1]["t"]+900!=finish:
-        return None
-    hi=max(b["h"] for b in asia);lo=min(b["l"] for b in asia)
-    recent=[]
-    for i,b in enumerate(bars):
-        if not finish<=b["t"]<eu_end:continue
-        for direction,level in (("short",hi),("long",lo)):
-            short=direction=="short"
-            if not (b["h"]>level>b["c"] if short else b["l"]<level<b["c"]):continue
-            # One-left/right confirmed local pivot; not external BOS.
-            pivots=[bars[k] for k in range(1,i-1) if bars[k]["t"]>=finish-3600
-                and (bars[k]["l"]<min(bars[k-1]["l"],bars[k+1]["l"]) if short
-                     else bars[k]["h"]>max(bars[k-1]["h"],bars[k+1]["h"]))]
-            neckline=(pivots[-1]["l"] if short else pivots[-1]["h"]) if pivots else None
-            extreme=b["h"] if short else b["l"]
-            stage="sweep"; event=b; gap=None
-            for k in range(i+1,len(bars)):
-                x=bars[k]
-                if (x["h"]>extreme if short else x["l"]<extreme):
-                    stage=None;break
-                if stage=="sweep" and neckline is not None and (x["c"]<neckline if short else x["c"]>neckline):
-                    stage="shift";event=x
-                if stage=="shift" and k>=i+2:
-                    a,m=bars[k-2:k]
-                    if m["t"]>=event["t"] and (x["h"]<a["l"] if short else x["l"]>a["h"]):
-                        gap=(x["h"],a["l"]) if short else (a["h"],x["l"])
-                        stage="fvg";event=x
-                if stage=="fvg" and gap and (x["c"]>gap[1] if short else x["c"]<gap[0]):
-                    stage=None;break
-            if stage is None:continue
-            end=event["t"]+900
-            if not 0<=now.timestamp()-end<900:continue
-            desc={"sweep":"Asia sweep","shift":"Asia sweep + M15 Shift-кандидат","fvg":"M15 Shift-кандидат + FVG"}[stage]
-            clock=dt.datetime.fromtimestamp(end,dt.timezone.utc).astimezone(tz).strftime("%d.%m %H:%M")
-            label=("WATCH " if stage=="sweep" else "SETUP ")+direction.upper()
-            detail=f"Asia {'High' if short else 'Low'} {level:,.2f} → {extreme:,.2f}."
-            if neckline is not None:detail+=f" M15 рівень: {neckline:,.2f}."
-            if gap:detail+=f" FVG: {gap[0]:,.2f}–{gap[1]:,.2f}."
-            recent.append({"source":"OKX Futures structural","direction":label,"end_ms":end*1000,
-                "episode_id":f"{direction}:{b['t']}:{stage}",
-                "text":f"BTC | {label} • {clock} PL\nOKX Futures\n{desc}.\n{detail}"})
-    return max(recent,key=lambda x:x["end_ms"]) if recent else None
+    from src.okx_m15_structural_gate import session_sweep_events
+    events=session_sweep_events(bars,now)
+    if not events:return None
+    e=max(events,key=lambda x:x["event_close"])
+    side=e["direction"].upper()
+    stage=e["stage"]
+    label=("WATCH " if stage=="sweep" else "SETUP ")+side
+    clock=dt.datetime.fromtimestamp(e["event_close"],dt.timezone.utc).astimezone(ZoneInfo("Europe/Warsaw")).strftime("%d.%m %H:%M")
+    detail=f"Asia {'High' if side=='SHORT' else 'Low'} {e['asia_level']:,.2f} → {e['head']:,.2f}"
+    if stage!="sweep":detail+=f" | M15 Shift {e['neckline']:,.2f}"
+    if e["fvg"]:detail+=f"\\nFVG {e['fvg'][0]:,.2f}–{e['fvg'][1]:,.2f}"
+    return {"source":"OKX Futures structural","direction":label,"end_ms":e["event_close"]*1000,
+            "episode_id":f"{e['direction']}:{e['head_open']}:{stage}",
+            "text":f"BTC | {label} • {clock} PL\\n{detail}"}
 
 
 def candidate(feed, now):
