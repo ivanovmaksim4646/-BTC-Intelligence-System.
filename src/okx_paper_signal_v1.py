@@ -38,7 +38,7 @@ def evaluate(confluence, gate, now=None):
         "watch_candidates":[]}
     diag=out["context_diagnostics"]
     for p in gate.get("structural_research",[]):
-        if not isinstance(p,dict) or p.get("status")!="paper_candidate" or p.get("entry_close_utc")!=close:continue
+        if not isinstance(p,dict) or p.get("entry_mode") is not None or p.get("status")!="paper_candidate" or p.get("entry_close_utc")!=close:continue
         d=p.get("direction")
         e,s,t,c=(p.get(k) for k in ("entry","stop_loss","take_profit","cost_bps"))
         if d not in ("long","short") or not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (e,s,t,c)):continue
@@ -93,7 +93,7 @@ def evaluate(confluence, gate, now=None):
         return reject("no_aligned_direction")
     candidates=[]
     for p in gate.get("structural_research",[]):
-        if p.get("direction")!=direction or p.get("entry_close_utc")!=close or p.get("status")!="paper_candidate":
+        if not isinstance(p,dict) or p.get("entry_mode") is not None or p.get("direction")!=direction or p.get("entry_close_utc")!=close or p.get("status")!="paper_candidate":
             continue
         e,s,t,c=(p.get(k) for k in ("entry","stop_loss","take_profit","cost_bps"))
         if not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (e,s,t,c)):
