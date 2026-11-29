@@ -2,7 +2,7 @@ import datetime as dt
 import json
 import unittest
 from pathlib import Path
-from src.okx_m15_structural_gate import qm_shifts, ob_zones, evaluate
+from src.okx_m15_structural_gate import qm_shifts, ob_zones, evaluate, pending_limit_plans, prior_poi_zones
 
 def bars(values,step=900):
     return [{"t":(1000+i)*step,"o":x,"h":x+.5,"l":x-.5,"c":x} for i,x in enumerate(values)]
@@ -48,9 +48,37 @@ class M15GateTests(unittest.TestCase):
                 self.assertLessEqual(q["shift_close"],close)
             for p in r["structural_research"]:
                 self.assertEqual(p["entry_close_utc"],close)
-                self.assertLess(p["shift_close_utc"],close)
+                self.assertLessEqual(p["shift_close_utc"],close)
+                self.assertLessEqual(p["poi_available_at"],close)
             if r["shifts"] or r["structural_research"]:
                 results.append({"close":close,"shifts":r["shifts"],"candidates":r["structural_research"]})
         print("M15_REAL_REPLAY",json.dumps(results,separators=(",",":")),flush=True)
+
+
+    def test_pending_ob_without_fvg_or_retest(self):
+        head=180000;shift=head+1800
+        m15=[{"t":head+(i-3)*900,"o":o,"h":h,"l":l,"c":c}
+             for i,(o,h,l,c) in enumerate([(104,107,102,105),(105,108,103,104),
+                  (104,106,102,103),(103,110,103,108),(108,109,97,99)])]
+        def higher(step):
+            return [{"t":(5+i)*step,"o":100,"h":112,"l":l,"c":100}
+                    for i,l in enumerate([90,85,80,85,90])]
+        frames={"15m":{"bars":m15},"5m":{"bars":[{"t":shift-300,"o":100,"h":101,"l":98,"c":99}]},
+                "1h":{"bars":higher(3600)},"4h":{"bars":higher(14400)}}
+        q={"direction":"short","head_open":head,"head":110,"shift_close":shift,"neckline":102}
+        self.assertEqual(prior_poi_zones(m15,900,shift,"short"),[])
+        plans=pending_limit_plans(frames,q,shift,"SESSION_SWEEP_M15_SHIFT")
+        self.assertEqual(len(plans),1)
+        p=plans[0]
+        self.assertEqual(p["status"],"paper_candidate")
+        self.assertEqual(p["poi_kind"],"OB")
+        self.assertEqual(p["entry"],103)
+        self.assertEqual(p["take_profit"],80)
+        self.assertEqual(p["shift_close_utc"],shift)
+        self.assertEqual(p["entry_close_utc"],shift)
+        self.assertGreaterEqual(p["rr_net_estimate"],2)
+        # A historical retest cannot be converted into a new pending fill.
+        frames["5m"]["bars"].append({"t":shift,"o":99,"h":103,"l":98,"c":99})
+        self.assertEqual(pending_limit_plans(frames,q,shift+300,"SESSION_SWEEP_M15_SHIFT"),[])
 
 if __name__=="__main__":unittest.main()
