@@ -65,3 +65,35 @@ class Tests(unittest.TestCase):
         r=evaluate(c,g,NOW)
         self.assertIsNone(r["paper_signal"])
         self.assertEqual(r["context_diagnostics"]["entry_gate_reasons"],g["reasons"])
+
+
+    def test_structural_pending_limit_uses_price_not_delta_direction(self):
+        c,g=fixture()
+        p=g["structural_research"][0]
+        shift=c["m5_close_s"]//900*900
+        p.update(direction="short",entry=100,stop_loss=101,take_profit=96,
+                 model="SESSION_SWEEP_M15_SHIFT",entry_mode="pending_limit_at_confirmed_shift",
+                 shift_close_utc=shift,poi_available_at=shift,poi_kind="OB",
+                 fvg_optional=True,venue_candle_close_verified=True)
+        c["watch_direction"]="long"
+        c["missing"]=["reconciled_flow_1h","reconciled_flow_15m"]
+        c["conflicts"]=["spot_futures_disagree_15m"]
+        r=evaluate(c,g,NOW)
+        self.assertEqual(r["decision"],"SHORT")
+        self.assertEqual(r["paper_signal"]["poi_kind"],"OB")
+        self.assertIn("structural_context_conflict_spot_futures_disagree_15m",r["warnings"])
+        self.assertFalse(r["execution_enabled"])
+
+    def test_invalid_pending_evidence_cannot_use_legacy_route(self):
+        c,g=fixture()
+        p=g["structural_research"][0]
+        p.update(model="MTF_POI_QM_M15",entry_mode="pending_limit_at_confirmed_shift",
+                 shift_close_utc=c["m5_close_s"]//900*900,poi_available_at=c["m5_close_s"],
+                 poi_kind="OB",fvg_optional=True,venue_candle_close_verified=False)
+        self.assertIsNone(evaluate(c,g,NOW)["paper_signal"])
+        p["venue_candle_close_verified"]=True
+        p["poi_available_at"]=c["m5_close_s"]+300
+        self.assertIsNone(evaluate(c,g,NOW)["paper_signal"])
+        p["poi_available_at"]=c["m5_close_s"]
+        p["take_profit"]=101.5
+        self.assertIsNone(evaluate(c,g,NOW)["paper_signal"])
