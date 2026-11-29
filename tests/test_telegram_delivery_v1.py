@@ -140,3 +140,23 @@ class TelegramDeliveryTests(unittest.TestCase):
         self.assertIsNone(candidate(doc,now+dt.timedelta(minutes=15)))
         doc["chart_snapshot"]["source"]="Binance"
         self.assertIsNone(candidate(doc,now))
+
+    def test_paper_two_loud_messages_and_restart_dedup(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from src import telegram_delivery_v1 as mod
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/"BTC-forward-paper-journal-v1.json").write_text("[{}]")
+            env={"BTC_TELEGRAM_ENABLED":"1","BTC_TELEGRAM_PAPER_READY":"1",
+                 "BTC_TELEGRAM_WATCH_READY":"0","BTC_TELEGRAM_BOT_TOKEN":"123:dummy",
+                 "BTC_TELEGRAM_CHAT_ID":"123"}
+            with patch.dict(mod.os.environ,env), patch.object(mod,"DATA",root), patch.object(mod,"STATE",root/"state.json"), patch.object(mod,"paper_candidate",return_value={"id":"a","text":"PAPER SHORT"}), patch.object(mod,"send",side_effect=[1,2]) as sender:
+                mod.main()
+                mod.main()
+                self.assertEqual(sender.call_count,2)
+                self.assertEqual(sender.call_args_list[0].args[-1],"PAPER SHORT")
+                self.assertIn("PAPER SHORT",sender.call_args_list[1].args[-1])
+                self.assertTrue(all(not call.kwargs.get("silent",False) for call in sender.call_args_list))
+                self.assertEqual(mod.load(mod.STATE)["paper_repeat_pending"],[])
