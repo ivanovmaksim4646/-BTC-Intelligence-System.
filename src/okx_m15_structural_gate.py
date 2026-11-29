@@ -83,6 +83,7 @@ def session_sweep_events(bars, now):
     from zoneinfo import ZoneInfo
     tz=ZoneInfo("Europe/Warsaw")
     day=now.astimezone(tz).date()
+    bars=[x for x in bars if x["t"]+M15<=now.timestamp()]
     def boundary(hour):
         return int(dt.datetime.combine(day,dt.time(hour),tzinfo=tz).timestamp())
     start,finish,eu_end=boundary(2),boundary(8),boundary(11)
@@ -101,13 +102,13 @@ def session_sweep_events(bars, now):
                      else bars[k]["h"]>max(bars[k-1]["h"],bars[k+1]["h"]))]
             neckline=(pivots[-1]["l"] if short else pivots[-1]["h"]) if pivots else None
             extreme=b["h"] if short else b["l"]
-            stage="sweep";event=b;gap=None;shift=None
+            stage="sweep";event=b;gap=None;shift=None;shiftbar=None
             for k in range(i+1,len(bars)):
                 x=bars[k]
                 if (x["h"]>extreme if short else x["l"]<extreme):
                     stage=None;break
                 if stage=="sweep" and neckline is not None and (x["c"]<neckline if short else x["c"]>neckline):
-                    stage="shift";event=x;shift=x["t"]+M15
+                    stage="shift";event=x;shift=x["t"]+M15;shiftbar=x
                 if stage=="shift" and k>=i+2:
                     a,m=bars[k-2:k]
                     if m["t"]>=shift-M15 and (x["h"]<a["l"] if short else x["l"]>a["h"]):
@@ -116,7 +117,7 @@ def session_sweep_events(bars, now):
                 # FVG invalidation removes that supplementary zone, not the
                 # already observed structural shift. The sweep extreme still invalidates.
                 if stage=="fvg" and gap and (x["c"]>gap[1] if short else x["c"]<gap[0]):
-                    gap=None
+                    gap=None;stage="shift";event=shiftbar
             if stage is None:continue
             end=event["t"]+M15
             if not 0<=now.timestamp()-end<M15:continue
@@ -222,5 +223,6 @@ def evaluate(snapshot,now=None):
         if event["shift_close"] is None:continue
         plans=pending_limit_plans(frames,event,close,"SESSION_SWEEP_M15_SHIFT")
         out["structural_research"].extend(plans)
-    if not out["shifts"]:out["reasons"].append("no_recent_m15_qm_shift")
+    if not out["shifts"] and not any(e.get("shift_close") for e in out.get("session_events",[])):
+        out["reasons"].append("no_recent_m15_shift")
     return out
