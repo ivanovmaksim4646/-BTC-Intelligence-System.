@@ -1,17 +1,37 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-11-29T11:44:46.908861+00:00",
+  "generated_at_utc": "2026-11-29T11:48:13.108312+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "candidates_evaluated": 0,
-  "structural_research": [],
+  "structural_research": [
+    {
+      "direction": "long",
+      "entry_close_utc": 1795952700,
+      "htf": "4h",
+      "poi_kind": "OB",
+      "poi_formed": 1795608000,
+      "poi_available_at": 1795636800,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1795952700,
+      "neckline": 58877.0,
+      "qm_head": 1795947300,
+      "episode_id": "long:m15:1795952700",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "entry_inside_opposing_poi",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    }
+  ],
   "reasons": [
     "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1795952400,
+    "latest_m5_close_s": 1795952700,
     "matching_tv_events": 1,
     "qm_patterns": 10,
     "direction_matched_qm": 5,
@@ -24,7 +44,7 @@
     "valid_stop": 0,
     "target_matches": 0,
     "net_rr_matches": 0,
-    "m15_candidates": 0
+    "m15_candidates": 1
   },
   "policy": {
     "risk_fraction_cap": 0.01,
@@ -38,10 +58,31 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
-    ],
-    "shifts": []
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "long",
+        "shoulder": 58350.6,
+        "neckline": 58877.0,
+        "head": 58188.7,
+        "shoulder_open": 1795940100,
+        "head_open": 1795947300,
+        "shift_close": 1795952700,
+        "status": "setup_observed",
+        "reasons": [],
+        "poi_matches": [
+          {
+            "htf": "4h",
+            "direction": "long",
+            "kind": "OB",
+            "low": 57257.8,
+            "high": 58896.4,
+            "formed": 1795608000,
+            "available_at": 1795636800
+          }
+        ]
+      }
+    ]
   },
   "new_paper_entries": 0,
   "structural_research_status": "shadow_only_not_signal_not_outcome_journal",
