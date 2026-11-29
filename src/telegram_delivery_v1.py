@@ -105,10 +105,10 @@ def session_structure_candidate(feed, now):
     clock=dt.datetime.fromtimestamp(e["event_close"],dt.timezone.utc).astimezone(ZoneInfo("Europe/Warsaw")).strftime("%d.%m %H:%M")
     detail=f"Asia {'High' if side=='SHORT' else 'Low'} {e['asia_level']:,.2f} → {e['head']:,.2f}"
     if stage!="sweep":detail+=f" | M15 Shift {e['neckline']:,.2f}"
-    if e["fvg"]:detail+=f"\\nFVG {e['fvg'][0]:,.2f}–{e['fvg'][1]:,.2f}"
+    if e["fvg"]:detail+=f"\nFVG {e['fvg'][0]:,.2f}–{e['fvg'][1]:,.2f}"
     return {"source":"OKX Futures structural","direction":label,"end_ms":e["event_close"]*1000,
             "episode_id":f"{e['direction']}:{e['head_open']}:{stage}",
-            "text":f"BTC | {label} • {clock} PL\\n{detail}"}
+            "text":f"📊 BTC | {label} • {clock} PL\n{detail}"}
 
 
 def candidate(feed, now):
@@ -147,7 +147,7 @@ def candidate(feed, now):
         if not aligned:
             direction = "FLOW BUY DIVERGENCE" if sign == 1 else "FLOW SELL DIVERGENCE"
         return {"source":"OKX Spot","direction":direction,"end_ms":end,
-                "text":f"BTC | {direction} • {clock} PL\n"+watch_summary(feed,blocks,end,sign,aligned)}
+                "text":f"📊 BTC | {direction} • {clock} PL\n"+watch_summary(feed,blocks,end,sign,aligned)}
     return None
 
 def paper_candidate(row, now):
@@ -174,7 +174,7 @@ def paper_candidate(row, now):
     from zoneinfo import ZoneInfo
     clock=dt.datetime.fromtimestamp(expiry,dt.timezone.utc).astimezone(ZoneInfo("Europe/Warsaw")).strftime("%H:%M")
     marker="🟢" if d=="long" else "🔴"
-    return {"id":ident,"text":f"{marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до {clock} PL"}
+    return {"id":ident,"text":f"🚨 {marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до {clock} PL"}
 
 
 def load(path):
