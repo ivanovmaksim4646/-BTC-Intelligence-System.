@@ -310,6 +310,15 @@ class Account:
                     outcomes=dict(outcomes),rejections=dict(self.rejects),
                     pending_at_end=int(self.pending is not None),setup_at_end=int(self.setup is not None))
 
+def sweep_matches_head(d,head,sweep,now):
+    """A confirmed external sweep must occur within the protecting M15 head."""
+    if not sweep or not 0<=now-sweep["close"]<=MAX_AGE:
+        return False
+    touch_at=sweep["close"]-300
+    return (head.t<=touch_at<head.t+900
+            and d*(head.px-sweep["level"])<0
+            and d*(head.px-sweep["extreme"])<=0)
+
 def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True,sweep_context=False):
     if not bars or bars[0].t!=start-30*DAY or bars[-1].t!=end-300 or any(v.t-u.t!=300 for u,v in zip(bars,bars[1:])):
         raise ValueError("archive continuity/warmup")
@@ -453,7 +462,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True,sweep_c
                     hb=next((v for v in prior if v.t==head.t),None)
                     if hb is None or touch_at>=head.t+900:continue
                     if z is not None and not b.overlap(hb,z):continue
-                    if z is None and not (head.t<=touch_at<head.t+900 and d*(head.px-sweep["level"])<0 and d*(head.px-sweep["extreme"])<=0):continue
+                    if z is None and not sweep_matches_head(d,head,sweep,now):continue
                     if not (episode<=head.t+899 and touch_at>=episode):continue
                     lineage=None
                     if mode in ("impulse","journal"):
