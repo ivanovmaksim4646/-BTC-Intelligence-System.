@@ -127,3 +127,28 @@ class JournalContextTests(unittest.TestCase):
     def test_replay_regression(self):
         from research.runner.risk_profile_replay import self_test
         self_test()
+
+class ContextualV16Tests(unittest.TestCase):
+    def test_local_pivot_known_before_shift(self):
+        from research.runner.contextual_setup_v16 import local_pivots
+        from research.runner.local_context_shift import reaction_reversal
+        c=lambda t,o,h,l,cl:replay.Bar(t,o,h,l,cl,1,.5)
+        prior=[c(0,100,105,99,104),c(900,104,110,103,109),c(1800,109,109,100,101),c(2700,101,104,95,96),c(3600,96,108,96,107)]
+        p=local_pivots(prior)
+        self.assertEqual(p[-1].t,2700)
+        self.assertFalse(any(x.t==2700 for x in local_pivots(prior[:-1])))
+        self.assertIsNotNone(reaction_reversal(1,c(4500,107,114,106,113),prior,p,2700))
+
+    def test_shift_ob_freshness_and_mirror(self):
+        from research.runner.contextual_setup_v16 import shift_ob
+        for d in (1,-1):
+            cv=lambda x:x if d==1 else 300-x
+            def c(t,o,h,l,cl):return replay.Bar(t,cv(o),max(cv(h),cv(l)),min(cv(h),cv(l)),cv(cl),1,.5)
+            head=replay.Pivot(-d,cv(95),0)
+            prior=[c(0,103,105,95,98),c(900,98,111,97,110)]
+            shift=c(1800,110,116,106,115)
+            q,trace=shift_ob(d,head,shift,prior,2700)
+            self.assertEqual(q.kind,"OB")
+            self.assertEqual(trace["entry"],cv(105))
+            self.assertIsNone(shift_ob(d,head,c(1800,110,116,104,115),prior,2700))
+            self.assertIsNone(shift_ob(d,head,shift,prior,1800))

@@ -17,7 +17,9 @@ from research.runner.inputs import verified_bars, verified_funding
 from research.runner.confirmed_filters import protection_trigger
 from research.runner.protected_structure import ProtectedStructure, self_test as test_protected_structure
 from research.runner.local_context_shift import local_reversal, reaction_reversal, self_test as test_local_shift
-from research.runner.impulse_context import Impulse, MODES as FIB_MODES, context as impulse_context, linked_zone, self_test as test_impulse
+from research.runner.impulse_context import Impulse, MODES as ORIGINAL_MODES, context as impulse_context, linked_zone, self_test as test_impulse
+
+from research.runner.contextual_setup_v16 import local_pivots, shift_ob
 
 from research.runner.journal_context import CalendarStructure, context as journal_context, priority, self_test as test_journal
 
@@ -26,6 +28,8 @@ PL=ZoneInfo("Europe/Warsaw")
 LONDON=ZoneInfo("Europe/London")
 NY=ZoneInfo("America/New_York")
 DAY=86400
+FIB_MODES=(*ORIGINAL_MODES,"contextual")
+CONTEXT_MODELS={"QM_M15","OF_M15_base","OF_M15_weak"}
 BUFFERS=(3,)  # Existing production buffer; not optimized.
 MODELS=("QM_M15",)+tuple(f"OF_{tf}_{variant}" for tf in ("M5","M15","H1","H4") for variant in ("base","weak"))+("IB_M15_market",)
 TTL=10800  # Research convention: same three-hour setup lifetime.
@@ -243,7 +247,13 @@ class Account:
             # On the first touch the local M15 entry zone may become filled;
             # do not retrospectively cancel a fill inside that same candle.
             local=p.get("local_zone")
-            if local is not None and local not in frames[p.get("entry_tf",900)].zones:valid=False
+            if local is not None and local not in frames[p.get("entry_tf",900)].zones:
+                if p.get("contextual_ob"):
+                    # This OB is independently confirmed by the shift, not
+                    # injected into the shared Frame (old models stay unchanged).
+                    if any(v.t+900>p["shift_time"] and d*(v.c-(local.lo if d==1 else local.hi))<0
+                           for v in frames[900].bars):valid=False
+                else:valid=False
             if p.get("market_next_open"):pass
             elif not valid:
                 self.reject("pending_poi_invalidated");self.pending=None
@@ -321,7 +331,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
     classification_counts=Counter()
     levels=Levels();filled=set();first_tests={};shift_fresh={};contact_state={};m15_history=deque(maxlen=32)
     touches={1:deque(),-1:deque()}
-    accounts=[Account(m,k,fee,slip,mode) for m in MODELS for k in BUFFERS for mode in FIB_MODES]
+    accounts=[Account(m,k,fee,slip,mode) for m in MODELS for k in BUFFERS for mode in FIB_MODES if mode!="contextual" or m in CONTEXT_MODELS]
     accounts.append(Account("QM_H1",3,fee,slip,"journal"))
     count=0;daily=None;bounds=None;excursion={};excursion_at={}
     for x in bars:
@@ -442,17 +452,23 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             # belong to its reaction episode, not simply occur near any POI.
             def select(kind,mode):
                 fn=local_reversal if kind=="qm" else reaction_reversal
-                pool=valid if mode!="journal" else [v for v in journal_touches[d] if now-v[0]<=MAX_AGE and v[2] in frames[v[1]].zones and v[2] not in filled and contact_state.get((v[1],v[2]),{}).get("episode")==v[3]]
-                for touch_at,tf,z,episode in sorted(pool,key=priority if mode=="journal" else lambda v:(v[0],v[1]),reverse=True):
+                pool=valid if mode not in ("journal","contextual") else [v for v in journal_touches[d] if now-v[0]<=MAX_AGE and v[2] in frames[v[1]].zones and v[2] not in filled and contact_state.get((v[1],v[2]),{}).get("episode")==v[3]]
+                for touch_at,tf,z,episode in sorted(pool,key=priority if mode in ("journal","contextual") else lambda v:(v[0],v[1]),reverse=True):
                     ev=fn(d,bar,prior,m15_prev_pivots,episode)
+                    strength="two_right"
+                    if ev is None and mode=="contextual":
+                        ev=fn(d,bar,prior,local_pivots(prior),episode)
+                        strength="one_right"
                     if ev is None:continue
                     head=ev["head"]
                     hb=next((v for v in prior if v.t==head.t),None)
                     if hb is None or not b.overlap(hb,z) or touch_at>=head.t+900:continue
                     if not (episode<=head.t+899 and touch_at>=episode):continue
                     lineage=None
-                    if mode in ("impulse","journal"):
+                    if mode in ("impulse","journal","contextual"):
                         selected=linked_zone(d,head,bar,prior,f.zones,filled,first_tests,now,ALLOWED_POI)
+                        if selected is None and mode=="contextual":
+                            selected=shift_ob(d,head,bar,prior,now)
                         if selected is None:continue
                         local,lineage=selected
                     else:
@@ -472,6 +488,9 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                               context_sweep=contextual_sweep,setup_utc=b.utc(now),
                               session_context=active_sessions(now))
                     if lineage is not None:base["impulse_zone_lineage"]=lineage
+                    if mode=="contextual":
+                        base["local_pivot_strength"]=strength
+                        base["contextual_ob"]=bool(lineage and lineage.get("shift_confirmed_ob"))
                     return base,ev,episode
                 return None
             for mode in FIB_MODES:
@@ -484,13 +503,14 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                                          "qm_pivots":[ev[k]._asdict() for k in ("shoulder","pivot","head")]}
                         classification_counts[f"900:local_qm_context:{mode}"]+=1
                     of=select("of",mode)
-                    if of and (structures[3600].trend==d if mode!="journal" else structures[14400].trend==d):
+                    if of and (structures[3600].trend==d if mode not in ("journal","contextual") else structures[14400].trend==d):
                         base,ev,episode=of;head=ev["head"];local=base["local_zone"]
                         edge=local.lo if d==1 else local.hi
                         relevant=d*(head.px-edge)<=0
                         anchor=head.px if relevant else edge
                         classification_counts[f"900:local_of_context:{mode}"]+=1
                         for name,tf_mode in (("M5",300),("M15",900),("H1",3600),("H4",14400)):
+                            if mode=="contextual" and name!="M15":continue
                             if mode=="journal" and name=="H1":continue # independent H1 route below
                             cf=structures[tf_mode];when=cf.shift_time
                             if tf_mode==300 and not (cf.trend==d and when is not None and episode<=when<=now):continue
@@ -517,7 +537,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                             external_event=st.latest["kind"] if st.latest else "no_new_event",
                             htf_bias={str(k):structures[k].trend for k in (3600,14400,86400)},
                             shift_price=bar.c,shift_time=now,setup_utc=b.utc(now))
-                        for mode in FIB_MODES:ideas[("IB_M15_market",mode)]=dict(ib_idea)
+                        for mode in ORIGINAL_MODES:ideas[("IB_M15_market",mode)]=dict(ib_idea)
                         classification_counts["900:local_ib_context"]+=1
                         excursion.pop(d,None);excursion_at.pop(d,None)
         # Independent H1 external reversal: no M15 or M5 shift prerequisite.
@@ -553,7 +573,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
                     break
         for (model,mode),idea in ideas.items():
             idea["impulse_context"]=impulse_context(impulses,idea,now)
-            if mode=="journal":idea["journal_context"]=journal_context(idea,frames,structures,impulses,calendar,levels,now)
+            if mode in ("journal","contextual"):idea["journal_context"]=journal_context(idea,frames,structures,impulses,calendar,levels,now)
             # Local shifts are evaluated at their own close. No future
             # freshness state is used; external event snapshots not required.
             targets,reason=structural_targets(idea["d"],idea["entry_limit"],frames,levels,filled,
@@ -562,7 +582,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002):
             if reason=="shift_inside_active_fta":reason="shift_inside_fresh_fta"
             for a in accounts:
                 if a.model!=model or a.fib_mode!=mode or not a.idle():continue
-                if mode=="journal" and idea["journal_context"]["compression_proxy"]:
+                if mode in ("journal","contextual") and idea["journal_context"]["compression_proxy"]:
                     a.events+=1;a.audit_idea(idea,targets,now);a.reject("compression_proxy_behind_stop");continue
                 if reason:a.events+=1;a.audit_idea(idea,targets,now);a.reject(reason)
                 else:a.propose(idea,targets,now,h1_closed if mode=="journal" and idea.get("entry_tf")==3600 else x)
@@ -685,7 +705,7 @@ def main():
         tp_diagnostics[a.name]={"rr_rejections":len(rejected),"gross_ge_1_net_below_1":sum(x.get("gross_rr",0)>=1 for x in rejected),
                                 "first_major_liquidity_net_ge_2_diagnostic_only":eligible_htf,
                                 "target_types":dict(counts),"examples":rejected[:2]}
-    report={"journal_context_hypotheses":["higher parent POI priority","raw POI contact without M5 reaction prerequisite","H4 continuation bias","independent H1 confirmation","closed weekly/monthly context","compression proxy rejection"],"journal_examples_verified":False,"fibonacci_modes":list(FIB_MODES),"structure_classification_counts":full[0].structure_counts,"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
+    report={"journal_context_hypotheses":["higher parent POI priority","raw POI contact without M5 reaction prerequisite","H4 continuation bias","independent H1 confirmation","closed weekly/monthly context","compression proxy rejection"],"journal_examples_verified":False,"v16_contextual_hypothesis":"Separate M15-only variant: one-right local pivot fallback and shift-confirmed fresh OB fallback; unchanged RR, cost and targets; no production deployment.","fibonacci_modes":list(FIB_MODES),"structure_classification_counts":full[0].structure_counts,"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
             "period_utc":[b.utc(start),b.utc(end)],"evaluation_m5":(end-start)//300,
             "warmup_days":30,"archive_sha256":pins,"funding_settlements":len(funding),
             "initial_usd":1000,"risk_fraction":.01,"leverage_cap":5,"min_net_rr":1,

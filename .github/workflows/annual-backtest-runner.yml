@@ -1,7 +1,7 @@
-name: Journal Context v15 - annual RR1 research backtest
+name: Journal Context v16 - causal local setup research
 on:
   push:
-    branches: [research/journal-context-v15-rr1]
+    branches: [research/journal-context-v16-setups]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/journal-context-v15-rr1'
+    if: github.ref == 'refs/heads/research/journal-context-v16-setups'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -59,4 +59,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/risk-results/
           git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/journal-context-v15-rr1
+          git push origin HEAD:research/journal-context-v16-setups

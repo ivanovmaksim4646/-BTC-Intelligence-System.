@@ -273,3 +273,5 @@ Next #7 only after full integration: limit lifecycle and cancellation, FTA inval
 Run 46134822254 is superseded diagnostic evidence, not accepted Backtest #6. Preserve audit history. The replacement remains #6, not #7. Full acceptance requires integrated QM/OF/IB/range, market and limit lifecycle, confirmed FTA management, counterfactual cancellation statistics and shared-risk arbitration. Do not mark the replacement complete until those execution paths are tested. No production changes.
 
 - V15 isolated RR sensitivity: minimum net RR 1 instead of 2 at proposal and fill; same V14 archive, other rules unchanged; production unchanged. Annual run pending.
+
+- 2026-11-29 | V16 research: independent contextual M15 QM/OF variant, causal one-right local pivot and fresh shift-confirmed OB fallback; original V15 models retained; minimum clean RR1, unchanged structural targets/cost/risk. Setup selection contract in docs/setup-selection-v16.md. Synthetic tests added; full run pending. No production, Telegram or Notion change; no real user chart example validated yet.
