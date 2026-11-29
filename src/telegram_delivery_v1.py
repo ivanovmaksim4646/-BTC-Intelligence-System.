@@ -122,10 +122,7 @@ def candidate(feed, now):
     generated = stamp(feed.get("generated_at_utc"))
     if not generated or not 0 <= (now-generated).total_seconds() <= MAX_AGE:
         return None
-    structural = session_structure_candidate(feed, now)
-    # A sweep or optional FVG alone is not worth interrupting the user.
-    if structural is not None and structural["episode_id"].endswith(":shift"):
-        return structural
+    # Structural WATCH/SETUP stays in the report; only exceptional flow is pushed.
     okx = feed.get("okx_spot_persistence") or {}
     end = okx.get("end_ms")
     direction = okx.get("direction")
@@ -266,7 +263,7 @@ def main():
             if episode in episodes or item["end_ms"]<previous.get("structural_end_ms",0):
                 print("Duplicate or old structural WATCH suppressed")
                 return
-            message_id=send(token,chat,item["text"],silent=True)
+            message_id=send(token,chat,item["text"])
             previous.update(structural_episode_ids=(episodes+[episode])[-64:],
                             structural_end_ms=item["end_ms"],structural_message_id=message_id,
                             accepted_at_utc=now.isoformat())
@@ -279,7 +276,7 @@ def main():
         if item["end_ms"]<=previous.get("end_ms",0):
             print("Old observation suppressed")
             return
-        message_id=send(token,chat,item["text"],silent=True)
+        message_id=send(token,chat,item["text"])
         previous.update(source=item["source"],direction=item["direction"],end_ms=item["end_ms"],
                         provider_message_id=message_id,accepted_at_utc=now.isoformat())
         save(STATE,previous)
