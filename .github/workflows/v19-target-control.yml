@@ -1,0 +1,24 @@
+name: V19 target control tests
+on:
+  push:
+    branches: [research/v19-target-audit]
+    paths:
+      - 'research/runner/**'
+      - '.github/workflows/v19-target-control.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  controls:
+    if: github.ref == 'refs/heads/research/v19-target-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regression tests
+        run: python -m unittest discover -s tests -p 'test_research_runner.py' -v
+      - name: Structural target and FTA controls
+        run: python -c 'from research.runner.risk_profile_replay import self_test; self_test(); print("V19 controls passed")'
