@@ -38,7 +38,7 @@ def evaluate(confluence, gate, now=None):
         "watch_candidates":[]}
     diag=out["context_diagnostics"]
     for p in gate.get("structural_research",[]):
-        if not isinstance(p,dict) or p.get("status")!="paper_candidate" or p.get("entry_close_utc")!=close:continue
+        if not isinstance(p,dict) or p.get("entry_mode") is not None or p.get("status")!="paper_candidate" or p.get("entry_close_utc")!=close:continue
         d=p.get("direction")
         e,s,t,c=(p.get(k) for k in ("entry","stop_loss","take_profit","cost_bps"))
         if d not in ("long","short") or not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (e,s,t,c)):continue
@@ -55,6 +55,37 @@ def evaluate(confluence, gate, now=None):
     diag["m15_structural_gate"]=gate.get("m15_structural_gate") or {}
     if diag["advisory_missing"]:
         out["warnings"].extend("advisory_missing_"+x for x in diag["advisory_missing"] if x!="liquidation_heatmap")
+    # Structural pending-limit route: price chronology is independently
+    # validated by the M15 evidence gate. Delta/confluence is advisory here,
+    # never a substitute for closed structure or a veto on it. Legacy OF
+    # admission retains its original flow and direction requirements.
+    independent=[]
+    for p in gate.get("structural_research",[]):
+        if not isinstance(p,dict) or p.get("status")!="paper_candidate":continue
+        if p.get("model") not in ("MTF_POI_QM_M15","SESSION_SWEEP_M15_SHIFT"):continue
+        if (p.get("entry_mode")!="pending_limit_at_confirmed_shift" or
+            p.get("venue_candle_close_verified") is not True or p.get("fvg_optional") is not True or
+            p.get("entry_close_utc")!=close or p.get("poi_kind") not in ("OB","FVG","IFVG")):continue
+        shift=p.get("shift_close_utc");available=p.get("poi_available_at")
+        if (type(shift) is not int or shift%900 or not 0<=close-shift<1800 or
+            type(available) is not int or available>close):continue
+        d=p.get("direction")
+        e,s,t,c=(p.get(k) for k in ("entry","stop_loss","take_profit","cost_bps"))
+        if d not in ("long","short") or not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (e,s,t,c)):continue
+        if not (s<e<t if d=="long" else t<e<s):continue
+        rr=(abs(t-e)-e*c/10000)/(abs(e-s)+e*c/10000)
+        if rr>=2:independent.append({**p,"rr_net_estimate":rr})
+    if independent:
+        latest=max(p["shift_close_utc"] for p in independent)
+        candidates=[p for p in independent if p["shift_close_utc"]==latest]
+        if len({p["direction"] for p in candidates})!=1:
+            return reject("simultaneous_opposing_structural_candidates")
+        p=min(candidates,key=lambda x:(abs(x["take_profit"]-x["entry"]),-abs(x["entry"]-x["stop_loss"])))
+        out["warnings"].extend("structural_context_missing_"+x for x in diag["core_missing"])
+        out["warnings"].extend("structural_context_conflict_"+x for x in diag["conflicts"])
+        out["decision"]=p["direction"].upper()
+        out["paper_signal"]={**p,"paper_only":True,"risk_fraction_cap":0.01,"leverage_cap":5}
+        return out
     if diag["core_missing"] or diag["conflicts"]:
         return reject("incomplete_or_conflicting_evidence")
     direction=confluence.get("watch_direction")
@@ -62,7 +93,7 @@ def evaluate(confluence, gate, now=None):
         return reject("no_aligned_direction")
     candidates=[]
     for p in gate.get("structural_research",[]):
-        if p.get("direction")!=direction or p.get("entry_close_utc")!=close or p.get("status")!="paper_candidate":
+        if not isinstance(p,dict) or p.get("entry_mode") is not None or p.get("direction")!=direction or p.get("entry_close_utc")!=close or p.get("status")!="paper_candidate":
             continue
         e,s,t,c=(p.get(k) for k in ("entry","stop_loss","take_profit","cost_bps"))
         if not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (e,s,t,c)):

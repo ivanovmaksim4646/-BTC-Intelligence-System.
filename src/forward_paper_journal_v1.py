@@ -31,6 +31,7 @@ def admit(preview,rows,now,enabled=False):
     start=(int(now.timestamp())//300+1)*300
     return {"id":ident,"source":VENUE,"direction":d,"issued_at_utc":now.isoformat(),"eligible_from":start,"expires_at":start+900,"entry":e,"stop_loss":s,"take_profit":t,"cost_bps":c,"quantity_btc":qty,"risk_usd":qty*risk,"status":"pending","paper_only":True,"last_processed":start-300,
             **({"episode_id":episode} if episode is not None else {}),
+            **({k:p[k] for k in ("model","entry_mode","poi_kind","shift_close_utc","poi_available_at") if k in p}),
             **({"fta":fta,"fta_kind":p.get("fta_kind"),"management":p["management"],"active_stop_loss":s,"be_trigger":None} if managed else {})}
 def opposing_shift(bars,i,fill_bar,direction,tf):
     # Closed, contiguous source only; aggregate complete UTC-aligned M15.
@@ -109,7 +110,7 @@ def advance(row,bars,now):
 def stats(rows):
     wins=[x for x in rows if x["status"]=="win"];losses=[x for x in rows if x["status"]=="loss"];be=[x for x in rows if x["status"]=="be"];closed=wins+losses+be
     pnl=sum(x["pnl_usd"] for x in closed)
-    return {"initial_equity_usd":1000,"equity_usd":1000+pnl,"wins":len(wins),"losses":len(losses),"be":len(be),"win_rate_pct":100*len(wins)/(len(wins)+len(losses)) if wins or losses else None,"pnl_usd":pnl,"pnl_pct":pnl/10,"total_r":sum(x["r_multiple"] for x in closed),"open":sum(x["status"]=="open" for x in rows),"pending":sum(x["status"]=="pending" for x in rows),"censored":sum(x["status"].startswith("censored") for x in rows),"expired":sum(x["status"]=="expired" for x in rows),"cancelled":sum(x["status"]=="cancelled" for x in rows)}
+    return {"initial_equity_usd":1000,"equity_usd":1000+pnl,"wins":len(wins),"losses":len(losses),"be":len(be),"win_rate_pct":100*len(wins)/(len(wins)+len(losses)) if wins or losses else None,"pnl_usd":pnl,"pnl_pct":pnl/10,"total_r":sum(x["r_multiple"] for x in closed),"open":sum(x["status"]=="open" for x in rows),"pending":sum(x["status"]=="pending" for x in rows),"censored":sum(x["status"].startswith("censored") for x in rows),"expired":sum(x["status"]=="expired" for x in rows),"cancelled":sum(x["status"]=="cancelled" for x in rows),"unfilled":sum(x["status"] in ("expired","cancelled") for x in rows)}
 def main():
     # User-authorized prospective simulation only; preview quality gates remain mandatory.
     enabled=True

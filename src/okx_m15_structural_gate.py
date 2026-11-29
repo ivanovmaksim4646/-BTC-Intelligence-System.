@@ -1,5 +1,5 @@
 """Closed M15 QM neckline shift, independent of same-bar TV webhooks.
-Conservative research/live candidate route; no execution. M5 used only for retest.
+Prospective paper limit candidate route; no execution. M5 checks freshness and prior touches.
 OB definition matches baseline research: last opposite candle before a close
 beyond the preceding three candles' extreme. Not discretionary OB validation.
 """
@@ -73,6 +73,102 @@ def ob_zones(bars,step,at,direction):
                        "formed":a["t"],"available_at":b["t"]+step})
     return result
 
+def session_sweep_events(bars, now):
+    """Causal Asia sweep -> local M15 body break; FVG is optional context.
+
+    02–08 / 08–11 Warsaw are the existing research session windows.
+    The one-left/right pivot is an internal structural level, not external BOS.
+    Input must already be verified, contiguous closed M15 bars.
+    """
+    from zoneinfo import ZoneInfo
+    tz=ZoneInfo("Europe/Warsaw")
+    day=now.astimezone(tz).date()
+    bars=[x for x in bars if x["t"]+M15<=now.timestamp()]
+    def boundary(hour):
+        return int(dt.datetime.combine(day,dt.time(hour),tzinfo=tz).timestamp())
+    start,finish,eu_end=boundary(2),boundary(8),boundary(11)
+    asia=[x for x in bars if start<=x["t"]<finish]
+    if len(asia)!=(finish-start)//M15 or not asia or asia[0]["t"]!=start or asia[-1]["t"]+M15!=finish:
+        return []
+    hi=max(x["h"] for x in asia);lo=min(x["l"] for x in asia)
+    recent=[]
+    for i,b in enumerate(bars):
+        if not finish<=b["t"]<eu_end:continue
+        for direction,level in (("short",hi),("long",lo)):
+            short=direction=="short"
+            if not (b["h"]>level>b["c"] if short else b["l"]<level<b["c"]):continue
+            pivots=[bars[k] for k in range(1,i-1) if bars[k]["t"]>=finish-3600
+                and (bars[k]["l"]<min(bars[k-1]["l"],bars[k+1]["l"]) if short
+                     else bars[k]["h"]>max(bars[k-1]["h"],bars[k+1]["h"]))]
+            neckline=(pivots[-1]["l"] if short else pivots[-1]["h"]) if pivots else None
+            extreme=b["h"] if short else b["l"]
+            stage="sweep";event=b;gap=None;shift=None;shiftbar=None
+            for k in range(i+1,len(bars)):
+                x=bars[k]
+                if (x["h"]>extreme if short else x["l"]<extreme):
+                    stage=None;break
+                if stage=="sweep" and neckline is not None and (x["c"]<neckline if short else x["c"]>neckline):
+                    stage="shift";event=x;shift=x["t"]+M15;shiftbar=x
+                if stage=="shift" and k>=i+2:
+                    a,m=bars[k-2:k]
+                    if m["t"]>=shift-M15 and (x["h"]<a["l"] if short else x["l"]>a["h"]):
+                        gap=(x["h"],a["l"]) if short else (a["h"],x["l"])
+                        stage="fvg";event=x
+                # FVG invalidation removes that supplementary zone, not the
+                # already observed structural shift. The sweep extreme still invalidates.
+                if stage=="fvg" and gap and (x["c"]>gap[1] if short else x["c"]<gap[0]):
+                    gap=None;stage="shift";event=shiftbar
+            if stage is None:continue
+            end=event["t"]+M15
+            if not 0<=now.timestamp()-end<M15:continue
+            recent.append({"direction":direction,"stage":stage,"event_close":end,"shift_close":shift,
+                "head":extreme,"head_open":b["t"],"neckline":neckline,"asia_level":level,
+                "fvg":list(gap) if gap else None})
+    return recent
+
+
+def pending_limit_plans(frames, q, close, model, mtf_hits=()):
+    """Build a prospective limit from an already confirmed POI, not from a fill.
+
+    FVG/IFVG/OB are alternatives. Keep the existing risk planner and nearest
+    verified target. No FVG or already touched limit is never a fabricated fill.
+    """
+    direction=q["direction"];short=direction=="short";shift=q["shift_close"];head=q["head_open"]
+    m15=frames["15m"]["bars"];m5=frames["5m"]["bars"]
+    if not 0<=close-shift<2*M15:return []
+    last=m5[-1]["c"]
+    shiftbar=next((x for x in m15 if x["t"]+M15==shift),None)
+    if shiftbar is None:return []
+    if any((x["h"]>=q["head"] if short else x["l"]<=q["head"]) for x in m5 if x["t"]>=shift):
+        return []
+    # Entry POIs must be available before admission. Do not select an arbitrary
+    # midpoint or fabricate a POI from the neckline.
+    local=[("15m",z) for z in prior_poi_zones(m15,M15,close,direction)+ob_zones(m15,M15,close,direction)
+           if head<=z["formed"] and shift<=z["available_at"]<=close]
+    choices=local+list(mtf_hits)
+    out=[]
+    for tf,z in choices:
+        # First-touched (proximal) edge of the zone; no forced 50% entry.
+        entry=z["low"] if short else z["high"]
+        if not (entry>last if short else entry<last):continue
+        available=max(shift,z["available_at"])
+        subsequent=[x for x in m5 if x["t"]>=available]
+        if any((x["h"]>=entry if short else x["l"]<=entry) for x in subsequent):continue
+        risk=structural_plan(frames,direction,entry,q["head"],z,close,separate_fta=True)
+        target=risk.get("take_profit");zone=risk.get("fta_zone")
+        if zone and zone["low"]<=shiftbar["c"]<=zone["high"]:
+            risk.update(status="withheld",reason="shift_inside_fta")
+        elif target is not None and any((x["l"]<=target if short else x["h"]>=target) for x in m5 if x["t"]>=shift):
+            risk.update(status="withheld",reason="target_reached_before_order")
+        out.append({"direction":direction,"entry_close_utc":close,"htf":tf,
+                    "poi_kind":z["kind"],"poi_formed":z["formed"],"poi_available_at":z["available_at"],
+                    "model":model,"entry_mode":"pending_limit_at_confirmed_shift",
+                    "shift_close_utc":shift,"neckline":q["neckline"],"qm_head":head,
+                    "episode_id":f"{direction}:m15:{shift}",
+                    "fvg_optional":True,"venue_candle_close_verified":True,**risk})
+    return out
+
+
 def evaluate(snapshot,now=None):
     now=now or dt.datetime.now(dt.timezone.utc)
     out={"status":"unavailable","reasons":[],"shifts":[],"structural_research":[]}
@@ -116,30 +212,17 @@ def evaluate(snapshot,now=None):
                 hits.append((tf,z))
         if not hits:row["reasons"].append("no_active_pre_head_mtf_poi");continue
         row["poi_matches"]=[{"htf":tf,**z} for tf,z in hits]
-        # M5 confirmation is only a subsequent retest of the M15 neckline,
-        # not a second M5 shift. No same-bar TradingView event required.
-        level=q["neckline"]
-        first=next((b for b in subsequent if b["l"]<=level<=b["h"] and (b["c"]<level if short else b["c"]>level)),None)
-        if first is None:row["status"]="watch_retest";continue
-        row["retest_close"]=first["t"]+M5
-        if first["t"]+M5!=close:
-            row["reasons"].append("first_retest_already_passed");continue
-        for tf,z in hits:
-            risk=structural_plan(frames,direction,first["c"],q["head"],z,close,separate_fta=True)
-            # Preserve the existing shift-inside-opposing-zone check.
-            # A subsequent FTA touch alone never invalidates a limit.
-            target=risk.get("take_profit")
-            zone=risk.get("fta_zone")
-            shiftbar=next(b for b in frames["15m"]["bars"] if b["t"]+M15==shift)
-            if zone and zone["low"]<=shiftbar["c"]<=zone["high"]:
-                risk.update(status="withheld",reason="shift_inside_fta")
-            elif target is not None and any((b["l"]<=target if short else b["h"]>=target) for b in subsequent):
-                risk.update(status="withheld",reason="target_reached_before_order")
-            p={"direction":direction,"entry_close_utc":close,"htf":tf,
-               "poi_kind":z["kind"],"poi_formed":z["formed"],"model":"MTF_POI_QM_M15",
-               "shift_close_utc":shift,"neckline":level,"qm_head":head,
-               "episode_id":f"{direction}:{head}:{shift}",**risk}
-            out["structural_research"].append(p)
-        row["status"]="retest_observed"
-    if not out["shifts"]:out["reasons"].append("no_recent_m15_qm_shift")
+        plans=pending_limit_plans(frames,q,close,"MTF_POI_QM_M15",hits)
+        out["structural_research"].extend(plans)
+        row["status"]="pending_limit_candidate" if any(p["status"]=="paper_candidate" for p in plans) else "setup_observed"
+        if not plans:row["reasons"].append("no_unfilled_valid_entry_poi")
+    # Session liquidity sweep is a separate structural precursor to a local
+    # M15 shift; it does not require the QM head to become a two-right pivot.
+    for event in session_sweep_events(frames["15m"]["bars"],now):
+        out.setdefault("session_events",[]).append(event)
+        if event["shift_close"] is None:continue
+        plans=pending_limit_plans(frames,event,close,"SESSION_SWEEP_M15_SHIFT")
+        out["structural_research"].extend(plans)
+    if not out["shifts"] and not any(e.get("shift_close") for e in out.get("session_events",[])):
+        out["reasons"].append("no_recent_m15_shift")
     return out
