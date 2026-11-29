@@ -78,6 +78,75 @@ def watch_summary(feed,blocks,end,sign,aligned):
             f"30 хв тиску; ціна {'узгоджена' if aligned else 'неоднозначна'}.\n"
             f"Висновок: {conclusion} WATCH, не вхід.")
 
+def session_structure_candidate(feed, now):
+    """Closed M15 early-Europe session sweep/local break/FVG WATCH, never an entry."""
+    import math
+    from zoneinfo import ZoneInfo
+    chart=feed.get("chart_snapshot") or {}
+    collected=stamp(chart.get("collected_at_utc"))
+    if (chart.get("status")!="verified_subset" or chart.get("source")!="OKX BTC-USDT-SWAP"
+        or not collected or not 0<=(now-collected).total_seconds()<=MAX_AGE):
+        return None
+    bars=((chart.get("timeframes") or {}).get("15m") or {}).get("bars")
+    if not isinstance(bars,list) or len(bars)<24:return None
+    for i,b in enumerate(bars):
+        if (not isinstance(b,dict) or type(b.get("t")) is not int or b["t"]%900
+            or b["t"]+900>min(now.timestamp(),collected.timestamp())
+            or any(type(b.get(k)) not in (int,float) or not math.isfinite(b[k]) for k in ("o","h","l","c"))
+            or not 0<b["l"]<=min(b["o"],b["c"])<=max(b["o"],b["c"])<=b["h"]
+            or (i and b["t"]-bars[i-1]["t"]!=900)):
+            return None
+    # Configured observation windows in Poland time, not cash-market hours.
+    tz=ZoneInfo("Europe/Warsaw")
+    day=now.astimezone(tz).date()
+    def boundary(hour):
+        return int(dt.datetime.combine(day,dt.time(hour),tzinfo=tz).timestamp())
+    start,finish,eu_end=boundary(2),boundary(8),boundary(11)
+    asia=[b for b in bars if start<=b["t"]<finish]
+    if len(asia)!=(finish-start)//900 or not asia or asia[0]["t"]!=start or asia[-1]["t"]+900!=finish:
+        return None
+    hi=max(b["h"] for b in asia);lo=min(b["l"] for b in asia)
+    recent=[]
+    for i,b in enumerate(bars):
+        if not finish<=b["t"]<eu_end:continue
+        for direction,level in (("short",hi),("long",lo)):
+            short=direction=="short"
+            if not (b["h"]>level>b["c"] if short else b["l"]<level<b["c"]):continue
+            # One-left/right confirmed local pivot; not external BOS.
+            pivots=[bars[k] for k in range(1,i-1) if bars[k]["t"]>=finish-3600
+                and (bars[k]["l"]<min(bars[k-1]["l"],bars[k+1]["l"]) if short
+                     else bars[k]["h"]>max(bars[k-1]["h"],bars[k+1]["h"]))]
+            neckline=(pivots[-1]["l"] if short else pivots[-1]["h"]) if pivots else None
+            extreme=b["h"] if short else b["l"]
+            stage="sweep"; event=b; gap=None
+            for k in range(i+1,len(bars)):
+                x=bars[k]
+                if (x["h"]>extreme if short else x["l"]<extreme):
+                    stage=None;break
+                if stage=="sweep" and neckline is not None and (x["c"]<neckline if short else x["c"]>neckline):
+                    stage="shift";event=x
+                if stage=="shift" and k>=i+2:
+                    a,m=bars[k-2:k]
+                    if m["t"]>=event["t"] and (x["h"]<a["l"] if short else x["l"]>a["h"]):
+                        gap=(x["h"],a["l"]) if short else (a["h"],x["l"])
+                        stage="fvg";event=x
+                if stage=="fvg" and gap and (x["c"]>gap[1] if short else x["c"]<gap[0]):
+                    stage=None;break
+            if stage is None:continue
+            end=event["t"]+900
+            if not 0<=now.timestamp()-end<900:continue
+            desc={"sweep":"пересвіп Азії + повернення","shift":"пересвіп Азії + пробій локального M15 рівня тілом","fvg":"пересвіп Азії + M15 пробій + підтверджена FVG"}[stage]
+            clock=dt.datetime.fromtimestamp(end,dt.timezone.utc).astimezone(tz).strftime("%d.%m %H:%M")
+            label="WATCH "+direction.upper()
+            detail=f"Asia {'High' if short else 'Low'}: {level:,.2f}; sweep: {extreme:,.2f}."
+            if neckline is not None:detail+=f" M15 рівень: {neckline:,.2f}."
+            if gap:detail+=f" FVG: {gap[0]:,.2f}–{gap[1]:,.2f}."
+            recent.append({"source":"OKX Futures structural","direction":label,"end_ms":end*1000,
+                "episode_id":f"{direction}:{b['t']}:{stage}",
+                "text":f"📊 СТРУКТУРА | {label}\nBTC • {clock} PL • OKX Futures\n{desc}.\n{detail}\nWATCH, не вхід: POI/SL/TP/RR потребують окремої валідації."})
+    return max(recent,key=lambda x:x["end_ms"]) if recent else None
+
+
 def candidate(feed, now):
     """Emit fresh experimental observations, never a paper entry."""
     if not isinstance(feed, dict):
@@ -85,6 +154,9 @@ def candidate(feed, now):
     generated = stamp(feed.get("generated_at_utc"))
     if not generated or not 0 <= (now-generated).total_seconds() <= MAX_AGE:
         return None
+    structural = session_structure_candidate(feed, now)
+    if structural is not None:
+        return structural
     okx = feed.get("okx_spot_persistence") or {}
     end = okx.get("end_ms")
     direction = okx.get("direction")
@@ -108,6 +180,8 @@ def candidate(feed, now):
         local = dt.datetime.fromtimestamp(end/1000,dt.timezone.utc)
         from zoneinfo import ZoneInfo
         clock = local.astimezone(ZoneInfo("Europe/Warsaw")).strftime("%d.%m %H:%M")
+        if not aligned:
+            direction = "FLOW BUY DIVERGENCE" if sign == 1 else "FLOW SELL DIVERGENCE"
         return {"source":"OKX Spot","direction":direction,"end_ms":end,
                 "text":f"📊 АНАЛІТИКА | {direction}\nBTC • {clock} PL • OKX\n"+watch_summary(feed,blocks,end,sign,aligned)}
     return None
@@ -205,14 +279,15 @@ def main():
                 save(STATE,previous)
             print("No fresh validated WATCH")
             return
-        if previous.get("source")==item["source"] and previous.get("direction")==item["direction"]:
+        if (previous.get("source")==item["source"] and previous.get("direction")==item["direction"]
+            and previous.get("episode_id")==item.get("episode_id")):
             print("Unchanged WATCH suppressed")
             return
-        if item["end_ms"]<=previous.get("end_ms",0):
+        if item["end_ms"]<previous.get("end_ms",0) or (item["end_ms"]==previous.get("end_ms",0) and not item.get("episode_id")):
             print("Old observation suppressed")
             return
         message_id=send(token,chat,item["text"])
-        previous.update(source=item["source"],direction=item["direction"],end_ms=item["end_ms"],
+        previous.update(source=item["source"],direction=item["direction"],end_ms=item["end_ms"],episode_id=item.get("episode_id"),
                         provider_message_id=message_id,accepted_at_utc=now.isoformat())
         save(STATE,previous)
         print("Telegram API accepted WATCH message; handset receipt unverified")
