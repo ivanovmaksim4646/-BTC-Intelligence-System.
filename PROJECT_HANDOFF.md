@@ -271,3 +271,5 @@ Next #7 only after full integration: limit lifecycle and cancellation, FTA inval
 
 ### 2026-11-28 | Latest user decision supersedes numbering freeze
 Run 46134822254 is superseded diagnostic evidence, not accepted Backtest #6. Preserve audit history. The replacement remains #6, not #7. Full acceptance requires integrated QM/OF/IB/range, market and limit lifecycle, confirmed FTA management, counterfactual cancellation statistics and shared-risk arbitration. Do not mark the replacement complete until those execution paths are tested. No production changes.
+
+- 2026-11-29 V17 research: V16 rejected. Frozen V14 RR2 baseline, independent removal of arbitrary five-body median only; all user rules retained. Full/train/holdout/stress comparisons pending. No production change.

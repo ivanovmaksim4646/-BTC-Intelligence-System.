@@ -1,7 +1,7 @@
-name: Journal Context v14 - annual research backtest
+name: V17 single-rule displacement ablation
 on:
   push:
-    branches: [research/journal-context-v14]
+    branches: [research/v17-displacement-ablation]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/journal-context-v14'
+    if: github.ref == 'refs/heads/research/v17-displacement-ablation'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -75,4 +75,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/risk-results/
           git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/journal-context-v14
+          git push origin HEAD:research/v17-displacement-ablation
