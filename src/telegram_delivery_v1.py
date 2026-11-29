@@ -151,7 +151,7 @@ def candidate(feed, now):
     return None
 
 def paper_candidate(row, now):
-    """Only prospectively admitted, unexpired pending simulations."""
+    """Only prospectively admitted, structurally active pending simulations."""
     import math
     if not isinstance(row,dict) or row.get("source")!="OKX BTC-USDT-SWAP" or row.get("paper_only") is not True or row.get("status")!="pending":
         return None
@@ -159,8 +159,8 @@ def paper_candidate(row, now):
     issued=stamp(row.get("issued_at_utc"))
     if d not in ("long","short") or not isinstance(ident,str) or not re.fullmatch(r"[a-f0-9]{24}",ident) or not issued or not 0<=(now-issued).total_seconds()<=420:
         return None
-    expiry=row.get("expires_at"); start=row.get("eligible_from")
-    if type(expiry) is not int or type(start) is not int or expiry!=start+900 or not now.timestamp()<expiry:
+    start=row.get("eligible_from")
+    if type(start) is not int or start%300 or not 0<start-issued.timestamp()<=300 or row.get("pending_policy")!="structure_v1":
         return None
     e,s,t,c=(row.get(k) for k in ("entry","stop_loss","take_profit","cost_bps"))
     if not all(type(v) in (int,float) and math.isfinite(v) and v>0 for v in (e,s,t,c)):
@@ -171,10 +171,8 @@ def paper_candidate(row, now):
     rr=(abs(t-e)-cost)/(abs(e-s)+cost)
     if rr<2:
         return None
-    from zoneinfo import ZoneInfo
-    clock=dt.datetime.fromtimestamp(expiry,dt.timezone.utc).astimezone(ZoneInfo("Europe/Warsaw")).strftime("%H:%M")
     marker="🟢" if d=="long" else "🔴"
-    return {"id":ident,"text":f"🚨 {marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до {clock} PL"}
+    return {"id":ident,"text":f"🚨 {marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до інвалідації"}
 
 
 def load(path):

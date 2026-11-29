@@ -40,13 +40,15 @@ class TelegramDeliveryTests(unittest.TestCase):
         start=int(now.timestamp())+300
         row={"source":"OKX BTC-USDT-SWAP","paper_only":True,"status":"pending",
              "direction":"long","id":"a"*24,"issued_at_utc":now.isoformat(),
-             "eligible_from":start,"expires_at":start+900,"entry":60000,
+             "eligible_from":start,"pending_policy":"structure_v1","entry":60000,
              "stop_loss":59400,"take_profit":61800,"cost_bps":14}
         msg=paper_candidate(row,now)["text"]
         self.assertTrue(msg.startswith("🚨 🟢 BTC PAPER LONG"))
         self.assertIn("Entry ",msg)
         self.assertIn("SL ",msg)
         self.assertIn("TP ",msg)
+        self.assertIn("Ліміт до інвалідації",msg)
+        self.assertNotIn("Ліміт до  ",msg)
         short=dict(row,direction="short",stop_loss=60600,take_profit=58200)
         self.assertTrue(paper_candidate(short,now)["text"].startswith("🚨 🔴 BTC PAPER SHORT"))
         self.assertIsNone(paper_candidate(dict(row,status="expired"),now))

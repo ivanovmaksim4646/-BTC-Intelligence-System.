@@ -121,3 +121,28 @@ class Tests(unittest.TestCase):
         self.assertEqual(result["wins"],0)
         self.assertEqual(result["losses"],0)
         self.assertIsNone(result["win_rate_pct"])
+
+    def test_pending_survives_old_timer_and_fills_later(self):
+        for direction in ("long","short"):
+            r=admit(self.managed(direction),[],NOW,True);t=r["eligible_from"]
+            self.assertNotIn("expires_at",r)
+            self.assertEqual(r["pending_policy"],"structure_v1")
+            b={"o":100.6,"h":100.8,"l":100.4,"c":100.6} if direction=="long" else {"o":99.4,"h":99.6,"l":99.2,"c":99.4}
+            bars=[dict(b,t=t+i*300) for i in range(12)]
+            pending=advance(r,bars,NOW+dt.timedelta(minutes=65))
+            self.assertEqual(pending["status"],"pending")
+            fill={"t":t+3600,"o":100,"h":100.4,"l":99.6,"c":100}
+            self.assertEqual(advance(pending,bars+[fill],NOW+dt.timedelta(minutes=70))["status"],"open")
+
+    def test_opposing_shift_after_pre_entry_fta_cancels(self):
+        from unittest.mock import patch
+        for direction in ("long","short"):
+            p=self.managed(direction)
+            r=admit(p,[],NOW,True);t=r["eligible_from"]
+            b={"o":101,"h":101.2,"l":100.5,"c":101} if direction=="long" else {"o":99,"h":99.5,"l":98.8,"c":99}
+            bars=[dict(b,t=t+i*300) for i in range(2)]
+            with patch("src.forward_paper_journal_v1.opposing_shift",return_value=True):
+                result=advance(r,bars,NOW+dt.timedelta(minutes=15))
+            self.assertEqual(result["status"],"cancelled")
+            self.assertEqual(result["cancel_reason"],"opposing_15m_shift_after_pre_entry_fta")
+            self.assertEqual(stats([result])["unfilled"],1)
