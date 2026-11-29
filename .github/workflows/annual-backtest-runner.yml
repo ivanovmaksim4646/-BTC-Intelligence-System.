@@ -1,7 +1,7 @@
-name: V17 single-rule displacement ablation
+name: V18 external sweep context
 on:
   push:
-    branches: [research/v17-displacement-ablation]
+    branches: [research/v18-sweep-context]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -9,6 +9,9 @@ on:
       - 'src/binance_futures_candles.py'
       - 'tests/test_research_runner.py'
       - '.github/workflows/annual-backtest-runner.yml'
+  pull_request:
+    branches: [research/v17-displacement-ablation]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,12 +20,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/v17-displacement-ablation'
+    if: github.ref == 'refs/heads/research/v18-sweep-context' || (github.event_name == 'pull_request' && github.head_ref == 'research/v18-sweep-context' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
           filter: blob:none
       - uses: actions/setup-python@v5
@@ -36,6 +40,22 @@ jobs:
             btc-um-m5-v1-${{ hashFiles('research/baseline/checksums.json') }}-
       - name: Research regression tests
         run: python -m unittest discover -s tests -p 'test_research_runner.py' -v
+      - name: Sweep context control tests
+        run: |
+          python - <<'PY'
+          from research.runner.risk_profile_replay import sweep_matches_head, MAX_AGE
+          from types import SimpleNamespace
+          for d in (1,-1):
+              head=SimpleNamespace(t=900,px=100-d*2)
+              event=dict(close=1200,level=100,extreme=100-d)
+              assert sweep_matches_head(d,head,event,2700)
+              assert not sweep_matches_head(d,head,None,2700)
+              assert not sweep_matches_head(d,head,event,1100)
+              assert not sweep_matches_head(d,head,event,1200+MAX_AGE+1)
+              assert not sweep_matches_head(d,SimpleNamespace(t=1800,px=head.px),event,2700)
+              assert not sweep_matches_head(d,SimpleNamespace(t=900,px=100),event,2700)
+          print("12 sweep predicate checks passed")
+          PY
       - name: Replay verified archives
         run: python -m research.runner.risk_profile_replay
       - name: Verify unchanged control and impulse results
@@ -65,14 +85,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish tables for GitHub connector
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p research/risk-results
           cp risk-profile-output/summary.json research/risk-results/summary.json
           cp risk-profile-output/structural-audit.json research/risk-results/structural-audit.json
           cp risk-profile-output/trades.json research/risk-results/trades.json
+          cp risk-profile-output/v18-sweep-trades.json research/risk-results/v18-sweep-trades.json
           python -c 'import json,os; from pathlib import Path; Path("research/risk-results/latest.json").write_text(json.dumps({"input_commit":os.environ["GITHUB_SHA"],"run_id":os.environ["GITHUB_RUN_ID"]},indent=2)+"\n")'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/risk-results/
           git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/v17-displacement-ablation
+          git push origin HEAD:research/v18-sweep-context
