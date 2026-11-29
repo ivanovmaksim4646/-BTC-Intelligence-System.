@@ -1,0 +1,19 @@
+name: Independent AI flow research v1
+on:
+  push:
+    branches: [research/independent-ai-flow-v1]
+    paths: ['src/ai_flow_research_v1.py','tests/test_ai_flow_research_v1.py','.github/workflows/ai-flow-research.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -p test_ai_flow_research_v1.py -v
+      - run: python -m src.ai_flow_research_v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-ai-research
+          path: data/BTC-ai-research-v1.json
