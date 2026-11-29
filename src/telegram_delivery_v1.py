@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import re
+import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -234,6 +235,7 @@ def main():
                     save(STATE,previous)
                     print("Telegram API accepted PAPER message; handset receipt unverified")
                 if paper and paper["id"] in repeat_pending:
+                    time.sleep(5)
                     reminder=send(token,chat,"🚨 ПОВТОР СИГНАЛУ\n"+paper["text"])
                     repeat_pending.remove(paper["id"])
                     previous["last_paper_repeat_message_id"]=reminder
