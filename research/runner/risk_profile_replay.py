@@ -310,7 +310,7 @@ class Account:
                     outcomes=dict(outcomes),rejections=dict(self.rejects),
                     pending_at_end=int(self.pending is not None),setup_at_end=int(self.setup is not None))
 
-def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True):
+def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True,sweep_context=False):
     if not bars or bars[0].t!=start-30*DAY or bars[-1].t!=end-300 or any(v.t-u.t!=300 for u,v in zip(bars,bars[1:])):
         raise ValueError("archive continuity/warmup")
     frames={tf:b.Frame(tf) for tf in b.FRAMES}
@@ -443,12 +443,17 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True):
             def select(kind,mode):
                 fn=local_reversal if kind=="qm" else reaction_reversal
                 pool=valid if mode!="journal" else [v for v in journal_touches[d] if now-v[0]<=MAX_AGE and v[2] in frames[v[1]].zones and v[2] not in filled and contact_state.get((v[1],v[2]),{}).get("episode")==v[3]]
-                for touch_at,tf,z,episode in sorted(pool,key=priority if mode=="journal" else lambda v:(v[0],v[1]),reverse=True):
+                candidates=sorted(pool,key=priority if mode=="journal" else lambda v:(v[0],v[1]),reverse=True)
+                if sweep_context and sweep and 0<=now-sweep["close"]<=MAX_AGE:
+                    candidates.append((sweep["close"]-300,900,None,sweep["close"]-300))
+                for touch_at,tf,z,episode in candidates:
                     ev=fn(d,bar,prior,m15_prev_pivots,episode)
                     if ev is None:continue
                     head=ev["head"]
                     hb=next((v for v in prior if v.t==head.t),None)
-                    if hb is None or not b.overlap(hb,z) or touch_at>=head.t+900:continue
+                    if hb is None or touch_at>=head.t+900:continue
+                    if z is not None and not b.overlap(hb,z):continue
+                    if z is None and not (head.t<=touch_at<head.t+900 and d*(head.px-sweep["level"])<0 and d*(head.px-sweep["extreme"])<=0):continue
                     if not (episode<=head.t+899 and touch_at>=episode):continue
                     lineage=None
                     if mode in ("impulse","journal"):
@@ -462,7 +467,7 @@ def run(bars,funding,start,end,fee=.0005,slip=.0002,*,median_filter=True):
                     entry=local.hi if d==1 else local.lo
                     contextual_sweep=sweep if sweep and episode-900<=sweep["close"]<=now else None
                     base=dict(d=d,entry_limit=entry,lo=local.lo,hi=local.hi,zone=z,local_zone=local,
-                              poi_tf=tf,poi=z.kind,entry_zone=local.kind,poi_touch_utc=b.utc(touch_at),
+                              poi_tf=tf,poi=z.kind if z is not None else "external_sweep",entry_zone=local.kind,poi_touch_utc=b.utc(touch_at),
                               poi_episode_utc=b.utc(episode),shift_utc=b.utc(now),shift_price=bar.c,shift_time=now,
                               broken_pivot=ev["pivot"].px,displacement_body=body,
                               structure_kind=ev["kind"],local_head=head._asdict(),
@@ -650,17 +655,17 @@ def main():
     start,end=stamp(START),stamp(END)
     funding=verified_funding(start,end)
     cut=start+int((end-start)//DAY*.75)*DAY
-    def window(lo,hi,fee=.0005,slip=.0002,*,median_filter=True):
+    def window(lo,hi,fee=.0005,slip=.0002,*,median_filter=True,sweep_context=False):
         sample=[x for x in bars if lo-30*DAY<=x.t<hi]
-        return run(sample,funding,lo,hi,fee,slip,median_filter=median_filter)
+        return run(sample,funding,lo,hi,fee,slip,median_filter=median_filter,sweep_context=sweep_context)
     full=window(start,end)
     train=window(start,cut)
     test=window(cut,end)
     stress=window(start,end,.0007,.0003)
-    ablation_full=window(start,end,median_filter=False)
-    ablation_train=window(start,cut,median_filter=False)
-    ablation_holdout=window(cut,end,median_filter=False)
-    ablation_stress=window(start,end,.0007,.0003,median_filter=False)
+    ablation_full=window(start,end,sweep_context=True)
+    ablation_train=window(start,cut,sweep_context=True)
+    ablation_holdout=window(cut,end,sweep_context=True)
+    ablation_stress=window(start,end,.0007,.0003,sweep_context=True)
     train_stats={a.name:a.report() for a in train}
     holdout_stats={a.name:a.report() for a in test}
     selected={}
@@ -710,7 +715,7 @@ def main():
                            "ten model labels retained; all OF now require M15 shift, M5 auxiliary variant and H1/H4 contextual variants; weak uses pre-entry M15 taker delta proxy; IB market unchanged",
                            "v11 control unchanged from v10; impulse mode selects a still-fresh M15 zone whose creation source belongs to the confirmed head-to-neckline impulse; nearest prospective edge, no RR selection. IB unchanged. Fibonacci only after structurally confirmed impulse endpoint; no ratios used to identify impulse or direction. Context snapshots are descriptive only, no mandatory filter. HTF structure, POI touch requirements, sessions, SL/TP and pending/BE policies retained.",
                            "POI repeated contact episode must be deeper; displacement proxy median last five M15 bodies and directional outer half close; context session opposite unswept boundary else v5 nearest external fallback; session windows recorded not hard entry gate"]}
-    report["v17_median_ablation"]={"single_change":"remove arbitrary five-body median threshold; retain directional close, outer-half close, confirmed shift and all other V14 rules","full":{a.name:a.report() for a in ablation_full},"train":{a.name:a.report() for a in ablation_train},"holdout":{a.name:a.report() for a in ablation_holdout},"stress":{a.name:a.report() for a in ablation_stress}}
+    report["v18_sweep_context"]={"single_change":"allow confirmed external sweep as alternative to parent POI; preserve V14 median filter and entry rules","full":{a.name:a.report() for a in ablation_full},"train":{a.name:a.report() for a in ablation_train},"holdout":{a.name:a.report() for a in ablation_holdout},"stress":{a.name:a.report() for a in ablation_stress}}
     previous=Path("research/risk-results/summary.json")
     pointer=Path("research/risk-results/latest.json")
     if previous.exists() and pointer.exists() and json.loads(pointer.read_text()).get("run_id")=="46178053172":
@@ -727,7 +732,7 @@ def main():
         report["v10_control_parity"]="exact"
     out=Path("risk-profile-output");out.mkdir(exist_ok=True)
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
-    (out/"v17-ablation-trades.json").write_text(json.dumps({a.name:a.rows for a in ablation_full},indent=2,allow_nan=False)+"\n")
+    (out/"v18-sweep-trades.json").write_text(json.dumps({a.name:a.rows for a in ablation_full},indent=2,allow_nan=False)+"\n")
     (out/"trades.json").write_text(json.dumps({a.name:a.rows for a in full},indent=2,allow_nan=False)+"\n")
     (out/"structural-audit.json").write_text(json.dumps({a.name:a.audit for a in full},indent=2,allow_nan=False)+"\n")
     print("RISK_PROFILE_RESULT",json.dumps({k:v for k,v in report.items() if k not in ("archive_sha256",)},separators=(",",":")),flush=True)
