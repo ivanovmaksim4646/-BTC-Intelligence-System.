@@ -1,18 +1,19 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-11-29T18:24:47.394245+00:00",
+  "generated_at_utc": "2026-11-29T18:28:06.179306+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [],
+  "conflicts": [
+    "spot_futures_disagree_5m"
+  ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -20,17 +21,22 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "4.73321993",
-        "volume_btc": "98.33748561",
+        "delta_btc": "0.52587968",
+        "volume_btc": "5.56906854",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "-46.3817",
+        "volume_btc": "256.4349",
+        "direction": "short",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "10.94322593",
-        "volume_btc": "114.54348683",
+        "delta_btc": "10.76959245",
+        "volume_btc": "111.44239419",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -38,8 +44,8 @@
     },
     "1h": {
       "spot": {
-        "delta_btc": "50.25123437",
-        "volume_btc": "201.58495883",
+        "delta_btc": "50.51669073",
+        "volume_btc": "195.99595735",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -47,8 +53,8 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "153.71204110",
-        "volume_btc": "696.90181392",
+        "delta_btc": "151.64139738",
+        "volume_btc": "693.65551704",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -64,34 +70,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": 77.1707,
-      "delta_percent": 0.24053,
-      "elapsed_seconds": 394.011,
-      "previous_timestamp_ms": 1795976290896,
-      "current_timestamp_ms": 1795976684907,
+      "delta_btc": 20.3463,
+      "delta_percent": 0.06327,
+      "elapsed_seconds": 199.051,
+      "previous_timestamp_ms": 1795976684907,
+      "current_timestamp_ms": 1795976883958,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 4.92591509737e-05,
-      "rate_percent": 0.0049259,
+      "rate_fraction": 5.02249423701e-05,
+      "rate_percent": 0.0050225,
       "next_funding_time_ms": 1796025600000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 60341.5,
-      "index_price": 60366.1,
-      "mark_timestamp_ms": 1795976685795,
-      "index_timestamp_ms": 1795976685722,
-      "mark_minus_index_usdt": -24.6,
-      "premium_bps": -4.075135,
+      "mark_price": 60327.0,
+      "index_price": 60347.6,
+      "mark_timestamp_ms": 1795976884906,
+      "index_timestamp_ms": 1795976884100,
+      "mark_minus_index_usdt": -20.6,
+      "premium_bps": -3.413557,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
-    "resting_side": "ask_heavier",
-    "timestamp_ms": 1795976685408,
+    "resting_side": "balanced",
+    "timestamp_ms": 1795976884508,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -158,7 +164,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1795976400,
+  "m5_close_s": 1795976700,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
