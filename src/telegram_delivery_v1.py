@@ -279,15 +279,30 @@ def main():
                 save(STATE,previous)
             print("No fresh validated WATCH")
             return
-        if (previous.get("source")==item["source"] and previous.get("direction")==item["direction"]
-            and previous.get("episode_id")==item.get("episode_id")):
+        # Separate structural episode dedup from flow timestamps: a more recent
+        # Spot observation must not suppress a still-fresh M15 structural event.
+        episode=item.get("episode_id")
+        if episode:
+            episodes=previous.get("structural_episode_ids",[])
+            if not isinstance(episodes,list):raise ValueError("invalid_state")
+            if episode in episodes or item["end_ms"]<previous.get("structural_end_ms",0):
+                print("Duplicate or old structural WATCH suppressed")
+                return
+            message_id=send(token,chat,item["text"])
+            previous.update(structural_episode_ids=(episodes+[episode])[-64:],
+                            structural_end_ms=item["end_ms"],structural_message_id=message_id,
+                            accepted_at_utc=now.isoformat())
+            save(STATE,previous)
+            print("Telegram API accepted structural WATCH; handset receipt unverified")
+            return
+        if previous.get("source")==item["source"] and previous.get("direction")==item["direction"]:
             print("Unchanged WATCH suppressed")
             return
-        if item["end_ms"]<previous.get("end_ms",0) or (item["end_ms"]==previous.get("end_ms",0) and not item.get("episode_id")):
+        if item["end_ms"]<=previous.get("end_ms",0):
             print("Old observation suppressed")
             return
         message_id=send(token,chat,item["text"])
-        previous.update(source=item["source"],direction=item["direction"],end_ms=item["end_ms"],episode_id=item.get("episode_id"),
+        previous.update(source=item["source"],direction=item["direction"],end_ms=item["end_ms"],
                         provider_message_id=message_id,accepted_at_utc=now.isoformat())
         save(STATE,previous)
         print("Telegram API accepted WATCH message; handset receipt unverified")
