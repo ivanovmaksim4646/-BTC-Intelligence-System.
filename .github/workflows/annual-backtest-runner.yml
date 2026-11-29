@@ -9,6 +9,9 @@ on:
       - 'src/binance_futures_candles.py'
       - 'tests/test_research_runner.py'
       - '.github/workflows/annual-backtest-runner.yml'
+  pull_request:
+    branches: [research/v17-displacement-ablation]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,12 +20,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/v18-sweep-context'
+    if: github.ref == 'refs/heads/research/v18-sweep-context' || (github.event_name == 'pull_request' && github.head_ref == 'research/v18-sweep-context' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
           filter: blob:none
       - uses: actions/setup-python@v5
@@ -81,6 +85,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish tables for GitHub connector
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p research/risk-results
           cp risk-profile-output/summary.json research/risk-results/summary.json
