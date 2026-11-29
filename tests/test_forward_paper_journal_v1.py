@@ -105,3 +105,19 @@ class Tests(unittest.TestCase):
             with patch("src.forward_paper_journal_v1.opposing_shift",side_effect=lambda b,i,f,d,tf:tf=="5m"):
                 result=advance(r,bars,NOW+dt.timedelta(minutes=15))
             self.assertEqual(result["active_stop_loss"],100 if distance<=.5 else 99)
+
+
+    def test_unfilled_pending_not_a_win(self):
+        p=preview()
+        p["paper_signal"].update(model="SESSION_SWEEP_M15_SHIFT",entry_mode="pending_limit_at_confirmed_shift",poi_kind="OB")
+        r=admit(p,[],NOW,True)
+        self.assertEqual(r["model"],"SESSION_SWEEP_M15_SHIFT")
+        t=r["eligible_from"]
+        outcome=advance(r,[{"t":t,"o":101,"h":105,"l":100.5,"c":104}],NOW+dt.timedelta(minutes=10))
+        self.assertEqual(outcome["status"],"cancelled")
+        self.assertEqual(outcome["cancel_reason"],"target_before_entry")
+        result=stats([outcome])
+        self.assertEqual(result["unfilled"],1)
+        self.assertEqual(result["wins"],0)
+        self.assertEqual(result["losses"],0)
+        self.assertIsNone(result["win_rate_pct"])
