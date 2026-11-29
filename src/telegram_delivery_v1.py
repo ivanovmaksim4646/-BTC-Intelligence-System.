@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 STATE = ROOT / "state" / "telegram-delivery-v1.json"
 MAX_AGE = 900
+# Conservative provisional notification thresholds, not trading filters.
+ANOMALY_PRESSURE = .40
+ANOMALY_MULTIPLE = 3
+ANOMALY_MIN_BTC = 20
 
 def stamp(value):
     try:
@@ -119,7 +123,8 @@ def candidate(feed, now):
     if not generated or not 0 <= (now-generated).total_seconds() <= MAX_AGE:
         return None
     structural = session_structure_candidate(feed, now)
-    if structural is not None:
+    # A sweep or optional FVG alone is not worth interrupting the user.
+    if structural is not None and structural["episode_id"].endswith(":shift"):
         return structural
     okx = feed.get("okx_spot_persistence") or {}
     end = okx.get("end_ms")
@@ -138,16 +143,19 @@ def candidate(feed, now):
                        for k in ("pressure","delta_btc","price_return"))
                 or abs(block["pressure"])>1):
                 return None
-        if not all(sign*b["pressure"]>0.1 for b in blocks[-2:]):
+        baseline = max(abs(b["delta_btc"]) for b in blocks[:2])
+        floor = max(ANOMALY_MIN_BTC, ANOMALY_MULTIPLE * baseline)
+        if not all(sign*b["pressure"] >= ANOMALY_PRESSURE and sign*b["delta_btc"] >= floor
+                   for b in blocks[-2:]):
             return None
         aligned = all(sign*b["price_return"]>0 for b in blocks[-2:])
         local = dt.datetime.fromtimestamp(end/1000,dt.timezone.utc)
         from zoneinfo import ZoneInfo
         clock = local.astimezone(ZoneInfo("Europe/Warsaw")).strftime("%d.%m %H:%M")
-        if not aligned:
-            direction = "FLOW BUY DIVERGENCE" if sign == 1 else "FLOW SELL DIVERGENCE"
+        direction = ("FLOW BUY" if sign == 1 else "FLOW SELL") + (" ANOMALY" if aligned else " DIVERGENCE ANOMALY")
+        detail = "ціна проти потоку" if not aligned else "ціна узгоджена з потоком"
         return {"source":"OKX Spot","direction":direction,"end_ms":end,
-                "text":f"📊 BTC | {direction} • {clock} PL\n"+watch_summary(feed,blocks,end,sign,aligned)}
+                "text":f"⚠️ BTC | {direction} • {clock} PL\nSpot M15 Δ {blocks[-1]['delta_btc']:+.1f} BTC ({blocks[-1]['pressure']:+.0%}); {detail}."}
     return None
 
 def paper_candidate(row, now):
@@ -184,11 +192,11 @@ def save(path, doc):
     tmp.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     tmp.replace(path)
 
-def send(token, chat_id, message, opener=urlopen):
+def send(token, chat_id, message, opener=urlopen, *, silent=False):
     if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+",token) or not re.fullmatch(r"-?[0-9]+",chat_id):
         raise ValueError("invalid_credentials_format")
     req=Request("https://api.telegram.org/bot"+token+"/sendMessage",
-                data=json.dumps({"chat_id":chat_id,"text":message}).encode(),
+                data=json.dumps({"chat_id":chat_id,"text":message,"disable_notification":silent}).encode(),
                 headers={"Content-Type":"application/json"},method="POST")
     with opener(req,timeout=10) as response:
         payload=json.load(response)
@@ -211,7 +219,8 @@ def main():
         if not isinstance(previous,dict):
             raise ValueError("invalid_state")
         paper_ids=previous.setdefault("paper_ids",[])
-        if not isinstance(paper_ids,list):
+        repeat_pending=previous.setdefault("paper_repeat_pending",[])
+        if not isinstance(paper_ids,list) or not isinstance(repeat_pending,list):
             raise ValueError("invalid_state")
         if os.environ.get("BTC_TELEGRAM_PAPER_READY")=="1":
             rows=load(DATA/"BTC-forward-paper-journal-v1.json")
@@ -222,10 +231,17 @@ def main():
                 if paper and paper["id"] not in paper_ids:
                     message_id=send(token,chat,paper["text"])
                     paper_ids.append(paper["id"])
+                    repeat_pending.append(paper["id"])
                     previous["last_paper_message_id"]=message_id
                     previous["accepted_at_utc"]=now.isoformat()
                     save(STATE,previous)
                     print("Telegram API accepted PAPER message; handset receipt unverified")
+                if paper and paper["id"] in repeat_pending:
+                    reminder=send(token,chat,"🚨 ПОВТОР СИГНАЛУ\n".replace("\n","\\n")+paper["text"])
+                    repeat_pending.remove(paper["id"])
+                    previous["last_paper_repeat_message_id"]=reminder
+                    save(STATE,previous)
+                    print("Telegram API accepted PAPER reminder; handset receipt unverified")
         if os.environ.get("BTC_TELEGRAM_WATCH_READY")!="1":
             return
         feed=load(DATA/"BTC-report-feed.json")
@@ -250,7 +266,7 @@ def main():
             if episode in episodes or item["end_ms"]<previous.get("structural_end_ms",0):
                 print("Duplicate or old structural WATCH suppressed")
                 return
-            message_id=send(token,chat,item["text"])
+            message_id=send(token,chat,item["text"],silent=True)
             previous.update(structural_episode_ids=(episodes+[episode])[-64:],
                             structural_end_ms=item["end_ms"],structural_message_id=message_id,
                             accepted_at_utc=now.isoformat())
@@ -263,7 +279,7 @@ def main():
         if item["end_ms"]<=previous.get("end_ms",0):
             print("Old observation suppressed")
             return
-        message_id=send(token,chat,item["text"])
+        message_id=send(token,chat,item["text"],silent=True)
         previous.update(source=item["source"],direction=item["direction"],end_ms=item["end_ms"],
                         provider_message_id=message_id,accepted_at_utc=now.isoformat())
         save(STATE,previous)
