@@ -271,3 +271,5 @@ Next #7 only after full integration: limit lifecycle and cancellation, FTA inval
 
 ### 2026-11-28 | Latest user decision supersedes numbering freeze
 Run 46134822254 is superseded diagnostic evidence, not accepted Backtest #6. Preserve audit history. The replacement remains #6, not #7. Full acceptance requires integrated QM/OF/IB/range, market and limit lifecycle, confirmed FTA management, counterfactual cancellation statistics and shared-risk arbitration. Do not mark the replacement complete until those execution paths are tested. No production changes.
+
+- V15 isolated RR sensitivity: minimum net RR 1 instead of 2 at proposal and fill; same V14 archive, other rules unchanged; production unchanged. Annual run pending.

@@ -1,7 +1,7 @@
-name: Journal Context v14 - annual research backtest
+name: Journal Context v15 - annual RR1 research backtest
 on:
   push:
-    branches: [research/journal-context-v14]
+    branches: [research/journal-context-v15-rr1]
     paths:
       - 'research/runner/**'
       - 'research/baseline/**'
@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.ref == 'refs/heads/research/journal-context-v14'
+    if: github.ref == 'refs/heads/research/journal-context-v15-rr1'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -38,26 +38,10 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_research_runner.py' -v
       - name: Replay verified archives
         run: python -m research.runner.risk_profile_replay
-      - name: Verify unchanged control and impulse results
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          old=json.loads(Path("research/risk-results/summary.json").read_text())
-          p=Path("risk-profile-output/summary.json")
-          new=json.loads(p.read_text())
-          assert "journal" in new["fibonacci_modes"]
-          for window in ("full","train","holdout","stress_fee7_slip3"):
-              for k,v in old[window].items():
-                  for field in ("trades","outcomes","pnl_usd","net_r","rejections"):
-                      assert v[field]==new[window][k][field], (window,k,field)
-          new["v13_control_and_impulse_parity"]="exact"
-          p.write_text(json.dumps(new,indent=2,allow_nan=False)+"\n")
-          PY
       - name: Show result and input revision
         run: |
           echo "Input commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          python -c 'import json; s=json.load(open("risk-profile-output/summary.json")); print(json.dumps({"period":s["period_utc"],"full":s["full"],"holdout":s["holdout"],"parity":s["v13_control_and_impulse_parity"]},indent=2))' >> "$GITHUB_STEP_SUMMARY"
+          python -c 'import json; s=json.load(open("risk-profile-output/summary.json")); print(json.dumps({"period":s["period_utc"],"full":s["full"],"holdout":s["holdout"],"min_net_rr":s["min_net_rr"]},indent=2))' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: btc-research-${{ github.run_id }}-${{ github.run_attempt }}
@@ -75,4 +59,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/risk-results/
           git commit -m "data: publish structural risk research results"
-          git push origin HEAD:research/journal-context-v14
+          git push origin HEAD:research/journal-context-v15-rr1

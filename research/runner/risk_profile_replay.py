@@ -194,7 +194,7 @@ class Account:
         self.current_audit["gross_rr"]=d*(targets["target"]-e)/abs(e-s)
         self.current_audit["stop_distance_pct"]=100*abs(e-s)/e
         self.current_audit["target_distance_pct"]=100*abs(targets["target"]-e)/e
-        if loss<=0 or gain<2*loss:self.reject("net_rr_below_two");return
+        if loss<=0 or gain<loss:self.reject("net_rr_below_one");return
         setup={**idea,**targets,"stop":s,"born":now,"loss_per_btc":loss,"planned_rr":gain/loss}
         self.current_audit["events"].append("setup_accepted")
         if self.model=="IB_M15_market":
@@ -225,7 +225,7 @@ class Account:
                 stop=p["stop"]*(1-d*self.slip);target=p["target"]*(1-d*self.slip)
                 loss=d*(entry-stop)+self.fee*(entry+stop)
                 gain=d*(target-entry)-self.fee*(entry+target)
-                if d*(raw-p["stop"])<=0 or d*(p["target"]-raw)<=0 or loss<=0 or gain<2*loss:
+                if d*(raw-p["stop"])<=0 or d*(p["target"]-raw)<=0 or loss<=0 or gain<loss:
                     self.reject("market_open_invalid_or_rr_below_two")
                 else:
                     qty=math.floor(min(self.equity*.01/loss,self.equity*5/entry)*1000)/1000
@@ -667,7 +667,7 @@ def main():
             selected[m+"_"+mode]={"chosen_before_holdout":best.name if best else None,"holdout":holdout_stats[best.name] if best else None}
     tp_diagnostics={}
     for a in full:
-        rejected=[x for x in a.audit if "net_rr_below_two" in x["events"]]
+        rejected=[x for x in a.audit if "net_rr_below_one" in x["events"]]
         counts=Counter(x["targets"]["target_kind"] for x in rejected)
         eligible_htf=0
         # Diagnostic only: first major known liquidity level, not chosen
@@ -682,13 +682,13 @@ def main():
                 if loss>0:
                     x["diagnostic_major_target"]={**major,"net_rr":gain/loss,"not_traded":True}
                     eligible_htf+=int(gain>=2*loss)
-        tp_diagnostics[a.name]={"rr_rejections":len(rejected),"gross_ge_2_net_below_2":sum(x.get("gross_rr",0)>=2 for x in rejected),
+        tp_diagnostics[a.name]={"rr_rejections":len(rejected),"gross_ge_1_net_below_1":sum(x.get("gross_rr",0)>=1 for x in rejected),
                                 "first_major_liquidity_net_ge_2_diagnostic_only":eligible_htf,
                                 "target_types":dict(counts),"examples":rejected[:2]}
     report={"journal_context_hypotheses":["higher parent POI priority","raw POI contact without M5 reaction prerequisite","H4 continuation bias","independent H1 confirmation","closed weekly/monthly context","compression proxy rejection"],"journal_examples_verified":False,"fibonacci_modes":list(FIB_MODES),"structure_classification_counts":full[0].structure_counts,"tp_diagnostics":tp_diagnostics,"classification":"historical_research_only","instrument":"Binance USD-M BTCUSDT",
             "period_utc":[b.utc(start),b.utc(end)],"evaluation_m5":(end-start)//300,
             "warmup_days":30,"archive_sha256":pins,"funding_settlements":len(funding),
-            "initial_usd":1000,"risk_fraction":.01,"leverage_cap":5,"min_net_rr":2,
+            "initial_usd":1000,"risk_fraction":.01,"leverage_cap":5,"min_net_rr":1,
             "fee_bps_per_side":5,"slippage_bps_per_side":2,"buffer_bps":BUFFERS,
             "train_cut_utc":b.utc(cut),"full":{a.name:a.report() for a in full},
             "train":train_stats,"holdout":holdout_stats,"selected":selected,
