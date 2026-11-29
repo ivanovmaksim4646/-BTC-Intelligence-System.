@@ -29,7 +29,7 @@ def admit(preview,rows,now,enabled=False):
     if equity<=0:return None
     qty=min(equity*.01/risk,equity*5/e)
     start=(int(now.timestamp())//300+1)*300
-    return {"id":ident,"source":VENUE,"direction":d,"issued_at_utc":now.isoformat(),"eligible_from":start,"expires_at":start+900,"entry":e,"stop_loss":s,"take_profit":t,"cost_bps":c,"quantity_btc":qty,"risk_usd":qty*risk,"status":"pending","paper_only":True,"last_processed":start-300,
+    return {"id":ident,"source":VENUE,"direction":d,"issued_at_utc":now.isoformat(),"eligible_from":start,"pending_policy":"structure_v1","entry":e,"stop_loss":s,"take_profit":t,"cost_bps":c,"quantity_btc":qty,"risk_usd":qty*risk,"status":"pending","paper_only":True,"last_processed":start-300,
             **({"episode_id":episode} if episode is not None else {}),
             **({k:p[k] for k in ("model","entry_mode","poi_kind","shift_close_utc","poi_available_at") if k in p}),
             **({"fta":fta,"fta_kind":p.get("fta_kind"),"management":p["management"],"active_stop_loss":s,"be_trigger":None} if managed else {})}
@@ -71,13 +71,22 @@ def advance(row,bars,now):
         target=b["h"]>=p if long else b["l"]<=p
         fta_hit=managed and (b["h"]>=r["fta"] if long else b["l"]<=r["fta"])
         if r["status"]=="pending":
-            if t>=r["expires_at"]:
-                r["status"]="expired";return r
             entry_hit=b["l"]<=e<=b["h"]
             if not entry_hit:
                 if target or stop:
                     r.update(status="cancelled",cancel_reason="target_before_entry" if target else "stop_before_entry");return r
                 if fta_hit:r.setdefault("pre_entry_fta_bar",t)
+                # A touch alone is not invalidation. Cancel only on an opposing
+                # closed shift after the FTA test, with the same M15/M5 rules.
+                if managed and "pre_entry_fta_bar" in r:
+                    distance=abs(r["fta"]-e)/abs(e-r["stop_loss"])
+                    tf=None
+                    if (t+300)%900==0 and opposing_shift(bars,i,r["eligible_from"]-300,r["direction"],"15m"):
+                        tf="15m"
+                    elif distance<=.5 and opposing_shift(bars,i,r["eligible_from"]-300,r["direction"],"5m"):
+                        tf="5m"
+                    if tf:
+                        r.update(status="cancelled",cancel_reason="opposing_"+tf+"_shift_after_pre_entry_fta",cancelled_at=t+300);return r
                 continue
             if stop or target:
                 r["status"]="censored_entry_bar";return r
