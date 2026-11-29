@@ -97,7 +97,7 @@ class Levels:
         if p and tf>=900:
             self.add(p.side,p.px,"swing "+str(tf//60)+"m",tf>=3600)
 
-def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=None,first_tests=None,fixed_target=None,context_sweep=None):
+def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=None,first_tests=None,fixed_target=None,context_sweep=None,major_target_context=None):
     """External target is chosen by structure BEFORE RR, not by desired R."""
     pivot=frames[900].last.get(d)
     boundary=pivot.px if pivot and d*(pivot.px-entry)>0 else entry
@@ -111,6 +111,15 @@ def structural_targets(d,entry,frames,levels,filled,shift_price=None,shift_time=
         if pair and tuple(pair) in external:
             tp,target_kind=pair
         policy="opposite_swept_session_range" if pair and tuple(pair)==(tp,target_kind) else "nearest_external_fallback"
+        # V19 research hypothesis only: an explicitly identified objective must
+        # already be live and beyond the structural boundary. Never select by RR.
+        if policy=="nearest_external_fallback" and major_target_context:
+            objective=major_target_context.get("objective")
+            if (major_target_context.get("direction")==d and objective and
+                tuple(objective) in external and objective[1] in
+                ("PDH","PDL","PMH","PML","swing 240m","swing 1440m")):
+                tp,target_kind=objective
+                policy="explicit_major_objective_research"
     else:
         tp,target_kind=fixed_target
         if d*(tp-entry)<=0:return None,"invalid_range_target"
@@ -646,6 +655,22 @@ def self_test():
     f[3600].zones=[]
     result,err=structural_targets(1,100,f,lv,set(),context_sweep={"opposite_session_level":(110,"external2")})
     assert err is None and result["target"]==110 and result["fta"]==102
+    # V19: explicit causal objective; no automatic farther-target selection.
+    for direction in (1,-1):
+        v=Levels(); near=100+2*direction; far=100+6*direction
+        v.add(direction,near,"swing 60m",True)
+        label="PDH" if direction==1 else "PDL"
+        v.add(direction,far,label,True)
+        obj={"direction":direction,"objective":(far,label)}
+        result,err=structural_targets(direction,100,f,v,set(),major_target_context=obj)
+        assert err is None and result["target"]==far and result["fta"]==near
+        for invalid in (None,{"direction":-direction,"objective":(far,label)},{"direction":direction,"objective":(far+direction,label)}):
+            result,err=structural_targets(direction,100,f,v,set(),major_target_context=invalid)
+            assert err is None and result["target"]==near
+        result,err=structural_targets(direction,100,f,v,set(),fixed_target=(near,"IB"),major_target_context=obj)
+        assert err is None and result["target"]==near
+        result,err=structural_targets(direction,100,f,v,set(),context_sweep={"opposite_session_level":(near,"swing 60m")},major_target_context=obj)
+        assert err is None and result["target"]==near
     # Near-FTA M5 opposing shift only after reaction.
     a=Account("QM_M15",3,.0005,.0002)
     a.pos=dict(d=1,entry_limit=100,stop=99,active_stop=99,fta=100.4,fill_t=0,be_trigger=None)
