@@ -16,7 +16,7 @@ class TelegramDeliveryTests(unittest.TestCase):
     def test_candidate(self):
         now,doc=self.fixture()
         self.assertIn("WATCH LONG",candidate(doc,now)["text"])
-        self.assertTrue(candidate(doc,now)["text"].startswith("📊 АНАЛІТИКА"))
+        self.assertTrue(candidate(doc,now)["text"].startswith("BTC | WATCH LONG"))
         self.assertNotIn("ТОРГОВИЙ СИГНАЛ",candidate(doc,now)["text"])
         self.assertIsNone(candidate(doc,now+dt.timedelta(minutes=8)))
     def test_missing_block(self):
@@ -43,12 +43,12 @@ class TelegramDeliveryTests(unittest.TestCase):
              "eligible_from":start,"expires_at":start+900,"entry":60000,
              "stop_loss":59400,"take_profit":61800,"cost_bps":14}
         msg=paper_candidate(row,now)["text"]
-        self.assertTrue(msg.startswith("🚨 ТОРГОВИЙ СИГНАЛ 🚨\n🟢 BTC PAPER LONG"))
-        self.assertIn("Entry:",msg)
-        self.assertIn("SL:",msg)
-        self.assertIn("TP:",msg)
+        self.assertTrue(msg.startswith("🟢 BTC PAPER LONG"))
+        self.assertIn("Entry ",msg)
+        self.assertIn("SL ",msg)
+        self.assertIn("TP ",msg)
         short=dict(row,direction="short",stop_loss=60600,take_profit=58200)
-        self.assertTrue(paper_candidate(short,now)["text"].startswith("🚨 ТОРГОВИЙ СИГНАЛ 🚨\n🔴 BTC PAPER SHORT"))
+        self.assertTrue(paper_candidate(short,now)["text"].startswith("🔴 BTC PAPER SHORT"))
         self.assertIsNone(paper_candidate(dict(row,status="expired"),now))
         self.assertIsNone(paper_candidate(dict(row,paper_only=False),now))
         self.assertIsNone(paper_candidate(dict(row,take_profit=60600),now))
@@ -71,7 +71,7 @@ class TelegramDeliveryTests(unittest.TestCase):
         self.assertIn("M15 +2.00 (+20%)",msg)
         self.assertIn("H1 +10.0, H4 -20.0",msg)
         self.assertIn("розбіжність",msg)
-        self.assertIn("проти H4 потоку",msg)
+        self.assertIn("Проти H4 потоку",msg)
         doc["okx_reconciled_flow"]["instruments"]["BTC-USDT"]["rolling_windows"]["4h"]["end_ms"]-=300000
         self.assertIn("H4 н/д",candidate(doc,now)["text"])
 
@@ -80,5 +80,46 @@ class TelegramDeliveryTests(unittest.TestCase):
         msg=candidate(doc,now)["text"]
         self.assertIn("H1 н/д, H4 н/д",msg)
         self.assertIn("неповні дані",msg)
-        self.assertIn("контекст неповний",msg)
-        self.assertIn("WATCH, не вхід",msg)
+        self.assertIn("Контекст неповний",msg)
+        self.assertNotIn("WATCH, не вхід",msg)
+        self.assertLess(len(msg),220)
+
+
+    def test_divergence_is_not_directional_watch(self):
+        now,doc=self.fixture()
+        for b in doc["okx_spot_persistence"]["blocks"]:
+            b["price_return"]=-.001
+        item=candidate(doc,now)
+        self.assertEqual(item["direction"],"FLOW BUY DIVERGENCE")
+        self.assertNotIn("WATCH LONG",item["text"])
+        self.assertIn("можлива дивергенція",item["text"])
+
+    def test_real_20261129_session_sweep_causal_prefix(self):
+        # Actual OKX SWAP M15 closed candles, copied from the verified snapshot.
+        # Timestamps are opening times; Poland 08:55 precedes M15 close 09:00.
+        bars=json.loads("[{\"t\":1795914000,\"o\":59207.9,\"h\":59241.6,\"l\":59150.7,\"c\":59180},{\"t\":1795914900,\"o\":59180,\"h\":59214.9,\"l\":59102.7,\"c\":59144},{\"t\":1795915800,\"o\":59144,\"h\":59200,\"l\":59114.4,\"c\":59196.1},{\"t\":1795916700,\"o\":59196.1,\"h\":59253,\"l\":59186.1,\"c\":59211.7},{\"t\":1795917600,\"o\":59211.7,\"h\":59375.7,\"l\":59211.7,\"c\":59283.4},{\"t\":1795918500,\"o\":59283.4,\"h\":59350,\"l\":59258.9,\"c\":59262},{\"t\":1795919400,\"o\":59262,\"h\":59300,\"l\":59198.7,\"c\":59300},{\"t\":1795920300,\"o\":59299.9,\"h\":59345,\"l\":59270.7,\"c\":59316.2},{\"t\":1795921200,\"o\":59316.2,\"h\":59401.5,\"l\":59316.1,\"c\":59373},{\"t\":1795922100,\"o\":59373,\"h\":59400,\"l\":59262.8,\"c\":59306.7},{\"t\":1795923000,\"o\":59306.8,\"h\":59306.8,\"l\":59233.5,\"c\":59234.1},{\"t\":1795923900,\"o\":59234.2,\"h\":59304.1,\"l\":59215.6,\"c\":59262.1},{\"t\":1795924800,\"o\":59262.1,\"h\":59296.3,\"l\":59232,\"c\":59276.4},{\"t\":1795925700,\"o\":59276.5,\"h\":59328.1,\"l\":59244.3,\"c\":59290},{\"t\":1795926600,\"o\":59289.9,\"h\":59319.6,\"l\":59244.8,\"c\":59258.7},{\"t\":1795927500,\"o\":59258.7,\"h\":59327.7,\"l\":59253.8,\"c\":59295.9},{\"t\":1795928400,\"o\":59295.8,\"h\":59395.4,\"l\":59279.1,\"c\":59377.6},{\"t\":1795929300,\"o\":59377.5,\"h\":59521,\"l\":59377.5,\"c\":59407.7},{\"t\":1795930200,\"o\":59407.8,\"h\":59539.7,\"l\":59352,\"c\":59493.4},{\"t\":1795931100,\"o\":59493.4,\"h\":59598.4,\"l\":59463,\"c\":59544.7},{\"t\":1795932000,\"o\":59544.8,\"h\":59590,\"l\":59460.3,\"c\":59469.1},{\"t\":1795932900,\"o\":59469.1,\"h\":59510,\"l\":59444.8,\"c\":59500},{\"t\":1795933800,\"o\":59500,\"h\":59540,\"l\":59456.5,\"c\":59472.7},{\"t\":1795934700,\"o\":59472.7,\"h\":59532.8,\"l\":59422.4,\"c\":59440},{\"t\":1795935600,\"o\":59439.9,\"h\":59485.6,\"l\":59378.5,\"c\":59484.1},{\"t\":1795936500,\"o\":59484.1,\"h\":59554.9,\"l\":59452.5,\"c\":59540.2},{\"t\":1795937400,\"o\":59540.3,\"h\":59630.5,\"l\":59483.5,\"c\":59483.5},{\"t\":1795938300,\"o\":59483.5,\"h\":59483.5,\"l\":59302.7,\"c\":59350.2},{\"t\":1795939200,\"o\":59350.1,\"h\":59350.1,\"l\":59243.9,\"c\":59296},{\"t\":1795940100,\"o\":59295.9,\"h\":59304.5,\"l\":58350.6,\"c\":58795.7}]")
+        def feed_at(close):
+            now=dt.datetime.fromtimestamp(close,dt.timezone.utc)
+            return now,{"generated_at_utc":now.isoformat(),
+                "chart_snapshot":{"status":"verified_subset","source":"OKX BTC-USDT-SWAP",
+                    "collected_at_utc":now.isoformat(),"timeframes":{"15m":{"bars":[b for b in bars if b["t"]+900<=close]}}}}
+        # At 08:55 the sweep is confirmed, but the M15 shift/FVG is not.
+        now,doc=feed_at(1795938900)
+        item=candidate(doc,now)
+        self.assertEqual(item["direction"],"WATCH SHORT")
+        self.assertTrue(item["episode_id"].endswith(":sweep"))
+        self.assertNotIn("FVG ",item["text"])
+        # Shift closes 09:00 Warsaw; three-candle FVG closes 09:15.
+        now,doc=feed_at(1795939200)
+        self.assertTrue(candidate(doc,now)["episode_id"].endswith(":shift"))
+        self.assertEqual(candidate(doc,now)["direction"],"SETUP SHORT")
+        self.assertNotIn("FVG ",candidate(doc,now)["text"])
+        now,doc=feed_at(1795940100)
+        item=candidate(doc,now)
+        self.assertTrue(item["episode_id"].endswith(":fvg"))
+        self.assertIn("59,350.10–59,483.50",item["text"])
+        self.assertNotIn("ТОРГОВИЙ СИГНАЛ",item["text"])
+        # No stale or cross-venue retroactive alerts.
+        self.assertIsNone(candidate(doc,now+dt.timedelta(minutes=15)))
+        doc["chart_snapshot"]["source"]="Binance"
+        self.assertIsNone(candidate(doc,now))
