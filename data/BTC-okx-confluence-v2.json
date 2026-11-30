@@ -1,7 +1,7 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-11-30T18:53:49.803831+00:00",
+  "generated_at_utc": "2026-11-30T18:58:20.118422+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
@@ -9,8 +9,8 @@
   "watch_direction": null,
   "support": [],
   "conflicts": [
-    "spot_futures_disagree_5m",
-    "spot_futures_disagree_15m"
+    "spot_futures_disagree_15m",
+    "m5_flow_vs_htf"
   ],
   "missing": [
     "macro",
@@ -20,50 +20,50 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "0.60942902",
-        "volume_btc": "51.08627426",
+        "delta_btc": "5.00767630",
+        "volume_btc": "24.21858182",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-224.7134",
-        "volume_btc": "724.3276",
-        "direction": "short",
+        "delta_btc": "2.1683",
+        "volume_btc": "443.7439",
+        "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "15m": {
       "spot": {
-        "delta_btc": "21.89744205",
-        "volume_btc": "124.45664459",
+        "delta_btc": "9.04695102",
+        "volume_btc": "98.72968350",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-110.0316",
-        "volume_btc": "1682.1632",
+        "delta_btc": "-198.4877",
+        "volume_btc": "1514.3065",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "1h": {
       "spot": {
-        "delta_btc": "-75.48831704",
-        "volume_btc": "506.36817676",
+        "delta_btc": "-76.53476931",
+        "volume_btc": "504.22110837",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-732.0019",
-        "volume_btc": "7931.1527",
+        "delta_btc": "-772.3014",
+        "volume_btc": "7877.1804",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "4h": {
       "spot": {
-        "delta_btc": "35.50194278",
-        "volume_btc": "1700.26280762",
+        "delta_btc": "101.73483498",
+        "volume_btc": "1569.29097800",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -79,40 +79,40 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -10.464,
-      "delta_percent": -0.03105,
-      "elapsed_seconds": 315.3,
-      "previous_timestamp_ms": 1796064497339,
-      "current_timestamp_ms": 1796064812639,
+      "delta_btc": 27.8539,
+      "delta_percent": 0.08266,
+      "elapsed_seconds": 285.284,
+      "previous_timestamp_ms": 1796064812639,
+      "current_timestamp_ms": 1796065097923,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 2.44597743539e-05,
-      "rate_percent": 0.002446,
+      "rate_fraction": 2.36529583017e-05,
+      "rate_percent": 0.0023653,
       "next_funding_time_ms": 1796112000000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 58397.8,
-      "index_price": 58427.4,
-      "mark_timestamp_ms": 1796064813536,
-      "index_timestamp_ms": 1796064813099,
-      "mark_minus_index_usdt": -29.6,
-      "premium_bps": -5.066116,
+      "mark_price": 58328.2,
+      "index_price": 58361.9,
+      "mark_timestamp_ms": 1796065098819,
+      "index_timestamp_ms": 1796065098037,
+      "mark_minus_index_usdt": -33.7,
+      "premium_bps": -5.774315,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "ask_heavier",
-    "timestamp_ms": 1796064813152,
+    "timestamp_ms": 1796065098452,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
     "cpi_index": {
-      "source": "BLS",
-      "series": "CUSR0000SA0",
+      "source": "FRED",
+      "series": "CPIAUCSL",
       "observation_date": "2026-10-01",
       "actual": 337.476,
       "previous": 336.298,
@@ -121,8 +121,8 @@
       "surprise": null
     },
     "unemployment_pct": {
-      "source": "BLS",
-      "series": "LNS14000000",
+      "source": "FRED",
+      "series": "UNRATE",
       "observation_date": "2026-10-01",
       "actual": 4.1,
       "previous": 4.2,
@@ -131,8 +131,8 @@
       "surprise": null
     },
     "payrolls_thousands": {
-      "source": "BLS",
-      "series": "CES0000000001",
+      "source": "FRED",
+      "series": "PAYEMS",
       "observation_date": "2026-10-01",
       "actual": 159293.0,
       "previous": 159128.0,
@@ -140,40 +140,40 @@
       "consensus_forecast": null,
       "surprise": null
     },
+    "effective_fed_funds_pct": {
+      "source": "FRED",
+      "series": "FEDFUNDS",
+      "observation_date": "2026-10-01",
+      "actual": 3.88,
+      "previous": 3.75,
+      "previous_date": "2026-09-01",
+      "consensus_forecast": null,
+      "surprise": null
+    },
     "ppi_index": {
-      "source": "BLS",
-      "series": "WPU00000000",
+      "source": "FRED",
+      "series": "PPIACO",
       "observation_date": "2026-10-01",
       "actual": 293.921,
       "previous": 294.473,
       "previous_date": "2026-09-01",
       "consensus_forecast": null,
       "surprise": null
-    },
-    "effective_fed_funds_pct": {
-      "source": "New York Fed",
-      "series": "EFFR_daily",
-      "observation_date": "2026-11-27",
-      "actual": 3.88,
-      "previous": 3.88,
-      "previous_date": "2026-11-25",
-      "consensus_forecast": null,
-      "surprise": null
     }
   },
   "breadth": {
     "source": "CoinGecko global",
-    "asof_utc": "2026-11-30T18:44:59+00:00",
-    "btc_d_pct": 57.40826371980852,
-    "total_usd": 2045850042379.4944,
-    "total_ex_btc_usd": 871363054738.46,
-    "total_ex_btc_eth_usd": 671652618780.2759,
+    "asof_utc": "2026-11-30T18:55:05+00:00",
+    "btc_d_pct": 57.37427268793107,
+    "total_usd": 2041974930335.4868,
+    "total_ex_btc_usd": 870406665585.6141,
+    "total_ex_btc_eth_usd": 671162601960.7117,
     "classification": "provider_universe_proxies_not_tradingview_indices"
   },
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796064600,
+  "m5_close_s": 1796064900,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
