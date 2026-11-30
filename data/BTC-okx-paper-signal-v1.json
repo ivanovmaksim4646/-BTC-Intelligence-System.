@@ -1,13 +1,43 @@
 {
-  "generated_at_utc": "2026-11-30T18:28:27.743137+00:00",
+  "generated_at_utc": "2026-11-30T18:33:23.887254+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
-  "decision": "NO_TRADE",
-  "paper_signal": null,
+  "decision": "SHORT",
+  "paper_signal": {
+    "direction": "short",
+    "entry_close_utc": 1796063400,
+    "htf": "4h",
+    "poi_kind": "IFVG",
+    "poi_formed": 1795968000,
+    "poi_available_at": 1796054400,
+    "model": "MTF_POI_QM_M15",
+    "entry_mode": "pending_limit_at_confirmed_shift",
+    "shift_close_utc": 1796062500,
+    "neckline": 58677.7,
+    "qm_head": 1796058900,
+    "episode_id": "short:m15:1796062500",
+    "fvg_optional": true,
+    "venue_candle_close_verified": true,
+    "status": "paper_candidate",
+    "reason": "net_rr_pass",
+    "entry": 59350.1,
+    "stop_loss": 59799.73454,
+    "take_profit": 58188.7,
+    "target_kind": "unswept_liquidity",
+    "rr_net_estimate": 2.024140987798807,
+    "cost_bps": 14,
+    "trade_signal": null,
+    "fta": 58188.7,
+    "fta_kind": "unswept_liquidity",
+    "fta_zone": null,
+    "management": "fta_or_ltf_shift_be_v1",
+    "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified",
+    "paper_only": true,
+    "risk_fraction_cap": 0.01,
+    "leverage_cap": 5
+  },
   "execution_enabled": false,
-  "reasons": [
-    "no_aligned_direction"
-  ],
+  "reasons": [],
   "warnings": [
     "liquidation_heatmap_unavailable",
     "advisory_missing_macro",
@@ -26,7 +56,7 @@
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796063100,
+      "latest_m5_close_s": 1796063400,
       "matching_tv_events": 0,
       "qm_patterns": 6,
       "direction_matched_qm": 0,
@@ -39,7 +69,7 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 4
+      "m15_candidates": 5
     },
     "m15_structural_gate": {
       "status": "observed",
@@ -53,7 +83,7 @@
           "shoulder_open": 1796055300,
           "head_open": 1796058900,
           "shift_close": 1796062500,
-          "status": "setup_observed",
+          "status": "pending_limit_candidate",
           "reasons": [],
           "poi_matches": [
             {
