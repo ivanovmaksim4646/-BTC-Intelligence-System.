@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-30T21:16:41.963384+00:00",
+  "generated_at_utc": "2026-11-30T21:21:09.596943+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -19,18 +19,18 @@
     ],
     "core_missing": [],
     "conflicts": [
-      "m5_flow_vs_htf"
+      "spot_futures_disagree_5m"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
+      "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796073300,
-      "matching_tv_events": 1,
+      "latest_m5_close_s": 1796073600,
+      "matching_tv_events": 0,
       "qm_patterns": 7,
-      "direction_matched_qm": 2,
-      "confirmed_qm": 2,
+      "direction_matched_qm": 0,
+      "confirmed_qm": 0,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -43,51 +43,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "short",
-          "shoulder": 59233.0,
-          "neckline": 58677.7,
-          "head": 59429.9,
-          "shoulder_open": 1796055300,
-          "head_open": 1796058900,
-          "shift_close": 1796062500,
-          "status": "setup_observed",
-          "reasons": [
-            "no_unfilled_valid_entry_poi"
-          ],
-          "poi_matches": [
-            {
-              "htf": "1h",
-              "direction": "short",
-              "low": 59144.5,
-              "high": 59536.2,
-              "formed": 1795960800,
-              "kind": "IFVG",
-              "available_at": 1796050800
-            },
-            {
-              "htf": "4h",
-              "direction": "short",
-              "low": 58896.4,
-              "high": 59766.8,
-              "formed": 1795636800,
-              "kind": "IFVG",
-              "available_at": 1796054400
-            },
-            {
-              "htf": "4h",
-              "direction": "short",
-              "low": 59350.1,
-              "high": 59781.8,
-              "formed": 1795968000,
-              "kind": "IFVG",
-              "available_at": 1796054400
-            }
-          ]
-        }
-      ]
+      "reasons": [
+        "no_recent_m15_shift"
+      ],
+      "shifts": []
     }
   }
 }
