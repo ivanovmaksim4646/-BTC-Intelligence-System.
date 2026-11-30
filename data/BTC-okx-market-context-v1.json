@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-11-30T03:28:11.987330+00:00",
+  "generated_at_utc": "2026-11-30T03:33:17.906790+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -10,9 +10,9 @@
       "timeframe": "5m",
       "status": "observed",
       "structure": "bullish",
-      "last_closed_candle_open_s": 1796008800,
-      "last_closed_candle_close_s": 1796009100,
-      "last_close": 60464.4,
+      "last_closed_candle_open_s": 1796009100,
+      "last_closed_candle_close_s": 1796009400,
+      "last_close": 60267.9,
       "confirmed_swing_highs": [
         {
           "t": 1796003400,
@@ -34,24 +34,35 @@
         }
       ],
       "swing_confirmation_delay_bars": 2,
-      "fresh_bos_or_choch": null,
+      "fresh_bos_or_choch": {
+        "kind": "bearish_shift_candidate",
+        "break_level": 60375.0,
+        "broken_swing_utc": "2026-11-30T03:00:00Z",
+        "confirmation": "closed_candle_below_confirmed_swing_low",
+        "previous_structure": "higher_highs_higher_lows",
+        "not_bos": true,
+        "source": "OKX BTC-USDT-SWAP",
+        "timeframe": "5m",
+        "event_close_s": 1796009400,
+        "classification": "algorithmic_closed_candle_structure_candidate_not_entry"
+      },
       "note": "HH/HL or LH/LL is descriptive; any fresh break is an algorithmic candidate, not an entry."
     },
     "15m": {
       "timeframe": "15m",
       "status": "observed",
       "structure": "bullish",
-      "last_closed_candle_open_s": 1796007600,
-      "last_closed_candle_close_s": 1796008500,
-      "last_close": 60476.8,
+      "last_closed_candle_open_s": 1796008500,
+      "last_closed_candle_close_s": 1796009400,
+      "last_close": 60267.9,
       "confirmed_swing_highs": [
-        {
-          "t": 1795996800,
-          "price": 60116.8
-        },
         {
           "t": 1796001300,
           "price": 60432.6
+        },
+        {
+          "t": 1796006700,
+          "price": 60588.9
         }
       ],
       "confirmed_swing_lows": [
@@ -65,18 +76,7 @@
         }
       ],
       "swing_confirmation_delay_bars": 2,
-      "fresh_bos_or_choch": {
-        "kind": "bullish_bos_candidate",
-        "break_level": 60432.6,
-        "broken_swing_utc": "2026-11-30T01:15:00Z",
-        "confirmation": "closed_candle_above_confirmed_swing_high",
-        "previous_structure": "higher_highs_higher_lows",
-        "not_shift": true,
-        "source": "OKX BTC-USDT-SWAP",
-        "timeframe": "15m",
-        "event_close_s": 1796008500,
-        "classification": "algorithmic_closed_candle_structure_candidate_not_entry"
-      },
+      "fresh_bos_or_choch": null,
       "note": "HH/HL or LH/LL is descriptive; any fresh break is an algorithmic candidate, not an entry."
     },
     "1h": {
@@ -145,27 +145,27 @@
   "htf_structure": "mixed",
   "ltf_structure": "bullish",
   "liquidity_context": {
-    "book_timestamp_ms": 1796009291009,
+    "book_timestamp_ms": 1796009596759,
     "resting_side": "bid_heavier",
-    "resting_imbalance": 0.836735,
+    "resting_imbalance": 0.753522,
     "open_interest_change": {
-      "delta_btc": -2.46,
-      "delta_percent": -0.00776,
-      "oi_btc": 31715.97830000011,
-      "elapsed_seconds": 237.952,
+      "delta_btc": 17.7385,
+      "delta_percent": 0.05593,
+      "oi_btc": 31733.71680000011,
+      "elapsed_seconds": 305.635,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 4.42598051159e-05,
+      "rate_fraction": 4.43258175833e-05,
       "next_funding_time_ms": 1796054400000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 60334.8,
-      "index_price": 60360.9,
-      "premium_bps": -4.323991,
-      "mark_timestamp_ms": 1796009291294,
-      "index_timestamp_ms": 1796009290580,
+      "mark_price": 60361.3,
+      "index_price": 60388.9,
+      "premium_bps": -4.570376,
+      "mark_timestamp_ms": 1796009597159,
+      "index_timestamp_ms": 1796009596097,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": {
