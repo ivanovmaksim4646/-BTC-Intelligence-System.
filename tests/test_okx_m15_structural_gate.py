@@ -109,6 +109,20 @@ class M15GateTests(unittest.TestCase):
         if p["status"]=="paper_candidate":
             self.assertGreaterEqual(p["rr_net_estimate"],2)
             self.assertAlmostEqual(p["entry"],61125.1)
+        from src.telegram_delivery_v1 import blocked_structural_candidate
+        now=dt.datetime.fromtimestamp(shift+30,dt.timezone.utc)
+        gate={"source":"OKX BTC-USDT-SWAP","classification":"independently_reconstructed_okx_paper_hypotheses",
+              "generated_at_utc":now.isoformat(),"diagnostics":{"latest_m5_close_s":shift},
+              "m15_structural_gate":result,"structural_research":result["structural_research"]}
+        alert=blocked_structural_candidate(gate,now)
+        self.assertIsNotNone(alert)
+        self.assertIn("M15 IFVG 61,125.1–61,194.5",alert["text"])
+        self.assertIn("PAPER відхилено",alert["text"])
+        self.assertIsNone(blocked_structural_candidate(gate,now,[{"episode_id":alert["episode_id"]}]))
+        self.assertIsNone(blocked_structural_candidate(gate,now+dt.timedelta(minutes=8)))
+        self.assertIsNone(blocked_structural_candidate({**gate,"source":"Binance"},now))
+        self.assertIsNone(blocked_structural_candidate({**gate,"structural_research":[]},now))
+        self.assertIsNone(blocked_structural_candidate({**gate,"structural_research":[{**p,"status":"paper_candidate"}]},now))
         print("DEC1_IFVG_REPLAY",json.dumps(result,separators=(",",":")),flush=True)
         for close in range(shift+300,shift+1801,300):
             later=replay(close)
