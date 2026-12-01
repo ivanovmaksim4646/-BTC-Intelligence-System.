@@ -160,3 +160,23 @@ class TelegramDeliveryTests(unittest.TestCase):
                 self.assertIn("PAPER SHORT",sender.call_args_list[1].args[-1])
                 self.assertTrue(all(not call.kwargs.get("silent",False) for call in sender.call_args_list))
                 self.assertEqual(mod.load(mod.STATE)["paper_repeat_pending"],[])
+
+    def test_blocked_structural_alert_is_single_and_deduplicated(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from src import telegram_delivery_v1 as mod
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/"BTC-forward-paper-journal-v1.json").write_text("[]")
+            (root/"BTC-report-feed.json").write_text("{}")
+            (root/"BTC-okx-entry-evidence-gate-v1.json").write_text("{}")
+            env={"BTC_TELEGRAM_ENABLED":"1","BTC_TELEGRAM_PAPER_READY":"1",
+                 "BTC_TELEGRAM_WATCH_READY":"1","BTC_TELEGRAM_BOT_TOKEN":"123:dummy",
+                 "BTC_TELEGRAM_CHAT_ID":"123"}
+            alert={"episode_id":"short:m15:900","end_ms":900000,"text":"PAPER відхилено"}
+            with patch.dict(mod.os.environ,env), patch.object(mod,"DATA",root), patch.object(mod,"STATE",root/"state.json"), patch.object(mod,"blocked_structural_candidate",return_value=alert), patch.object(mod,"send",return_value=1) as sender:
+                mod.main()
+                mod.main()
+                self.assertEqual(sender.call_count,1)
+                self.assertEqual(mod.load(mod.STATE)["blocked_structural_episode_ids"],[alert["episode_id"]])
