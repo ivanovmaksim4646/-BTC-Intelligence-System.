@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-01T13:59:13.834257Z",
+  "collected_at_utc": "2026-12-01T14:00:28.097022Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -278,12 +278,7 @@
       "status": "ok"
     },
     "H1": {
-      "events": [
-        {
-          "kind": "sweep_low_reclaim_inside",
-          "reference_low": 61129.6
-        }
-      ],
+      "events": [],
       "fvg": [
         {
           "formed_at": 1796076000,
@@ -302,26 +297,9 @@
           "high": 60138.1,
           "kind": "bullish_fvg",
           "low": 59472.1
-        },
-        {
-          "formed_at": 1796115600,
-          "high": 60743.2,
-          "kind": "bullish_fvg",
-          "low": 60675.3
         }
       ],
       "ifvg": [
-        {
-          "direction": "short",
-          "formed_at": 1795741200,
-          "high": 60537.5,
-          "inverted_at": 1795788000,
-          "low": 60513.3,
-          "model": "IFVG",
-          "original_fvg": "bullish_fvg",
-          "retest_observed": true,
-          "status": "inverted_observation"
-        },
         {
           "direction": "short",
           "formed_at": 1795748400,
@@ -530,12 +508,23 @@
           "original_fvg": "bearish_fvg",
           "retest_observed": true,
           "status": "inverted_observation"
+        },
+        {
+          "direction": "short",
+          "formed_at": 1796115600,
+          "high": 60743.2,
+          "inverted_at": 1796130000,
+          "low": 60675.3,
+          "model": "IFVG",
+          "original_fvg": "bullish_fvg",
+          "retest_observed": false,
+          "status": "inverted_observation"
         }
       ],
-      "last_close": 61142.9,
-      "last_high": 61328.1,
-      "last_low": 61087.5,
-      "latest_closed_utc": "2026-12-01T12:00:00Z",
+      "last_close": 60586.4,
+      "last_high": 61149.7,
+      "last_low": 60558.9,
+      "latest_closed_utc": "2026-12-01T13:00:00Z",
       "status": "ok"
     },
     "H4": {
@@ -786,7 +775,12 @@
       "status": "ok"
     },
     "M15": {
-      "events": [],
+      "events": [
+        {
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 60574.9
+        }
+      ],
       "fvg": [
         {
           "formed_at": 1796071500,
@@ -841,12 +835,18 @@
           "high": 61001.4,
           "kind": "bearish_fvg",
           "low": 60877.9
+        },
+        {
+          "formed_at": 1796132700,
+          "high": 60768.4,
+          "kind": "bearish_fvg",
+          "low": 60688.0
         }
       ],
-      "last_close": 60613.8,
-      "last_high": 60877.9,
-      "last_low": 60574.9,
-      "latest_closed_utc": "2026-12-01T13:30:00Z",
+      "last_close": 60586.4,
+      "last_high": 60688.0,
+      "last_low": 60558.9,
+      "latest_closed_utc": "2026-12-01T13:45:00Z",
       "qm": [
         {
           "broken_level": 59220.1,
@@ -962,12 +962,7 @@
       "status": "ok"
     },
     "M5": {
-      "events": [
-        {
-          "kind": "sweep_low_reclaim_inside",
-          "reference_low": 60615.7
-        }
-      ],
+      "events": [],
       "fvg": [
         {
           "formed_at": 1796110200,
@@ -1006,22 +1001,11 @@
           "low": 60689.0
         }
       ],
-      "last_close": 60637.9,
-      "last_high": 60679.3,
-      "last_low": 60610.8,
-      "latest_closed_utc": "2026-12-01T13:50:00Z",
+      "last_close": 60586.4,
+      "last_high": 60643.7,
+      "last_low": 60558.9,
+      "latest_closed_utc": "2026-12-01T13:55:00Z",
       "qm": [
-        {
-          "broken_level": 59312.8,
-          "direction": "long",
-          "head_extreme": 59180.0,
-          "head_time": 1796032800,
-          "left_shoulder": 59182.0,
-          "model": "QM",
-          "retest_confirmation": "not_evaluated",
-          "status": "structure_candidate_only",
-          "structural_extreme_time": 1796034900
-        },
         {
           "broken_level": 59529.1,
           "direction": "short",
@@ -1120,6 +1104,17 @@
           "retest_confirmation": "not_evaluated",
           "status": "structure_candidate_only",
           "structural_extreme_time": 1796115900
+        },
+        {
+          "broken_level": 61087.5,
+          "direction": "short",
+          "head_extreme": 61328.1,
+          "head_time": 1796129400,
+          "left_shoulder": 61274.8,
+          "model": "QM",
+          "retest_confirmation": "not_evaluated",
+          "status": "structure_candidate_only",
+          "structural_extreme_time": 1796132400
         }
       ],
       "status": "ok"

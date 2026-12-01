@@ -1,44 +1,44 @@
 {
   "schema_version": "1.0",
-  "checked_at_utc": "2026-12-01T13:59:56.905367Z",
+  "checked_at_utc": "2026-12-01T14:01:08.840258Z",
   "classification": "operational_diagnostics_only",
   "components": {
     "kraken_collection": {
       "status": "ok",
-      "age_seconds": 44
+      "age_seconds": 42
     },
     "order_flow_analysis": {
       "status": "ok",
-      "age_seconds": 43
+      "age_seconds": 41
     },
     "structure_observation": {
       "status": "ok",
-      "age_seconds": 43
+      "age_seconds": 41
     },
     "watchlist_evaluation": {
       "status": "ok",
-      "age_seconds": 42
+      "age_seconds": 40
     },
     "github_workflow_trigger": {
       "status": "ok",
-      "age_seconds": 42,
-      "event": "schedule",
-      "source": "github",
-      "slot": ""
+      "age_seconds": 40,
+      "event": "workflow_dispatch",
+      "source": "cloudflare",
+      "slot": "2026-12-01T14:00:00.000Z"
     },
     "cloudflare_dispatch": {
-      "status": "last_dispatch_unverified",
-      "note": "A GitHub schedule event does not prove Cloudflare dispatch works"
+      "status": "last_dispatch_observed",
+      "note": "A recent Cloudflare-origin GitHub run was observed; this does not prove continuous uptime"
     },
     "tradingview_intake": {
       "status": "event_history_present",
-      "events_saved": 452,
+      "events_saved": 453,
       "note": "No saved events is not proof there were no TradingView alerts",
-      "last_event_received_at_utc": "2026-12-01T13:45:13.005787+00:00"
+      "last_event_received_at_utc": "2026-12-01T14:00:12.782842+00:00"
     },
     "okx_spot": {
       "status": "volume_reconciled",
-      "age_seconds": 297,
+      "age_seconds": 69,
       "h4_buckets": 48,
       "h4_required": 48,
       "backfill_error": null,
@@ -46,7 +46,7 @@
     },
     "okx_swap": {
       "status": "volume_reconciled",
-      "age_seconds": 297,
+      "age_seconds": 69,
       "h4_buckets": 48,
       "h4_required": 48,
       "backfill_error": null,
@@ -57,7 +57,7 @@
     }
   },
   "fully_operational_confirmed": false,
-  "core_snapshot_ok": false,
+  "core_snapshot_ok": true,
   "notes": [
     "GitHub workflow success does not guarantee five-minute scheduling.",
     "Cloudflare 401 and TradingView 502 require Cloudflare/TradingView logs to diagnose.",
