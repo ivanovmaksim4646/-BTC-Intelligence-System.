@@ -1,18 +1,18 @@
 {
-  "generated_at_utc": "2026-12-01T06:56:03.772339+00:00",
+  "generated_at_utc": "2026-12-01T07:01:14.930815+00:00",
   "breadth": {
     "source": "CoinGecko global",
-    "asof_utc": "2026-12-01T06:46:55+00:00",
-    "btc_d_pct": 57.74723822563305,
-    "total_usd": 2098536296026.043,
-    "total_ex_btc_usd": 886689541908.508,
-    "total_ex_btc_eth_usd": 680071717690.2805,
+    "asof_utc": "2026-12-01T06:56:56+00:00",
+    "btc_d_pct": 57.79630367541302,
+    "total_usd": 2104165074640.389,
+    "total_ex_btc_usd": 888035438269.2488,
+    "total_ex_btc_eth_usd": 680882330407.3229,
     "classification": "provider_universe_proxies_not_tradingview_indices"
   },
   "macro": {
     "cpi_index": {
-      "source": "FRED",
-      "series": "CPIAUCSL",
+      "source": "BLS",
+      "series": "CUSR0000SA0",
       "observation_date": "2026-10-01",
       "actual": 337.476,
       "previous": 336.298,
@@ -21,8 +21,8 @@
       "surprise": null
     },
     "unemployment_pct": {
-      "source": "FRED",
-      "series": "UNRATE",
+      "source": "BLS",
+      "series": "LNS14000000",
       "observation_date": "2026-10-01",
       "actual": 4.1,
       "previous": 4.2,
@@ -30,38 +30,31 @@
       "consensus_forecast": null,
       "surprise": null
     },
-    "payrolls_thousands": {
-      "source": "FRED",
-      "series": "PAYEMS",
-      "observation_date": "2026-10-01",
-      "actual": 159293.0,
-      "previous": 159128.0,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "effective_fed_funds_pct": {
-      "source": "FRED",
-      "series": "FEDFUNDS",
-      "observation_date": "2026-10-01",
-      "actual": 3.88,
-      "previous": 3.75,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
     "ppi_index": {
-      "source": "FRED",
-      "series": "PPIACO",
+      "source": "BLS",
+      "series": "WPU00000000",
       "observation_date": "2026-10-01",
       "actual": 293.921,
       "previous": 294.473,
       "previous_date": "2026-09-01",
       "consensus_forecast": null,
       "surprise": null
+    },
+    "effective_fed_funds_pct": {
+      "source": "New York Fed",
+      "series": "EFFR_daily",
+      "observation_date": "2026-11-27",
+      "actual": 3.88,
+      "previous": 3.88,
+      "previous_date": "2026-11-25",
+      "consensus_forecast": null,
+      "surprise": null
     }
   },
-  "errors": {},
+  "errors": {
+    "payrolls_thousands": "TimeoutError",
+    "payrolls_thousands_fallback": "ValueError"
+  },
   "trade_signal": null,
   "macro_status": "observations_only_no_release_calendar_or_consensus"
 }
