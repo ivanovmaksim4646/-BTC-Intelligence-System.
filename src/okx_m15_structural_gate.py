@@ -143,15 +143,20 @@ def pending_limit_plans(frames, q, close, model, mtf_hits=()):
         return []
     # Entry POIs must be available before admission. Do not select an arbitrary
     # midpoint or fabricate a POI from the neckline.
+    # For IFVG, the original opposing gap can predate the QM head. Its
+    # tradable direction becomes available only on the inversion close.
+    # Require that inversion belongs to this QM leg and reject any touch
+    # after inversion (including before the shift); no retroactive fill.
     local=[("15m",z) for z in prior_poi_zones(m15,M15,close,direction)+ob_zones(m15,M15,close,direction)
-           if head<=z["formed"] and shift<=z["available_at"]<=close]
+           if ((z["kind"]=="IFVG" and head<z["available_at"]<=close)
+               or (z["kind"]!="IFVG" and head<=z["formed"] and shift<=z["available_at"]<=close))]
     choices=local+list(mtf_hits)
     out=[]
     for tf,z in choices:
         # First-touched (proximal) edge of the zone; no forced 50% entry.
         entry=z["low"] if short else z["high"]
         if not (entry>last if short else entry<last):continue
-        available=max(shift,z["available_at"])
+        available=z["available_at"] if tf=="15m" and z["kind"]=="IFVG" else max(shift,z["available_at"])
         subsequent=[x for x in m5 if x["t"]>=available]
         if any((x["h"]>=entry if short else x["l"]<=entry) for x in subsequent):continue
         risk=structural_plan(frames,direction,entry,q["head"],z,close,separate_fta=True)
@@ -161,7 +166,8 @@ def pending_limit_plans(frames, q, close, model, mtf_hits=()):
         elif target is not None and any((x["l"]<=target if short else x["h"]>=target) for x in m5 if x["t"]>=shift):
             risk.update(status="withheld",reason="target_reached_before_order")
         out.append({"direction":direction,"entry_close_utc":close,"htf":tf,
-                    "poi_kind":z["kind"],"poi_formed":z["formed"],"poi_available_at":z["available_at"],
+                    "poi_kind":z["kind"],"poi_low":z["low"],"poi_high":z["high"],
+                    "poi_formed":z["formed"],"poi_available_at":z["available_at"],
                     "model":model,"entry_mode":"pending_limit_at_confirmed_shift",
                     "shift_close_utc":shift,"neckline":q["neckline"],"qm_head":head,
                     "episode_id":f"{direction}:m15:{shift}",
@@ -215,7 +221,10 @@ def evaluate(snapshot,now=None):
         plans=pending_limit_plans(frames,q,close,"MTF_POI_QM_M15",hits)
         out["structural_research"].extend(plans)
         row["status"]="pending_limit_candidate" if any(p["status"]=="paper_candidate" for p in plans) else "setup_observed"
-        if not plans:row["reasons"].append("no_unfilled_valid_entry_poi")
+        if not plans:
+            row["reasons"].append("pending_admission_window_elapsed" if close-shift>=2*M15 else "no_unfilled_valid_entry_poi")
+        elif row["status"]=="setup_observed":
+            row["reasons"].extend(sorted({p.get("reason","risk_withheld") for p in plans}))
     # Session liquidity sweep is a separate structural precursor to a local
     # M15 shift; it does not require the QM head to become a two-right pivot.
     for event in session_sweep_events(frames["15m"]["bars"],now):

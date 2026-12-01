@@ -81,4 +81,68 @@ class M15GateTests(unittest.TestCase):
         frames["5m"]["bars"].append({"t":shift,"o":99,"h":103,"l":98,"c":99})
         self.assertEqual(pending_limit_plans(frames,q,shift+300,"SESSION_SWEEP_M15_SHIFT"),[])
 
+
+    def test_dec1_pre_head_gap_inverts_before_short_shift(self):
+        f=Path(__file__).parent/"fixtures"/"okx_20261201_m15_ifvg_regression.json"
+        archive=json.loads(f.read_text())["snapshot"]
+        shift=1796131800  # 14:30 Warsaw, 13:30 UTC
+        def replay(close):
+            now=dt.datetime.fromtimestamp(close+30,dt.timezone.utc)
+            snap={**archive,"collected_at_utc":now.isoformat(),"timeframes":{}}
+            for tf,step in (("5m",300),("15m",900),("1h",3600),("4h",14400)):
+                snap["timeframes"][tf]={"status":"ok","bars":[b for b in archive["timeframes"][tf]["bars"] if b["t"]+step<=close]}
+            return evaluate(snap,now)
+        before=replay(shift-300)
+        self.assertFalse(any(p["shift_close_utc"]==shift for p in before["structural_research"]))
+        result=replay(shift)
+        self.assertEqual(result["status"],"observed")
+        q=next(q for q in result["shifts"] if q["direction"]=="short" and q["shift_close"]==shift)
+        self.assertEqual(q["neckline"],60888)
+        candidates=[p for p in result["structural_research"] if p["htf"]=="15m"
+                    and p["poi_kind"]=="IFVG" and p["poi_formed"]==1796121900]
+        self.assertEqual(len(candidates),1)
+        p=candidates[0]
+        self.assertLess(p["poi_formed"],q["head_open"])
+        self.assertEqual(p["poi_available_at"],shift-900)
+        self.assertEqual(p["entry_close_utc"],shift)
+        # Risk planner remains authoritative; recognition is not admission.
+        if p["status"]=="paper_candidate":
+            self.assertGreaterEqual(p["rr_net_estimate"],2)
+            self.assertAlmostEqual(p["entry"],61125.1)
+        from src.telegram_delivery_v1 import blocked_structural_candidate
+        now=dt.datetime.fromtimestamp(shift+30,dt.timezone.utc)
+        gate={"source":"OKX BTC-USDT-SWAP","classification":"independently_reconstructed_okx_paper_hypotheses",
+              "generated_at_utc":now.isoformat(),"diagnostics":{"latest_m5_close_s":shift},
+              "m15_structural_gate":result,"structural_research":result["structural_research"]}
+        alert=blocked_structural_candidate(gate,now)
+        self.assertIsNotNone(alert)
+        self.assertIn("M15 IFVG 61,125.1–61,194.5",alert["text"])
+        self.assertIn("PAPER відхилено",alert["text"])
+        self.assertIsNone(blocked_structural_candidate(gate,now,[{"episode_id":alert["episode_id"]}]))
+        self.assertIsNone(blocked_structural_candidate(gate,now+dt.timedelta(minutes=8)))
+        self.assertIsNone(blocked_structural_candidate({**gate,"source":"Binance"},now))
+        self.assertIsNone(blocked_structural_candidate({**gate,"structural_research":[]},now))
+        self.assertIsNone(blocked_structural_candidate({**gate,"structural_research":[{**p,"status":"paper_candidate"}]},now))
+        print("DEC1_IFVG_REPLAY",json.dumps(result,separators=(",",":")),flush=True)
+        for close in range(shift+300,shift+1801,300):
+            later=replay(close)
+            print("DEC1_IFVG_PREFIX",close,json.dumps(later,separators=(",",":")),flush=True)
+            for candidate in later["structural_research"]:
+                self.assertEqual(candidate["entry_close_utc"],close)
+                self.assertLessEqual(candidate["poi_available_at"],close)
+        expired=replay(shift+1800)
+        self.assertTrue(any("pending_admission_window_elapsed" in q["reasons"] for q in expired["shifts"] if q["shift_close"]==shift))
+
+    def test_pre_shift_ifvg_retest_cannot_be_reissued(self):
+        from unittest.mock import patch
+        head=180000;shift=head+1800
+        z={"direction":"short","kind":"IFVG","low":103,"high":104,
+           "formed":head-1800,"available_at":shift-900}
+        frames={"15m":{"bars":[{"t":shift-900,"o":102,"h":104,"l":98,"c":99}]},
+                "5m":{"bars":[{"t":shift-900,"o":102,"h":103,"l":99,"c":100},
+                              {"t":shift-300,"o":100,"h":101,"l":98,"c":99}]}}
+        q={"direction":"short","head_open":head,"head":110,"shift_close":shift,"neckline":102}
+        with patch("src.okx_m15_structural_gate.prior_poi_zones",return_value=[z]), patch("src.okx_m15_structural_gate.ob_zones",return_value=[]):
+            self.assertEqual(pending_limit_plans(frames,q,shift,"MTF_POI_QM_M15"),[])
+
 if __name__=="__main__":unittest.main()
