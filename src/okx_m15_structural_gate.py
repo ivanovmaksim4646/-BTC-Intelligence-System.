@@ -166,7 +166,8 @@ def pending_limit_plans(frames, q, close, model, mtf_hits=()):
         elif target is not None and any((x["l"]<=target if short else x["h"]>=target) for x in m5 if x["t"]>=shift):
             risk.update(status="withheld",reason="target_reached_before_order")
         out.append({"direction":direction,"entry_close_utc":close,"htf":tf,
-                    "poi_kind":z["kind"],"poi_formed":z["formed"],"poi_available_at":z["available_at"],
+                    "poi_kind":z["kind"],"poi_low":z["low"],"poi_high":z["high"],
+                    "poi_formed":z["formed"],"poi_available_at":z["available_at"],
                     "model":model,"entry_mode":"pending_limit_at_confirmed_shift",
                     "shift_close_utc":shift,"neckline":q["neckline"],"qm_head":head,
                     "episode_id":f"{direction}:m15:{shift}",
