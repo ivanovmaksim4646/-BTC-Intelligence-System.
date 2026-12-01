@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-01T21:11:44.294608+00:00",
+  "generated_at_utc": "2026-12-01T21:16:12.509669+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -19,18 +19,19 @@
     ],
     "core_missing": [],
     "conflicts": [
-      "spot_futures_disagree_15m"
+      "spot_futures_disagree_15m",
+      "spot_futures_disagree_1h"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_same_bar_independently_corroborated_okx_tv_alert"
+      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796159400,
-      "matching_tv_events": 0,
+      "latest_m5_close_s": 1796159700,
+      "matching_tv_events": 1,
       "qm_patterns": 8,
-      "direction_matched_qm": 0,
-      "confirmed_qm": 0,
+      "direction_matched_qm": 4,
+      "confirmed_qm": 4,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -39,14 +40,46 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 2
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
-      ],
-      "shifts": []
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "short",
+          "shoulder": 60860.3,
+          "neckline": 60325.0,
+          "head": 60955.0,
+          "shoulder_open": 1796144400,
+          "head_open": 1796150700,
+          "shift_close": 1796159700,
+          "status": "setup_observed",
+          "reasons": [
+            "net_rr_below_two"
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "short",
+              "low": 60847.3,
+              "high": 61300.2,
+              "formed": 1795748400,
+              "kind": "IFVG",
+              "available_at": 1795791600
+            },
+            {
+              "htf": "4h",
+              "direction": "short",
+              "low": 60525.1,
+              "high": 61400.0,
+              "formed": 1795795200,
+              "kind": "FVG",
+              "available_at": 1795809600
+            }
+          ]
+        }
+      ]
     }
   }
 }
