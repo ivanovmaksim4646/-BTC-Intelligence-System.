@@ -1,16 +1,14 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-01T04:18:12.494107+00:00",
+  "generated_at_utc": "2026-12-01T04:23:34.633579+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [
-    "spot_futures_disagree_15m"
-  ],
+  "conflicts": [],
   "missing": [
     "macro",
     "liquidation_heatmap",
@@ -19,42 +17,42 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "-0.73167559",
-        "volume_btc": "9.90265181",
+        "delta_btc": "-4.93568711",
+        "volume_btc": "10.83765905",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-131.8743",
-        "volume_btc": "329.7883",
+        "delta_btc": "-122.6944",
+        "volume_btc": "306.2538",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "15m": {
       "spot": {
-        "delta_btc": "16.26457379",
-        "volume_btc": "132.73061405",
-        "direction": "long",
+        "delta_btc": "-9.07675426",
+        "volume_btc": "31.95328492",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-216.5434",
-        "volume_btc": "1091.5734",
+        "delta_btc": "-375.0621",
+        "volume_btc": "904.7203",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "1h": {
       "spot": {
-        "delta_btc": "78.26789663",
-        "volume_btc": "436.97470811",
+        "delta_btc": "87.54888429",
+        "volume_btc": "421.63121137",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "175.0508",
-        "volume_btc": "5078.7272",
+        "delta_btc": "227.1896",
+        "volume_btc": "5078.4692",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       }
@@ -65,7 +63,7 @@
     }
   },
   "structure": {
-    "5m": "bullish",
+    "5m": "mixed",
     "15m": "mixed",
     "1h": "mixed",
     "4h": "bearish"
@@ -73,40 +71,40 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -2.8652,
-      "delta_percent": -0.0085,
-      "elapsed_seconds": 301.042,
-      "previous_timestamp_ms": 1796098389300,
-      "current_timestamp_ms": 1796098690342,
+      "delta_btc": -42.5852,
+      "delta_percent": -0.12639,
+      "elapsed_seconds": 306.901,
+      "previous_timestamp_ms": 1796098690342,
+      "current_timestamp_ms": 1796098997243,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 3.08808712429e-05,
-      "rate_percent": 0.0030881,
+      "rate_fraction": 3.17193404807e-05,
+      "rate_percent": 0.0031719,
       "next_funding_time_ms": 1796140800000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 60433.1,
-      "index_price": 60461.1,
-      "mark_timestamp_ms": 1796098691320,
-      "index_timestamp_ms": 1796098690490,
-      "mark_minus_index_usdt": -28.0,
-      "premium_bps": -4.631077,
+      "mark_price": 60328.5,
+      "index_price": 60355.6,
+      "mark_timestamp_ms": 1796098998147,
+      "index_timestamp_ms": 1796098997846,
+      "mark_minus_index_usdt": -27.1,
+      "premium_bps": -4.490056,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "ask_heavier",
-    "timestamp_ms": 1796098690903,
+    "timestamp_ms": 1796098997753,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
     "cpi_index": {
-      "source": "FRED",
-      "series": "CPIAUCSL",
+      "source": "BLS",
+      "series": "CUSR0000SA0",
       "observation_date": "2026-10-01",
       "actual": 337.476,
       "previous": 336.298,
@@ -115,8 +113,8 @@
       "surprise": null
     },
     "unemployment_pct": {
-      "source": "FRED",
-      "series": "UNRATE",
+      "source": "BLS",
+      "series": "LNS14000000",
       "observation_date": "2026-10-01",
       "actual": 4.1,
       "previous": 4.2,
@@ -125,8 +123,8 @@
       "surprise": null
     },
     "payrolls_thousands": {
-      "source": "FRED",
-      "series": "PAYEMS",
+      "source": "BLS",
+      "series": "CES0000000001",
       "observation_date": "2026-10-01",
       "actual": 159293.0,
       "previous": 159128.0,
@@ -134,23 +132,23 @@
       "consensus_forecast": null,
       "surprise": null
     },
-    "effective_fed_funds_pct": {
-      "source": "FRED",
-      "series": "FEDFUNDS",
-      "observation_date": "2026-10-01",
-      "actual": 3.88,
-      "previous": 3.75,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
     "ppi_index": {
-      "source": "FRED",
-      "series": "PPIACO",
+      "source": "BLS",
+      "series": "WPU00000000",
       "observation_date": "2026-10-01",
       "actual": 293.921,
       "previous": 294.473,
       "previous_date": "2026-09-01",
+      "consensus_forecast": null,
+      "surprise": null
+    },
+    "effective_fed_funds_pct": {
+      "source": "New York Fed",
+      "series": "EFFR_daily",
+      "observation_date": "2026-11-27",
+      "actual": 3.88,
+      "previous": 3.88,
+      "previous_date": "2026-11-25",
       "consensus_forecast": null,
       "surprise": null
     }
@@ -167,7 +165,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796098500,
+  "m5_close_s": 1796098800,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
