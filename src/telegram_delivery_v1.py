@@ -156,6 +156,47 @@ def candidate(feed, now):
                 "text":f"⚠️ BTC | {direction} • {clock} PL\nSpot M15 Δ {blocks[-1]['delta_btc']:+.1f} BTC ({blocks[-1]['pressure']:+.0%}); {detail}."}
     return None
 
+def blocked_structural_candidate(gate, now, rows=()):
+    """One exceptional, confirmed POI+M15 shift with a concrete risk-blocked
+    local entry zone. Informational only: never a PAPER entry or an order."""
+    import math
+    from zoneinfo import ZoneInfo
+    if not isinstance(gate,dict) or gate.get("source")!="OKX BTC-USDT-SWAP" or gate.get("classification")!="independently_reconstructed_okx_paper_hypotheses":
+        return None
+    generated=stamp(gate.get("generated_at_utc"))
+    close=(gate.get("diagnostics") or {}).get("latest_m5_close_s")
+    if not generated or not 0<=(now-generated).total_seconds()<=420 or type(close) is not int or close%300 or not 0<=now.timestamp()-close<=420:
+        return None
+    structural=gate.get("m15_structural_gate") or {}
+    if structural.get("status")!="observed":return None
+    reasons={"entry_inside_opposing_poi":"протилежна POI на вході",
+             "shift_inside_fta":"Shift у FTA","net_rr_below_two":"RR < 1:2",
+             "no_verified_final_liquidity":"немає підтвердженої цілі",
+             "no_verified_target":"немає підтвердженої цілі"}
+    out=[]
+    for q in structural.get("shifts",[]):
+        shift=q.get("shift_close");d=q.get("direction")
+        if d not in ("long","short") or q.get("status")!="setup_observed" or type(shift) is not int or shift%900 or not 0<=close-shift<900:
+            continue
+        if not any(z.get("htf") in ("1h","4h") for z in q.get("poi_matches",[])):continue
+        episode=f"{d}:m15:{shift}"
+        if any(isinstance(row,dict) and row.get("episode_id")==episode for row in rows):continue
+        plans=[p for p in gate.get("structural_research",[]) if isinstance(p,dict) and p.get("episode_id")==episode and p.get("entry_close_utc")==close]
+        if any(p.get("status")=="paper_candidate" for p in plans):continue
+        for p in plans:
+            lo,hi=p.get("poi_low"),p.get("poi_high")
+            available=p.get("poi_available_at")
+            if (p.get("status")!="withheld" or p.get("model")!="MTF_POI_QM_M15" or p.get("htf")!="15m"
+                or p.get("venue_candle_close_verified") is not True or p.get("reason") not in reasons
+                or p.get("poi_kind") not in ("IFVG","FVG","OB") or type(available) is not int or available>close
+                or not all(type(v) in (int,float) and math.isfinite(v) and v>0 for v in (lo,hi,q.get("neckline"))) or lo>=hi):continue
+            clock=dt.datetime.fromtimestamp(shift,dt.timezone.utc).astimezone(ZoneInfo("Europe/Warsaw")).strftime("%H:%M")
+            message=(f"⚠️ BTC {d.upper()} | M15 Shift {q['neckline']:,.1f} • {clock} PL\n"
+                     f"M15 {p['poi_kind']} {lo:,.1f}–{hi:,.1f}\n"
+                     f"PAPER відхилено: {reasons[p['reason']]}.")
+            out.append((shift,p["poi_kind"]=="IFVG",{"episode_id":episode,"end_ms":shift*1000,"text":message}))
+    return max(out,key=lambda item:item[:2])[2] if out else None
+
 def paper_candidate(row, now):
     """Only prospectively admitted, structurally active pending simulations."""
     import math
@@ -220,6 +261,7 @@ def main():
         repeat_pending=previous.setdefault("paper_repeat_pending",[])
         if not isinstance(paper_ids,list) or not isinstance(repeat_pending,list):
             raise ValueError("invalid_state")
+        rows=[]
         if os.environ.get("BTC_TELEGRAM_PAPER_READY")=="1":
             rows=load(DATA/"BTC-forward-paper-journal-v1.json")
             if not isinstance(rows,list):
@@ -244,6 +286,21 @@ def main():
         if os.environ.get("BTC_TELEGRAM_WATCH_READY")!="1":
             return
         feed=load(DATA/"BTC-report-feed.json")
+        # Exceptional confirmed structure with a concrete blocked entry zone:
+        # single alert per episode; ordinary WATCH still suppressed.
+        gate_path=DATA/"BTC-okx-entry-evidence-gate-v1.json"
+        if os.environ.get("BTC_TELEGRAM_PAPER_READY")=="1" and gate_path.exists():
+            blocked=blocked_structural_candidate(load(gate_path),now,rows)
+            if blocked:
+                episodes=previous.get("blocked_structural_episode_ids",[])
+                if not isinstance(episodes,list):raise ValueError("invalid_state")
+                if blocked["episode_id"] not in episodes and blocked["end_ms"]>previous.get("blocked_structural_end_ms",0):
+                    message_id=send(token,chat,blocked["text"])
+                    previous.update(blocked_structural_episode_ids=(episodes+[blocked["episode_id"]])[-64:],
+                                    blocked_structural_end_ms=blocked["end_ms"],blocked_structural_message_id=message_id,
+                                    accepted_at_utc=now.isoformat())
+                    save(STATE,previous)
+                    print("Telegram API accepted risk-blocked structural setup; handset receipt unverified")
         item=candidate(feed,now)
         if item is None:
             # Only a fresh, explicit neutral observation resets the episode.
