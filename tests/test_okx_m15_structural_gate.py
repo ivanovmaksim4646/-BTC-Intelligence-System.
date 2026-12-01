@@ -82,7 +82,7 @@ class M15GateTests(unittest.TestCase):
         self.assertEqual(pending_limit_plans(frames,q,shift+300,"SESSION_SWEEP_M15_SHIFT"),[])
 
 
-    def test_dec1_pre_head_gap_inverts_on_short_shift(self):
+    def test_dec1_pre_head_gap_inverts_before_short_shift(self):
         f=Path(__file__).parent/"fixtures"/"okx_20261201_m15_ifvg_regression.json"
         archive=json.loads(f.read_text())["snapshot"]
         shift=1796131800  # 14:30 Warsaw, 13:30 UTC
@@ -103,7 +103,7 @@ class M15GateTests(unittest.TestCase):
         self.assertEqual(len(candidates),1)
         p=candidates[0]
         self.assertLess(p["poi_formed"],q["head_open"])
-        self.assertEqual(p["poi_available_at"],shift)
+        self.assertEqual(p["poi_available_at"],shift-900)
         self.assertEqual(p["entry_close_utc"],shift)
         # Risk planner remains authoritative; recognition is not admission.
         if p["status"]=="paper_candidate":
