@@ -1,13 +1,49 @@
 {
-  "generated_at_utc": "2026-12-02T21:46:04.408914+00:00",
+  "generated_at_utc": "2026-12-02T21:52:39.131861+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
-  "decision": "NO_TRADE",
-  "paper_signal": null,
+  "decision": "SHORT",
+  "paper_signal": {
+    "direction": "short",
+    "entry_close_utc": 1796248200,
+    "htf": "1h",
+    "poi_kind": "IFVG",
+    "poi_low": 59515.3,
+    "poi_high": 60177.8,
+    "poi_formed": 1796094000,
+    "poi_available_at": 1796238000,
+    "model": "MTF_POI_QM_M15",
+    "entry_mode": "pending_limit_at_confirmed_shift",
+    "shift_close_utc": 1796247900,
+    "neckline": 59319.5,
+    "qm_head": 1796240700,
+    "episode_id": "short:m15:1796247900",
+    "fvg_optional": true,
+    "venue_candle_close_verified": true,
+    "status": "paper_candidate",
+    "reason": "net_rr_pass",
+    "entry": 59515.3,
+    "stop_loss": 60195.85334,
+    "take_profit": 57831.3,
+    "target_kind": "unswept_liquidity",
+    "rr_net_estimate": 2.0954725353145625,
+    "cost_bps": 14,
+    "trade_signal": null,
+    "fta": 58825.2,
+    "fta_kind": "opposing_IFVG",
+    "fta_zone": {
+      "low": 58359.8,
+      "high": 58825.2,
+      "kind": "IFVG"
+    },
+    "management": "fta_or_ltf_shift_be_v1",
+    "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified",
+    "paper_only": true,
+    "risk_fraction_cap": 0.01,
+    "leverage_cap": 5
+  },
   "execution_enabled": false,
-  "reasons": [
-    "incomplete_or_conflicting_evidence"
-  ],
+  "reasons": [],
   "warnings": [
     "liquidation_heatmap_unavailable",
     "advisory_missing_macro"
@@ -18,16 +54,13 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [
-      "spot_futures_disagree_15m",
-      "spot_futures_disagree_1h"
-    ],
+    "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796247900,
+      "latest_m5_close_s": 1796248200,
       "matching_tv_events": 0,
       "qm_patterns": 8,
       "direction_matched_qm": 0,
@@ -54,10 +87,8 @@
           "shoulder_open": 1796233500,
           "head_open": 1796240700,
           "shift_close": 1796247900,
-          "status": "setup_observed",
-          "reasons": [
-            "shift_inside_fta"
-          ],
+          "status": "pending_limit_candidate",
+          "reasons": [],
           "poi_matches": [
             {
               "htf": "1h",
