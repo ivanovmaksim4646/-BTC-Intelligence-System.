@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-02T04:41:21.005913+00:00",
+  "generated_at_utc": "2026-12-02T04:46:25.649433+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "no_aligned_direction"
+    "incomplete_or_conflicting_evidence"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -18,13 +18,15 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [],
+    "conflicts": [
+      "spot_futures_disagree_4h"
+    ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796186400,
+      "latest_m5_close_s": 1796186700,
       "matching_tv_events": 0,
       "qm_patterns": 10,
       "direction_matched_qm": 0,
@@ -37,14 +39,47 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 3
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
-      ],
-      "shifts": []
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 59563.9,
+          "neckline": 60095.0,
+          "head": 59500.0,
+          "shoulder_open": 1796176800,
+          "head_open": 1796182200,
+          "shift_close": 1796186700,
+          "status": "setup_observed",
+          "reasons": [
+            "entry_inside_opposing_poi",
+            "shift_inside_fta"
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 59515.3,
+              "high": 60177.8,
+              "formed": 1796094000,
+              "kind": "FVG",
+              "available_at": 1796097600
+            },
+            {
+              "htf": "1h",
+              "direction": "long",
+              "kind": "OB",
+              "low": 59233.3,
+              "high": 59515.3,
+              "formed": 1796086800,
+              "available_at": 1796094000
+            }
+          ]
+        }
+      ]
     }
   }
 }
