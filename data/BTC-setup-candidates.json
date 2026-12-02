@@ -1,6 +1,6 @@
 {
   "classification": "watchlist_only",
-  "evaluated_at_utc": "2026-12-02T20:40:27.751604Z",
+  "evaluated_at_utc": "2026-12-02T20:45:27.336817Z",
   "notes": [
     "Sweep is optional and cannot independently trigger a candidate.",
     "Candidate requires completed aligned Kraken Spot and Futures pressure and a close-confirmed structural break.",
@@ -14,12 +14,21 @@
       "status": "no_structure_break"
     },
     "M15": {
-      "reason": "missing_complete_or_aligned_data",
-      "status": "unavailable"
-    },
-    "M5": {
       "reason": "no_confirmed_close_break",
       "status": "no_structure_break"
+    },
+    "M5": {
+      "break_level": 59614.7,
+      "direction": "short",
+      "entry_signal": false,
+      "futures_pressure": 0.1507,
+      "futures_supports": false,
+      "reason": "structure_break_without_both_venue_pressure_confirmation",
+      "spot_pressure": -0.5691,
+      "spot_supports": true,
+      "status": "unconfirmed",
+      "structure": "bearish_shift_candidate",
+      "sweep_bonus": false
     }
   },
   "trade_signal": null
