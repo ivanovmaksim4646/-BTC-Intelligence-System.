@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-02T07:40:28.251138Z",
+  "collected_at_utc": "2026-12-02T07:45:28.033955Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -784,9 +784,8 @@
     "M15": {
       "events": [
         {
-          "kind": "inside_bar",
-          "reference_high": 59815.7,
-          "reference_low": 59614.4
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 59709.0
         }
       ],
       "fvg": [
@@ -801,18 +800,12 @@
           "high": 60370.4,
           "kind": "bearish_fvg",
           "low": 60298.1
-        },
-        {
-          "formed_at": 1796191200,
-          "high": 59913.3,
-          "kind": "bearish_fvg",
-          "low": 59906.4
         }
       ],
-      "last_close": 59786.8,
-      "last_high": 59804.7,
-      "last_low": 59709.0,
-      "latest_closed_utc": "2026-12-02T07:15:00Z",
+      "last_close": 59942.0,
+      "last_high": 59942.0,
+      "last_low": 59685.6,
+      "latest_closed_utc": "2026-12-02T07:30:00Z",
       "qm": [
         {
           "broken_level": 58852.4,
@@ -928,19 +921,28 @@
       "status": "ok"
     },
     "M5": {
-      "events": [],
-      "fvg": [
+      "events": [
         {
-          "formed_at": 1796190600,
-          "high": 59913.3,
-          "kind": "bearish_fvg",
-          "low": 59839.3
+          "break_level": 59804.7,
+          "broken_swing_utc": "2026-12-02T07:15:00Z",
+          "confirmation": "closed_candle_above_confirmed_swing_high",
+          "kind": "bullish_shift_candidate",
+          "not_bos": true,
+          "previous_structure": "lower_highs_lower_lows"
         }
       ],
-      "last_close": 59793.8,
-      "last_high": 59809.2,
-      "last_low": 59740.6,
-      "latest_closed_utc": "2026-12-02T07:35:00Z",
+      "fvg": [
+        {
+          "formed_at": 1796197200,
+          "high": 59793.9,
+          "kind": "bullish_fvg",
+          "low": 59786.2
+        }
+      ],
+      "last_close": 59942.0,
+      "last_high": 59942.0,
+      "last_low": 59793.9,
+      "latest_closed_utc": "2026-12-02T07:40:00Z",
       "qm": [
         {
           "broken_level": 60376.2,

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-02T07:40:57.710218+00:00",
+  "generated_at_utc": "2026-12-02T07:46:08.789031+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -9,10 +9,10 @@
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "bearish",
-      "last_closed_candle_open_s": 1796196900,
-      "last_closed_candle_close_s": 1796197200,
-      "last_close": 59836.2,
+      "structure": "mixed",
+      "last_closed_candle_open_s": 1796197200,
+      "last_closed_candle_close_s": 1796197500,
+      "last_close": 59983.2,
       "confirmed_swing_highs": [
         {
           "t": 1796193600,
@@ -25,25 +25,36 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1796193300,
-          "price": 59733.3
-        },
-        {
           "t": 1796195100,
           "price": 59650.7
+        },
+        {
+          "t": 1796196600,
+          "price": 59729.4
         }
       ],
       "swing_confirmation_delay_bars": 2,
-      "fresh_bos_or_choch": null,
+      "fresh_bos_or_choch": {
+        "kind": "bullish_shift_candidate",
+        "break_level": 59852.9,
+        "broken_swing_utc": "2026-12-02T07:15:00Z",
+        "confirmation": "closed_candle_above_confirmed_swing_high",
+        "previous_structure": "lower_highs_lower_lows",
+        "not_bos": true,
+        "source": "OKX BTC-USDT-SWAP",
+        "timeframe": "5m",
+        "event_close_s": 1796197500,
+        "classification": "algorithmic_closed_candle_structure_candidate_not_entry"
+      },
       "note": "HH/HL or LH/LL is descriptive; any fresh break is an algorithmic candidate, not an entry."
     },
     "15m": {
       "timeframe": "15m",
       "status": "observed",
-      "structure": "mixed",
-      "last_closed_candle_open_s": 1796195700,
-      "last_closed_candle_close_s": 1796196600,
-      "last_close": 59828.3,
+      "structure": "bearish",
+      "last_closed_candle_open_s": 1796196600,
+      "last_closed_candle_close_s": 1796197500,
+      "last_close": 59983.2,
       "confirmed_swing_highs": [
         {
           "t": 1796185800,
@@ -56,12 +67,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1796182200,
-          "price": 59500.0
-        },
-        {
           "t": 1796190300,
           "price": 59773.1
+        },
+        {
+          "t": 1796194800,
+          "price": 59650.7
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -134,37 +145,30 @@
   "htf_structure": "mixed",
   "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1796197256558,
-    "resting_side": "bid_heavier",
-    "resting_imbalance": 0.590003,
+    "book_timestamp_ms": 1796197567758,
+    "resting_side": "balanced",
+    "resting_imbalance": -0.108818,
     "open_interest_change": {
-      "delta_btc": 19.8506,
-      "delta_percent": 0.05983,
-      "oi_btc": 33197.70350000014,
-      "elapsed_seconds": 301.688,
+      "delta_btc": -0.3528,
+      "delta_percent": -0.00106,
+      "oi_btc": 33197.350700000134,
+      "elapsed_seconds": 311.32,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 4.95078560095e-05,
+      "rate_fraction": 4.9461267568e-05,
       "next_funding_time_ms": 1796227200000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 59870.4,
-      "index_price": 59898.6,
-      "premium_bps": -4.707956,
-      "mark_timestamp_ms": 1796197256930,
-      "index_timestamp_ms": 1796197256541,
+      "mark_price": 60019.6,
+      "index_price": 60050.4,
+      "premium_bps": -5.129025,
+      "mark_timestamp_ms": 1796197568056,
+      "index_timestamp_ms": 1796197567484,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
-    "wall_persistence": {
-      "samples_considered": 12,
-      "bid_zones": 0,
-      "ask_zones": 0,
-      "bid_zone_prices": [],
-      "ask_zone_prices": [],
-      "intraperiod_persistence_verified": false
-    },
+    "wall_persistence": null,
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
