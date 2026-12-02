@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-02T00:18:12.058680+00:00",
+  "generated_at_utc": "2026-12-02T00:23:07.171370+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "incomplete_or_conflicting_evidence"
+    "no_aligned_direction"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -20,15 +20,13 @@
       "reconciled_flow_4h"
     ],
     "core_missing": [],
-    "conflicts": [
-      "spot_futures_disagree_5m"
-    ],
+    "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796170500,
+      "latest_m5_close_s": 1796170800,
       "matching_tv_events": 0,
       "qm_patterns": 9,
       "direction_matched_qm": 0,
@@ -45,42 +43,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "short",
-          "shoulder": 60860.3,
-          "neckline": 60325.0,
-          "head": 60955.0,
-          "shoulder_open": 1796144400,
-          "head_open": 1796150700,
-          "shift_close": 1796159700,
-          "status": "setup_observed",
-          "reasons": [
-            "pending_admission_window_elapsed"
-          ],
-          "poi_matches": [
-            {
-              "htf": "1h",
-              "direction": "short",
-              "low": 60847.3,
-              "high": 61300.2,
-              "formed": 1795748400,
-              "kind": "IFVG",
-              "available_at": 1795791600
-            },
-            {
-              "htf": "4h",
-              "direction": "short",
-              "low": 60525.1,
-              "high": 61400.0,
-              "formed": 1795795200,
-              "kind": "FVG",
-              "available_at": 1795809600
-            }
-          ]
-        }
-      ]
+      "reasons": [
+        "no_recent_m15_shift"
+      ],
+      "shifts": []
     }
   }
 }
