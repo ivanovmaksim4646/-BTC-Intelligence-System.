@@ -1,13 +1,45 @@
 {
-  "generated_at_utc": "2026-12-03T05:16:18.967458+00:00",
+  "generated_at_utc": "2026-12-03T05:22:30.672817+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
-  "decision": "NO_TRADE",
-  "paper_signal": null,
+  "decision": "SHORT",
+  "paper_signal": {
+    "direction": "short",
+    "entry_close_utc": 1796275200,
+    "htf": "1h",
+    "poi_kind": "IFVG",
+    "poi_low": 59515.3,
+    "poi_high": 60177.8,
+    "poi_formed": 1796094000,
+    "poi_available_at": 1796238000,
+    "model": "MTF_POI_QM_M15",
+    "entry_mode": "pending_limit_at_confirmed_shift",
+    "shift_close_utc": 1796274000,
+    "neckline": 58750.0,
+    "qm_head": 1796263200,
+    "episode_id": "short:m15:1796274000",
+    "fvg_optional": true,
+    "venue_candle_close_verified": true,
+    "status": "paper_candidate",
+    "reason": "net_rr_pass",
+    "entry": 59515.3,
+    "stop_loss": 60195.85334,
+    "take_profit": 57831.3,
+    "target_kind": "unswept_liquidity",
+    "rr_net_estimate": 2.0954725353145625,
+    "cost_bps": 14,
+    "trade_signal": null,
+    "fta": 57831.3,
+    "fta_kind": "unswept_liquidity",
+    "fta_zone": null,
+    "management": "fta_or_ltf_shift_be_v1",
+    "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified",
+    "paper_only": true,
+    "risk_fraction_cap": 0.01,
+    "leverage_cap": 5
+  },
   "execution_enabled": false,
-  "reasons": [
-    "no_aligned_direction"
-  ],
+  "reasons": [],
   "warnings": [
     "liquidation_heatmap_unavailable",
     "advisory_missing_macro"
@@ -21,14 +53,14 @@
     "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
+      "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796274900,
-      "matching_tv_events": 1,
+      "latest_m5_close_s": 1796275200,
+      "matching_tv_events": 0,
       "qm_patterns": 8,
-      "direction_matched_qm": 6,
-      "confirmed_qm": 6,
+      "direction_matched_qm": 0,
+      "confirmed_qm": 0,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -51,11 +83,8 @@
           "shoulder_open": 1796249700,
           "head_open": 1796263200,
           "shift_close": 1796274000,
-          "status": "setup_observed",
-          "reasons": [
-            "entry_inside_opposing_poi",
-            "shift_inside_fta"
-          ],
+          "status": "pending_limit_candidate",
+          "reasons": [],
           "poi_matches": [
             {
               "htf": "1h",
