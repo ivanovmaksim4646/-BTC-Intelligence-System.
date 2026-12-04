@@ -124,6 +124,27 @@ def protected_structure(bars, radius=5):
     return {"direction":direction,"state":state,"protected":(anchor["l"] if direction=="long" else anchor["h"]) if anchor else None,
             "protected_valid":anchor is not None and not transition,"classification":"impulse_origin_research_proxy_not_certified_ict"}
 
+def external_break_context(bars, radius=5):
+    """Track unbroken wider levels, including older levels beyond local pivots."""
+    levels, events = [], []
+    for i, b in enumerate(bars):
+        j=i-radius-1
+        if j>=radius:
+            p=bars[j]
+            peers=bars[j-radius:j]+bars[j+1:j+radius+1]
+            for key,side in (("h","long"),("l","short")):
+                if all((p[key]>x[key] if side=="long" else p[key]<x[key]) for x in peers):
+                    levels.append((p["t"],p[key],side))
+        crossed=[p for p in levels if (b["c"]>p[1] if p[2]=="long" else b["c"]<p[1])]
+        if crossed:
+            levels=[p for p in levels if p not in crossed]
+            for side in ("long","short"):
+                group=[p for p in crossed if p[2]==side]
+                if group:
+                    p=(max(group,key=lambda x:x[1]) if side=="long" else min(group,key=lambda x:x[1]))
+                    events.append({"direction":side,"level":p[1],"pivot_t":p[0],"bar_t":b["t"],"levels_crossed":len(group)})
+    return {"last_break":events[-1] if events else None,"classification":"wider_level_break_evidence_not_trend_confirmation"}
+
 def report_structure(bars, seconds):
     """Causal local and wider pivot proxies, advisory only."""
     def scan(radius):
@@ -153,7 +174,7 @@ def report_structure(bars, seconds):
             if h[-1]["price"]<h[-2]["price"] and l[-1]["price"]<l[-2]["price"]: state="short"
         return {"pivot_radius":radius,"swing_state":state,"highs":h[-2:],"lows":l[-2:],
                 "last_body_break":events[-1] if events else None}
-    return {"internal":scan(2),"wider_proxy":scan(5),"protected_context":protected_structure(bars),
+    return {"internal":scan(2),"wider_proxy":scan(5),"protected_context":protected_structure(bars),"external_break_evidence":external_break_context(bars),
             "classification":"advisory_pivot_proxy_not_certified_external_structure_or_shift"}
 
 def frame_context(bars,tf):
