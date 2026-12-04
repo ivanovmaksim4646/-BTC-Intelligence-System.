@@ -174,7 +174,16 @@ def report_structure(bars, seconds):
             if h[-1]["price"]<h[-2]["price"] and l[-1]["price"]<l[-2]["price"]: state="short"
         return {"pivot_radius":radius,"swing_state":state,"highs":h[-2:],"lows":l[-2:],
                 "last_body_break":events[-1] if events else None}
-    return {"internal":scan(2),"wider_proxy":scan(5),"protected_context":protected_structure(bars),"external_break_evidence":external_break_context(bars),
+    internal, wider = scan(2), scan(5)
+    protected, external = protected_structure(bars), external_break_context(bars)
+    last = external["last_break"]
+    # A wider break is directional evidence, not automatic trend reversal.
+    bias = last["direction"] if last else None
+    local = internal["last_body_break"]
+    relation = ("opposing_local_break" if bias and local and local["direction"]!=bias else
+                "aligned_local_break" if bias and local else "insufficient")
+    return {"internal":internal,"wider_proxy":wider,"protected_context":protected,"external_break_evidence":external,
+            "report_bias":{"direction":bias,"local_relation":relation,"confirmed_trend":protected["direction"] if protected["protected_valid"] and protected["state"]=="trend" and protected["direction"]==bias else None},
             "classification":"advisory_pivot_proxy_not_certified_external_structure_or_shift"}
 
 def frame_context(bars,tf):
