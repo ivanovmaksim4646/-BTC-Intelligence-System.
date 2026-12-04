@@ -304,6 +304,26 @@ def build(current, analysis, structure, watchlist, scheduler, now=None, okx=None
     }
 
 
+def report_structure_feed(doc, context, now):
+    """Recompute advisory structure on the exact verified chart input."""
+    if __package__:
+        from .okx_market_context_v1 import evaluate
+    else:
+        from okx_market_context_v1 import evaluate
+    if not isinstance(doc, dict):
+        return {"status": "unavailable", "frames": {}}
+    # Reuse the collector's validation and causal algorithm, not legacy labels.
+    result = evaluate(doc, None, now=now)
+    block = result.get("report_structure")
+    if not isinstance(block, dict):
+        return {"status": "unavailable", "frames": {}, "warnings": result.get("warnings", [])}
+    frames = block.get("frames", {})
+    count = sum(isinstance(v, dict) and "report_bias" in v for v in frames.values())
+    return {**block, "status": "verified" if count == 6 else "partial" if count else "unavailable",
+            "source": doc.get("source"), "collected_at_utc": doc.get("collected_at_utc"),
+            "classification": "advisory_only_not_trade_signal"}
+
+
 def compact_chart(doc, context, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     if not isinstance(doc, dict):
@@ -314,7 +334,7 @@ def compact_chart(doc, context, now=None):
         return {"status": "unverified_or_stale", "timeframes": {}}
     import math
     out = {}
-    for tf, seconds in (("5m",300),("15m",900),("1h",3600),("4h",14400),("1d",86400)):
+    for tf, seconds in (("5m",300),("15m",900),("1h",3600),("4h",14400),("1d",86400),("1w",604800)):
         item = (doc.get("timeframes") or {}).get(tf) or {}
         bars = item.get("bars")
         if item.get("status") != "ok" or not isinstance(bars,list) or len(bars)<3:
@@ -604,6 +624,8 @@ def main():
     # Compact, independently timestamped report-reader payload. No signal changes.
     report["chart_snapshot"] = compact_chart(read("BTC-okx-futures-candles.json"),
                                              read("BTC-okx-market-context-v1.json"))
+    report["report_structure"] = report_structure_feed(read("BTC-okx-futures-candles.json"),
+        read("BTC-okx-market-context-v1.json"), dt.datetime.now(dt.timezone.utc))
     report["okx_reconciled_flow"] = read("BTC-okx-reconciled-flow-current.json")
     report["okx_spot_persistence"] = spot_persistence(read("BTC-okx-reconciled-m5-history.json"), dt.datetime.now(dt.timezone.utc))
     report["okx_visible_liquidity"] = okx_visible_liquidity(read("BTC-okx-liquidity-derivatives-v1.json"), read("BTC-okx-wall-persistence-v1.json"), dt.datetime.now(dt.timezone.utc))
