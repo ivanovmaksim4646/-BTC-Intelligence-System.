@@ -114,12 +114,13 @@ def protected_structure(bars, radius=5):
             a=(min(leg,key=lambda z:z["l"]) if side=="long" else max(leg,key=lambda z:z["h"]))
             if not direction or transition:
                 if swing!=side: continue
-                if transition and a["t"]<=invalidated_at: continue
+                if transition and p["t"]<=invalidated_at: continue
             elif direction!=side: continue
             elif not (a["l"]>anchor["l"] if side=="long" else a["h"]<anchor["h"]): continue
             direction,anchor,transition=side,a,False
             invalidated_at=None
-    state=("potential_reversal" if transition else "consolidation" if not direction or not swing else "correction" if swing!=direction else "trend")
+    range_formed = transition and any(p["t"]>invalidated_at for p in highs) and any(p["t"]>invalidated_at for p in lows)
+    state=("consolidation" if range_formed else "potential_reversal" if transition else "consolidation" if not direction or not swing else "correction" if swing!=direction else "trend")
     return {"direction":direction,"state":state,"protected":(anchor["l"] if direction=="long" else anchor["h"]) if anchor else None,
             "protected_valid":anchor is not None and not transition,"classification":"impulse_origin_research_proxy_not_certified_ict"}
 
