@@ -1,7 +1,7 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-04T14:29:24.738353+00:00",
+  "generated_at_utc": "2026-12-04T14:33:45.242878+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
@@ -9,12 +9,11 @@
   "watch_direction": null,
   "support": [],
   "conflicts": [
-    "htf_ltf_disagreement"
+    "m5_flow_vs_htf"
   ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -22,17 +21,22 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "-10.33429515",
-        "volume_btc": "71.95317899",
-        "direction": "short",
+        "delta_btc": "4.04700029",
+        "volume_btc": "29.32371247",
+        "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "25.9898",
+        "volume_btc": "427.0692",
+        "direction": "long",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "13.41186651",
-        "volume_btc": "258.71324439",
+        "delta_btc": "20.71792133",
+        "volume_btc": "232.43858905",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -48,7 +52,7 @@
     }
   },
   "structure": {
-    "5m": "bullish",
+    "5m": "mixed",
     "15m": "bullish",
     "1h": "bearish",
     "4h": "bearish"
@@ -56,34 +60,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -53.0171,
-      "delta_percent": -0.14479,
-      "elapsed_seconds": 303.608,
-      "previous_timestamp_ms": 1796394259413,
-      "current_timestamp_ms": 1796394563021,
+      "delta_btc": 116.6284,
+      "delta_percent": 0.31897,
+      "elapsed_seconds": 260.496,
+      "previous_timestamp_ms": 1796394563021,
+      "current_timestamp_ms": 1796394823517,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 6.8922540821e-05,
-      "rate_percent": 0.0068923,
+      "rate_fraction": 6.9123493958e-05,
+      "rate_percent": 0.0069123,
       "next_funding_time_ms": 1796428800000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 51812.7,
-      "index_price": 51835.4,
-      "mark_timestamp_ms": 1796394563673,
-      "index_timestamp_ms": 1796394562999,
-      "mark_minus_index_usdt": -22.7,
-      "premium_bps": -4.379247,
+      "mark_price": 51817.4,
+      "index_price": 51840.9,
+      "mark_timestamp_ms": 1796394824209,
+      "index_timestamp_ms": 1796394823770,
+      "mark_minus_index_usdt": -23.5,
+      "premium_bps": -4.5331,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "ask_heavier",
-    "timestamp_ms": 1796394563403,
+    "timestamp_ms": 1796394823953,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -140,17 +144,17 @@
   },
   "breadth": {
     "source": "CoinGecko global",
-    "asof_utc": "2026-12-04T14:20:40+00:00",
-    "btc_d_pct": 55.192556349586276,
-    "total_usd": 1869663973930.9932,
-    "total_ex_btc_usd": 837748631571.2157,
-    "total_ex_btc_eth_usd": 646004995168.2173,
+    "asof_utc": "2026-12-04T14:30:42+00:00",
+    "btc_d_pct": 55.23740226521927,
+    "total_usd": 1877929730882.2307,
+    "total_ex_btc_usd": 840610131176.6632,
+    "total_ex_btc_eth_usd": 647464295476.8243,
     "classification": "provider_universe_proxies_not_tradingview_indices"
   },
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796394300,
+  "m5_close_s": 1796394600,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
