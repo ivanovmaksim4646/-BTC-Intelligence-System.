@@ -82,6 +82,40 @@ def fresh_structure_break(bars,tf):
             'event_close_s':bars[-1]['t']+TIMES[tf],
             'classification':'algorithmic_closed_candle_structure_candidate_not_entry'}
 
+def protected_structure(bars, radius=5):
+    """Research proxy: retain last confirmed direction through invalidation."""
+    highs, lows, used = [], [], set()
+    direction, anchor, transition = None, None, False
+    for i, b in enumerate(bars):
+        j = i-radius-1
+        if j >= radius:
+            p = bars[j]
+            peers = bars[j-radius:j]+bars[j+1:j+radius+1]
+            if all(p["h"] > x["h"] for x in peers): highs.append(p)
+            if all(p["l"] < x["l"] for x in peers): lows.append(p)
+        swing = None
+        if len(highs)>=2 and len(lows)>=2:
+            if highs[-1]["h"]>highs[-2]["h"] and lows[-1]["l"]>lows[-2]["l"]: swing="long"
+            if highs[-1]["h"]<highs[-2]["h"] and lows[-1]["l"]<lows[-2]["l"]: swing="short"
+        invalid = anchor is not None and not transition and (b["c"]<anchor["l"] if direction=="long" else b["c"]>anchor["h"])
+        if invalid: transition=True
+        for pivots, side, key, opposite in ((highs,"long","h",lows),(lows,"short","l",highs)):
+            if not pivots: continue
+            p=pivots[-1]
+            ident=(side,p["t"])
+            if ident in used or not (b["c"]>p[key] if side=="long" else b["c"]<p[key]): continue
+            used.add(ident)
+            candidates=[z for z in opposite if z["t"]>p["t"]]
+            if not candidates or swing!=side or invalid: continue
+            a=candidates[-1]
+            if transition and side==direction: continue
+            if not transition and direction and direction!=side: continue
+            if not transition and anchor and not (a["l"]>anchor["l"] if side=="long" else a["h"]<anchor["h"]): continue
+            direction,anchor,transition=side,a,False
+    state=("potential_reversal" if transition else "consolidation" if not direction or not swing else "correction" if swing!=direction else "trend")
+    return {"direction":direction,"state":state,"protected":(anchor["l"] if direction=="long" else anchor["h"]) if anchor else None,
+            "protected_valid":anchor is not None and not transition,"classification":"research_proxy_not_certified_ict"}
+
 def report_structure(bars, seconds):
     """Causal local and wider pivot proxies, advisory only."""
     def scan(radius):
@@ -111,7 +145,7 @@ def report_structure(bars, seconds):
             if h[-1]["price"]<h[-2]["price"] and l[-1]["price"]<l[-2]["price"]: state="short"
         return {"pivot_radius":radius,"swing_state":state,"highs":h[-2:],"lows":l[-2:],
                 "last_body_break":events[-1] if events else None}
-    return {"internal":scan(2),"wider_proxy":scan(5),
+    return {"internal":scan(2),"wider_proxy":scan(5),"protected_context":protected_structure(bars),
             "classification":"advisory_pivot_proxy_not_certified_external_structure_or_shift"}
 
 def frame_context(bars,tf):
