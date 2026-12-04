@@ -162,3 +162,27 @@ class FuturesBackupAndChartTests(unittest.TestCase):
         points=[e for e in root.iter() if e.tag.endswith("circle") and len(e)]
         self.assertEqual(len(points),1)
         self.assertIn("not a liquidation heatmap",svg)
+
+
+class AdvisoryReportStructureTests(unittest.TestCase):
+    def test_missing_and_stale_fail_closed(self):
+        from src.report_feed import report_structure_feed
+        self.assertEqual(report_structure_feed(None, None, NOW)["status"], "unavailable")
+        doc = {"source":"OKX BTC-USDT-SWAP", "status":"verified",
+               "classification":"closed_futures_candles_research_only",
+               "collected_at_utc":"2026-11-25T00:00:00Z"}
+        self.assertEqual(report_structure_feed(doc, None, NOW)["status"], "unavailable")
+
+    def test_verified_six_frames(self):
+        from src.report_feed import report_structure_feed
+        frames = {}
+        for tf, secs in (("5m",300),("15m",900),("1h",3600),("4h",14400),("1d",86400),("1w",604800)):
+            end = int(NOW.timestamp()) // secs * secs
+            frames[tf] = {"status":"ok","bars":[{"t":end-(40-i)*secs,"o":100+i,"h":102+i,"l":99+i,"c":101+i} for i in range(40)]}
+        doc = {"source":"OKX BTC-USDT-SWAP","status":"verified",
+               "classification":"closed_futures_candles_research_only",
+               "collected_at_utc":STAMP,"timeframes":frames}
+        result = report_structure_feed(doc, None, NOW)
+        self.assertEqual(result["status"],"verified")
+        self.assertEqual(len(result["frames"]),6)
+        self.assertEqual(result["hierarchy"]["LTF_primary"],"15m")
