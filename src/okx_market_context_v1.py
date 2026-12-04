@@ -86,6 +86,7 @@ def protected_structure(bars, radius=5):
     """Research proxy: retain last confirmed direction through invalidation."""
     highs, lows, used = [], [], set()
     direction, anchor, transition = None, None, False
+    invalidated_at = None
     for i, b in enumerate(bars):
         j = i-radius-1
         if j >= radius:
@@ -98,7 +99,9 @@ def protected_structure(bars, radius=5):
             if highs[-1]["h"]>highs[-2]["h"] and lows[-1]["l"]>lows[-2]["l"]: swing="long"
             if highs[-1]["h"]<highs[-2]["h"] and lows[-1]["l"]<lows[-2]["l"]: swing="short"
         invalid = anchor is not None and not transition and (b["c"]<anchor["l"] if direction=="long" else b["c"]>anchor["h"])
-        if invalid: transition=True
+        if invalid:
+            transition=True
+            invalidated_at=b['t']
         for pivots, side, key, opposite in ((highs,"long","h",lows),(lows,"short","l",highs)):
             if not pivots: continue
             p=pivots[-1]
@@ -108,10 +111,11 @@ def protected_structure(bars, radius=5):
             candidates=[z for z in opposite if z["t"]>p["t"]]
             if not candidates or swing!=side or invalid: continue
             a=candidates[-1]
-            if transition and side==direction: continue
+            if transition and a['t'] <= invalidated_at: continue
             if not transition and direction and direction!=side: continue
             if not transition and anchor and not (a["l"]>anchor["l"] if side=="long" else a["h"]<anchor["h"]): continue
             direction,anchor,transition=side,a,False
+            invalidated_at=None
     state=("potential_reversal" if transition else "consolidation" if not direction or not swing else "correction" if swing!=direction else "trend")
     return {"direction":direction,"state":state,"protected":(anchor["l"] if direction=="long" else anchor["h"]) if anchor else None,
             "protected_valid":anchor is not None and not transition,"classification":"research_proxy_not_certified_ict"}
