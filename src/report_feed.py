@@ -306,7 +306,10 @@ def build(current, analysis, structure, watchlist, scheduler, now=None, okx=None
 
 def report_structure_feed(doc, context, now):
     """Recompute advisory structure on the exact verified chart input."""
-    from okx_market_context_v1 import evaluate
+    if __package__:
+        from .okx_market_context_v1 import evaluate
+    else:
+        from okx_market_context_v1 import evaluate
     if not isinstance(doc, dict):
         return {"status": "unavailable", "frames": {}}
     # Reuse the collector's validation and causal algorithm, not legacy labels.
