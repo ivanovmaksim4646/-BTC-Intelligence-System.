@@ -180,10 +180,14 @@ def report_structure(bars, seconds):
     # A wider break is directional evidence, not automatic trend reversal.
     bias = last["direction"] if last else None
     local = internal["last_body_break"]
+    local_state = internal["swing_state"]
+    local_direction = local_state if local_state in ("long","short") else None
+    local_status = ("insufficient" if not local else "opposed_by_swings" if local_direction and local_direction!=local["direction"] else "aligned_with_swings" if local_direction else "mixed_swings")
+    local_age_bars = (bars[-1]["t"]+seconds-local["close_t"])//seconds if local and bars else None
     relation = ("opposing_local_break" if bias and local and local["direction"]!=bias else
                 "aligned_local_break" if bias and local else "insufficient")
     return {"internal":internal,"wider_proxy":wider,"protected_context":protected,"external_break_evidence":external,
-            "report_bias":{"direction":bias,"local_relation":relation,"confirmed_trend":protected["direction"] if protected["protected_valid"] and protected["state"]=="trend" and protected["direction"]==bias else None},
+            "report_bias":{"direction":bias,"local_relation":relation,"local_direction":local_direction,"local_break_status":local_status,"local_break_age_bars":local_age_bars,"confirmed_trend":protected["direction"] if protected["protected_valid"] and protected["state"]=="trend" and protected["direction"]==bias else None},
             "classification":"advisory_pivot_proxy_not_certified_external_structure_or_shift"}
 
 def frame_context(bars,tf):
