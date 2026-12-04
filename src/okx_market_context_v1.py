@@ -82,6 +82,38 @@ def fresh_structure_break(bars,tf):
             'event_close_s':bars[-1]['t']+TIMES[tf],
             'classification':'algorithmic_closed_candle_structure_candidate_not_entry'}
 
+def report_structure(bars, seconds):
+    """Causal local and wider pivot proxies, advisory only."""
+    def scan(radius):
+        pivots = {"high": [], "low": []}
+        events = []
+        broken = set()
+        for i, b in enumerate(bars):
+            j = i-radius
+            if j >= radius:
+                p = bars[j]
+                neighbors = bars[j-radius:j]+bars[j+1:i+1]
+                for side, key, cmp in (("high","h",lambda a,z:a>z),("low","l",lambda a,z:a<z)):
+                    if all(cmp(p[key], x[key]) for x in neighbors):
+                        pivots[side].append({"t":p["t"],"price":p[key],"confirmed_at":b["t"]+seconds})
+            for side, direction in (("high","long"),("low","short")):
+                if not pivots[side]: continue
+                p = pivots[side][-1]
+                ident = (side,p["t"])
+                if ident in broken: continue
+                if (b["c"]>p["price"] if side=="high" else b["c"]<p["price"]):
+                    broken.add(ident)
+                    events.append({"direction":direction,"level":p["price"],"pivot_t":p["t"],"close_t":b["t"]+seconds})
+        h,l=pivots["high"],pivots["low"]
+        state="range_or_mixed"
+        if len(h)>=2 and len(l)>=2:
+            if h[-1]["price"]>h[-2]["price"] and l[-1]["price"]>l[-2]["price"]: state="long"
+            if h[-1]["price"]<h[-2]["price"] and l[-1]["price"]<l[-2]["price"]: state="short"
+        return {"pivot_radius":radius,"swing_state":state,"highs":h[-2:],"lows":l[-2:],
+                "last_body_break":events[-1] if events else None}
+    return {"internal":scan(2),"wider_proxy":scan(5),
+            "classification":"advisory_pivot_proxy_not_certified_external_structure_or_shift"}
+
 def frame_context(bars,tf):
     highs,lows=confirmed_pivots(bars)
     state="mixed"
@@ -133,6 +165,20 @@ def evaluate(candles,liquidity,poi=None,now=None):
         if bars is None:
             result["warnings"].append("invalid_or_stale_closed_"+tf)
         else:result["timeframes"][tf]=frame_context(bars,tf)
+    report_frames={}
+    for tf, seconds in {**TIMES,"1d":86400,"1w":604800}.items():
+        frame=(candles.get("timeframes") or {}).get(tf)
+        # Weekly UTC Monday opens are offset from Unix Thursday epoch.
+        if tf=="1w" and isinstance(frame,dict):
+            raw=frame.get("bars")
+            bars=raw if (frame.get("status")=="ok" and isinstance(raw,list) and len(raw)>=30
+                and all(valid_bar(b) for b in raw)
+                and all(b["t"]-raw[i-1]["t"]==seconds for i,b in enumerate(raw) if i)
+                and 0<=now.timestamp()-raw[-1]["t"]-seconds<=seconds+120) else None
+        else:
+            bars=validate_frame(frame,seconds,now)
+        report_frames[tf]=report_structure(bars,seconds) if bars else {"status":"unavailable"}
+    result["report_structure"]={"frames":report_frames,"hierarchy":{"HTF":["1w","1d"],"MTF":["4h","1h"],"LTF_primary":"15m","LTF_support":"5m"}}
     structures={tf:v["structure"] for tf,v in result["timeframes"].items()}
     if any(v["status"]!="observed" for v in result["timeframes"].values()):
         result["warnings"].append("incomplete_multiframe_structure")
