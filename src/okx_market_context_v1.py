@@ -82,6 +82,114 @@ def fresh_structure_break(bars,tf):
             'event_close_s':bars[-1]['t']+TIMES[tf],
             'classification':'algorithmic_closed_candle_structure_candidate_not_entry'}
 
+def protected_structure(bars, radius=5):
+    """Causal impulse-origin proxy; advisory only, not certified ICT."""
+    highs, lows, used = [], [], set()
+    direction, anchor, transition = None, None, False
+    invalidated_at = None
+    swing = None
+    for i, b in enumerate(bars):
+        j=i-radius-1
+        if j>=radius:
+            p=bars[j]
+            peers=bars[j-radius:j]+bars[j+1:j+radius+1]
+            if all(p["h"]>x["h"] for x in peers): highs.append(p)
+            if all(p["l"]<x["l"] for x in peers): lows.append(p)
+        swing=None
+        if len(highs)>=2 and len(lows)>=2:
+            if highs[-1]["h"]>highs[-2]["h"] and lows[-1]["l"]>lows[-2]["l"]: swing="long"
+            if highs[-1]["h"]<highs[-2]["h"] and lows[-1]["l"]<lows[-2]["l"]: swing="short"
+        invalid=anchor is not None and not transition and (b["c"]<anchor["l"] if direction=="long" else b["c"]>anchor["h"])
+        if invalid:
+            transition=True
+            invalidated_at=b["t"]
+        for pivots, side, key, opposite in ((highs,"long","h",lows),(lows,"short","l",highs)):
+            if not pivots: continue
+            p=pivots[-1]
+            ident=(side,p["t"])
+            if ident in used or not (b["c"]>p[key] if side=="long" else b["c"]<p[key]): continue
+            used.add(ident)
+            leg=[z for z in bars[:i+1] if z["t"]>p["t"]]
+            if not leg or invalid: continue
+            a=(min(leg,key=lambda z:z["l"]) if side=="long" else max(leg,key=lambda z:z["h"]))
+            if not direction or transition:
+                if swing!=side: continue
+                if transition and p["t"]<=invalidated_at: continue
+            elif direction!=side: continue
+            elif not (a["l"]>anchor["l"] if side=="long" else a["h"]<anchor["h"]): continue
+            direction,anchor,transition=side,a,False
+            invalidated_at=None
+    range_formed = transition and any(p["t"]>invalidated_at for p in highs) and any(p["t"]>invalidated_at for p in lows)
+    state=("consolidation" if range_formed else "potential_reversal" if transition else "consolidation" if not direction or not swing else "correction" if swing!=direction else "trend")
+    return {"direction":direction,"state":state,"protected":(anchor["l"] if direction=="long" else anchor["h"]) if anchor else None,
+            "protected_valid":anchor is not None and not transition,"classification":"impulse_origin_research_proxy_not_certified_ict"}
+
+def external_break_context(bars, radius=5):
+    """Track unbroken wider levels, including older levels beyond local pivots."""
+    levels, events = [], []
+    for i, b in enumerate(bars):
+        j=i-radius-1
+        if j>=radius:
+            p=bars[j]
+            peers=bars[j-radius:j]+bars[j+1:j+radius+1]
+            for key,side in (("h","long"),("l","short")):
+                if all((p[key]>x[key] if side=="long" else p[key]<x[key]) for x in peers):
+                    levels.append((p["t"],p[key],side))
+        crossed=[p for p in levels if (b["c"]>p[1] if p[2]=="long" else b["c"]<p[1])]
+        if crossed:
+            levels=[p for p in levels if p not in crossed]
+            for side in ("long","short"):
+                group=[p for p in crossed if p[2]==side]
+                if group:
+                    p=(max(group,key=lambda x:x[1]) if side=="long" else min(group,key=lambda x:x[1]))
+                    events.append({"direction":side,"level":p[1],"pivot_t":p[0],"bar_t":b["t"],"levels_crossed":len(group)})
+    return {"last_break":events[-1] if events else None,"classification":"wider_level_break_evidence_not_trend_confirmation"}
+
+def report_structure(bars, seconds):
+    """Causal local and wider pivot proxies, advisory only."""
+    def scan(radius):
+        pivots = {"high": [], "low": []}
+        events = []
+        broken = set()
+        for i, b in enumerate(bars):
+            j = i-radius
+            if j >= radius:
+                p = bars[j]
+                neighbors = bars[j-radius:j]+bars[j+1:i+1]
+                for side, key, cmp in (("high","h",lambda a,z:a>z),("low","l",lambda a,z:a<z)):
+                    if all(cmp(p[key], x[key]) for x in neighbors):
+                        pivots[side].append({"t":p["t"],"price":p[key],"confirmed_at":b["t"]+seconds})
+            for side, direction in (("high","long"),("low","short")):
+                if not pivots[side]: continue
+                p = pivots[side][-1]
+                ident = (side,p["t"])
+                if ident in broken: continue
+                if (b["c"]>p["price"] if side=="high" else b["c"]<p["price"]):
+                    broken.add(ident)
+                    events.append({"direction":direction,"level":p["price"],"pivot_t":p["t"],"close_t":b["t"]+seconds})
+        h,l=pivots["high"],pivots["low"]
+        state="range_or_mixed"
+        if len(h)>=2 and len(l)>=2:
+            if h[-1]["price"]>h[-2]["price"] and l[-1]["price"]>l[-2]["price"]: state="long"
+            if h[-1]["price"]<h[-2]["price"] and l[-1]["price"]<l[-2]["price"]: state="short"
+        return {"pivot_radius":radius,"swing_state":state,"highs":h[-2:],"lows":l[-2:],
+                "last_body_break":events[-1] if events else None}
+    internal, wider = scan(2), scan(5)
+    protected, external = protected_structure(bars), external_break_context(bars)
+    last = external["last_break"]
+    # A wider break is directional evidence, not automatic trend reversal.
+    bias = last["direction"] if last else None
+    local = internal["last_body_break"]
+    local_state = internal["swing_state"]
+    local_direction = local_state if local_state in ("long","short") else None
+    local_status = ("insufficient" if not local else "opposed_by_swings" if local_direction and local_direction!=local["direction"] else "aligned_with_swings" if local_direction else "mixed_swings")
+    local_age_bars = (bars[-1]["t"]+seconds-local["close_t"])//seconds if local and bars else None
+    relation = ("opposing_local_break" if bias and local and local["direction"]!=bias else
+                "aligned_local_break" if bias and local else "insufficient")
+    return {"internal":internal,"wider_proxy":wider,"protected_context":protected,"external_break_evidence":external,
+            "report_bias":{"direction":bias,"local_relation":relation,"local_direction":local_direction,"local_break_status":local_status,"local_break_age_bars":local_age_bars,"confirmed_trend":protected["direction"] if protected["protected_valid"] and protected["state"]=="trend" and protected["direction"]==bias else None},
+            "classification":"advisory_pivot_proxy_not_certified_external_structure_or_shift"}
+
 def frame_context(bars,tf):
     highs,lows=confirmed_pivots(bars)
     state="mixed"
@@ -133,6 +241,20 @@ def evaluate(candles,liquidity,poi=None,now=None):
         if bars is None:
             result["warnings"].append("invalid_or_stale_closed_"+tf)
         else:result["timeframes"][tf]=frame_context(bars,tf)
+    report_frames={}
+    for tf, seconds in {**TIMES,"1d":86400,"1w":604800}.items():
+        frame=(candles.get("timeframes") or {}).get(tf)
+        # Weekly UTC Monday opens are offset from Unix Thursday epoch.
+        if tf=="1w" and isinstance(frame,dict):
+            raw=frame.get("bars")
+            bars=raw if (frame.get("status")=="ok" and isinstance(raw,list) and len(raw)>=30
+                and all(valid_bar(b) for b in raw)
+                and all(b["t"]-raw[i-1]["t"]==seconds for i,b in enumerate(raw) if i)
+                and 0<=now.timestamp()-raw[-1]["t"]-seconds<=seconds+120) else None
+        else:
+            bars=validate_frame(frame,seconds,now)
+        report_frames[tf]=report_structure(bars,seconds) if bars else {"status":"unavailable"}
+    result["report_structure"]={"frames":report_frames,"hierarchy":{"HTF":["1w","1d"],"MTF":["4h","1h"],"LTF_primary":"15m","LTF_support":"5m"}}
     structures={tf:v["structure"] for tf,v in result["timeframes"].items()}
     if any(v["status"]!="observed" for v in result["timeframes"].values()):
         result["warnings"].append("incomplete_multiframe_structure")
