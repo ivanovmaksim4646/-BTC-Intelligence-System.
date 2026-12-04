@@ -15,3 +15,12 @@ class AdvisoryStructureReplay(unittest.TestCase):
         result=report_structure([],60)
         self.assertIsNone(result["report_bias"]["direction"])
         self.assertIsNone(result["report_bias"]["confirmed_trend"])
+
+    def test_local_break_age_and_direction(self):
+        prices=[10,11,15,12,11,12,14,17,13,12,11,12,13]
+        bars=[dict(t=i*60,o=p,h=p+1,l=p-1,c=p) for i,p in enumerate(prices)]
+        result=report_structure(bars,60)
+        local=result["internal"]["last_body_break"]
+        self.assertIsNotNone(local)
+        self.assertEqual(result["report_bias"]["local_break_age_bars"],(bars[-1]["t"]+60-local["close_t"])//60)
+        self.assertEqual(result["report_bias"]["local_direction"],None if result["internal"]["swing_state"]=="range_or_mixed" else result["internal"]["swing_state"])
