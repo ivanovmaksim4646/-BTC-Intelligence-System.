@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-05T09:39:42.686401Z",
+  "collected_at_utc": "2026-12-05T09:44:11.239173Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -998,7 +998,16 @@
       "status": "ok"
     },
     "M5": {
-      "events": [],
+      "events": [
+        {
+          "kind": "sweep_high_reclaim_inside",
+          "reference_high": 44531.2
+        },
+        {
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 44376.8
+        }
+      ],
       "fvg": [
         {
           "formed_at": 1796462400,
@@ -1007,22 +1016,11 @@
           "low": 44730.4
         }
       ],
-      "last_close": 44408.4,
-      "last_high": 44531.2,
-      "last_low": 44376.8,
-      "latest_closed_utc": "2026-12-05T09:30:00Z",
+      "last_close": 44446.5,
+      "last_high": 44580.5,
+      "last_low": 44360.8,
+      "latest_closed_utc": "2026-12-05T09:35:00Z",
       "qm": [
-        {
-          "broken_level": 51837.0,
-          "direction": "long",
-          "head_extreme": 51083.9,
-          "head_time": 1796328300,
-          "left_shoulder": 51149.3,
-          "model": "QM",
-          "retest_confirmation": "not_evaluated",
-          "status": "structure_candidate_only",
-          "structural_extreme_time": 1796328900
-        },
         {
           "broken_level": 53180.3,
           "direction": "long",
@@ -1121,6 +1119,17 @@
           "retest_confirmation": "not_evaluated",
           "status": "structure_candidate_only",
           "structural_extreme_time": 1796457600
+        },
+        {
+          "broken_level": 44576.1,
+          "direction": "short",
+          "head_extreme": 45362.7,
+          "head_time": 1796460300,
+          "left_shoulder": 45240.6,
+          "model": "QM",
+          "retest_confirmation": "not_evaluated",
+          "status": "structure_candidate_only",
+          "structural_extreme_time": 1796462400
         }
       ],
       "status": "ok"
