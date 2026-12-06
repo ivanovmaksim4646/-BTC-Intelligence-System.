@@ -1,67 +1,36 @@
 {
-  "generated_at_utc": "2026-12-06T08:48:10.918023+00:00",
+  "generated_at_utc": "2026-12-06T08:53:21.732942+00:00",
   "breadth": {
     "source": "CoinGecko global",
-    "asof_utc": "2026-12-06T08:38:14+00:00",
-    "btc_d_pct": 53.8218703951525,
-    "total_usd": 1634161961765.2935,
-    "total_ex_btc_usd": 754625428657.0956,
-    "total_ex_btc_eth_usd": 584800938065.0983,
+    "asof_utc": "2026-12-06T08:48:15+00:00",
+    "btc_d_pct": 53.822527798617294,
+    "total_usd": 1641428872479.7935,
+    "total_ex_btc_usd": 757970361294.8263,
+    "total_ex_btc_eth_usd": 587254041145.5454,
     "classification": "provider_universe_proxies_not_tradingview_indices"
   },
   "macro": {
-    "cpi_index": {
-      "source": "FRED",
-      "series": "CPIAUCSL",
-      "observation_date": "2026-10-01",
-      "actual": 337.476,
-      "previous": 336.298,
-      "previous_date": "2026-09-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "unemployment_pct": {
-      "source": "FRED",
-      "series": "UNRATE",
-      "observation_date": "2026-11-01",
-      "actual": 4.0,
-      "previous": 4.1,
-      "previous_date": "2026-10-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "payrolls_thousands": {
-      "source": "FRED",
-      "series": "PAYEMS",
-      "observation_date": "2026-11-01",
-      "actual": 159209.0,
-      "previous": 159215.0,
-      "previous_date": "2026-10-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
     "effective_fed_funds_pct": {
-      "source": "FRED",
-      "series": "FEDFUNDS",
-      "observation_date": "2026-11-01",
-      "actual": 3.88,
-      "previous": 3.88,
-      "previous_date": "2026-10-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
-    "ppi_index": {
-      "source": "FRED",
-      "series": "PPIACO",
-      "observation_date": "2026-10-01",
-      "actual": 293.921,
-      "previous": 294.473,
-      "previous_date": "2026-09-01",
+      "source": "New York Fed",
+      "series": "EFFR_daily",
+      "observation_date": "2026-12-03",
+      "actual": 3.89,
+      "previous": 3.89,
+      "previous_date": "2026-12-02",
       "consensus_forecast": null,
       "surprise": null
     }
   },
-  "errors": {},
+  "errors": {
+    "cpi_index": "TimeoutError",
+    "unemployment_pct": "TimeoutError",
+    "payrolls_thousands": "TimeoutError",
+    "ppi_index": "TimeoutError",
+    "cpi_index_fallback": "ValueError",
+    "unemployment_pct_fallback": "ValueError",
+    "payrolls_thousands_fallback": "ValueError",
+    "ppi_index_fallback": "ValueError"
+  },
   "trade_signal": null,
   "macro_status": "observations_only_no_release_calendar_or_consensus"
 }
