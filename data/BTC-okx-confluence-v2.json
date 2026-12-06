@@ -1,18 +1,19 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-06T19:59:52.373375+00:00",
+  "generated_at_utc": "2026-12-06T20:04:10.272160+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [],
+  "conflicts": [
+    "spot_futures_disagree_5m"
+  ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -20,17 +21,22 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "23.26664332",
-        "volume_btc": "187.44460726",
-        "direction": "long",
+        "delta_btc": "-52.66705884",
+        "volume_btc": "121.5649327",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "116.8860",
+        "volume_btc": "610.2656",
+        "direction": "long",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "-30.31781393",
-        "volume_btc": "350.27438421",
+        "delta_btc": "-64.30383702",
+        "volume_btc": "408.02746244",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -38,8 +44,8 @@
     },
     "1h": {
       "spot": {
-        "delta_btc": "-434.57187463",
-        "volume_btc": "967.50804789",
+        "delta_btc": "-330.56138414",
+        "volume_btc": "900.03303584",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -47,8 +53,8 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "-691.37086459",
-        "volume_btc": "3032.85489443",
+        "delta_btc": "-673.47082333",
+        "volume_btc": "3030.38362777",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -64,34 +70,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": 13.1611,
-      "delta_percent": 0.04298,
-      "elapsed_seconds": 350.532,
-      "previous_timestamp_ms": 1796586839474,
-      "current_timestamp_ms": 1796587190006,
+      "delta_btc": 25.2155,
+      "delta_percent": 0.08231,
+      "elapsed_seconds": 258.534,
+      "previous_timestamp_ms": 1796587190006,
+      "current_timestamp_ms": 1796587448540,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": -1.7093702479e-06,
-      "rate_percent": -0.0001709,
+      "rate_fraction": -1.0302776317e-06,
+      "rate_percent": -0.000103,
       "next_funding_time_ms": 1796630400000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 46658.7,
-      "index_price": 46680.7,
-      "mark_timestamp_ms": 1796587190731,
-      "index_timestamp_ms": 1796587190371,
-      "mark_minus_index_usdt": -22.0,
-      "premium_bps": -4.712868,
+      "mark_price": 46768.3,
+      "index_price": 46788.9,
+      "mark_timestamp_ms": 1796587449166,
+      "index_timestamp_ms": 1796587448099,
+      "mark_minus_index_usdt": -20.6,
+      "premium_bps": -4.402754,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "bid_heavier",
-    "timestamp_ms": 1796587190458,
+    "timestamp_ms": 1796587448908,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -158,7 +164,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796586900,
+  "m5_close_s": 1796587200,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
