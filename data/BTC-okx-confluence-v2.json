@@ -1,18 +1,19 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-06T10:29:56.764882+00:00",
+  "generated_at_utc": "2026-12-06T10:34:25.239763+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [],
+  "conflicts": [
+    "spot_futures_disagree_5m"
+  ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -20,17 +21,22 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "-2.85416609",
-        "volume_btc": "115.05317409",
-        "direction": "short",
+        "delta_btc": "3.68181562",
+        "volume_btc": "201.65946922",
+        "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "-494.0226",
+        "volume_btc": "1113.17",
+        "direction": "short",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "68.09015573",
-        "volume_btc": "345.30398751",
+        "delta_btc": "73.55915136",
+        "volume_btc": "502.31016316",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -38,8 +44,8 @@
     },
     "1h": {
       "spot": {
-        "delta_btc": "265.04991573",
-        "volume_btc": "1023.36522073",
+        "delta_btc": "265.84661307",
+        "volume_btc": "1207.63981231",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -47,8 +53,8 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "337.48605426",
-        "volume_btc": "2817.37834860",
+        "delta_btc": "343.64920601",
+        "volume_btc": "2993.89313677",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -64,34 +70,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -81.3588,
-      "delta_percent": -0.24771,
-      "elapsed_seconds": 297.786,
-      "previous_timestamp_ms": 1796552696628,
-      "current_timestamp_ms": 1796552994414,
+      "delta_btc": 6.6703,
+      "delta_percent": 0.02036,
+      "elapsed_seconds": 268.875,
+      "previous_timestamp_ms": 1796552994414,
+      "current_timestamp_ms": 1796553263289,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": -3.94840681298e-05,
-      "rate_percent": -0.0039484,
+      "rate_fraction": -4.37025657884e-05,
+      "rate_percent": -0.0043703,
       "next_funding_time_ms": 1796601600000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 44807.7,
-      "index_price": 44839.2,
-      "mark_timestamp_ms": 1796552995341,
-      "index_timestamp_ms": 1796552995374,
-      "mark_minus_index_usdt": -31.5,
-      "premium_bps": -7.025103,
+      "mark_price": 44809.2,
+      "index_price": 44842.6,
+      "mark_timestamp_ms": 1796553263999,
+      "index_timestamp_ms": 1796553263104,
+      "mark_minus_index_usdt": -33.4,
+      "premium_bps": -7.448275,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "bid_heavier",
-    "timestamp_ms": 1796552994958,
+    "timestamp_ms": 1796553263708,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -158,7 +164,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796552700,
+  "m5_close_s": 1796553000,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
