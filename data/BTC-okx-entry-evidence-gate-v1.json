@@ -1,17 +1,50 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-06T09:44:53.304290+00:00",
+  "generated_at_utc": "2026-12-06T09:48:42.062518+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "candidates_evaluated": 0,
-  "structural_research": [],
+  "structural_research": [
+    {
+      "direction": "long",
+      "entry_close_utc": 1796550300,
+      "htf": "1h",
+      "poi_kind": "FVG",
+      "poi_low": 43397.7,
+      "poi_high": 43472.6,
+      "poi_formed": 1796522400,
+      "poi_available_at": 1796526000,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1796550300,
+      "neckline": 44092.3,
+      "qm_head": 1796540400,
+      "episode_id": "long:m15:1796550300",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "paper_candidate",
+      "reason": "net_rr_pass",
+      "entry": 43472.6,
+      "stop_loss": 43384.68069,
+      "take_profit": 44569.3,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 6.962170627355329,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 44569.3,
+      "fta_kind": "unswept_liquidity",
+      "fta_zone": null,
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    }
+  ],
   "reasons": [
     "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1796550000,
+    "latest_m5_close_s": 1796550300,
     "matching_tv_events": 1,
     "qm_patterns": 4,
     "direction_matched_qm": 3,
@@ -24,7 +57,7 @@
     "valid_stop": 0,
     "target_matches": 0,
     "net_rr_matches": 0,
-    "m15_candidates": 0
+    "m15_candidates": 1
   },
   "policy": {
     "risk_fraction_cap": 0.01,
@@ -38,10 +71,31 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
-    ],
-    "shifts": []
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "long",
+        "shoulder": 43720.2,
+        "neckline": 44092.3,
+        "head": 43403.0,
+        "shoulder_open": 1796533200,
+        "head_open": 1796540400,
+        "shift_close": 1796550300,
+        "status": "pending_limit_candidate",
+        "reasons": [],
+        "poi_matches": [
+          {
+            "htf": "1h",
+            "direction": "long",
+            "low": 43397.7,
+            "high": 43472.6,
+            "formed": 1796522400,
+            "kind": "FVG",
+            "available_at": 1796526000
+          }
+        ]
+      }
+    ]
   },
   "new_paper_entries": 0,
   "structural_research_status": "shadow_only_not_signal_not_outcome_journal",
