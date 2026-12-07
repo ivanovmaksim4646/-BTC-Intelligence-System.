@@ -1,17 +1,52 @@
 {
-  "generated_at_utc": "2026-12-07T18:26:26.896612+00:00",
+  "generated_at_utc": "2026-12-07T18:31:17.749258+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
-  "decision": "NO_TRADE",
-  "paper_signal": null,
+  "decision": "LONG",
+  "paper_signal": {
+    "direction": "long",
+    "entry_close_utc": 1796668200,
+    "htf": "15m",
+    "poi_kind": "IFVG",
+    "poi_low": 46692.7,
+    "poi_high": 46760.0,
+    "poi_formed": 1796649300,
+    "poi_available_at": 1796656500,
+    "model": "MTF_POI_QM_M15",
+    "entry_mode": "pending_limit_at_confirmed_shift",
+    "shift_close_utc": 1796668200,
+    "neckline": 47830.0,
+    "qm_head": 1796653800,
+    "episode_id": "long:m15:1796668200",
+    "fvg_optional": true,
+    "venue_candle_close_verified": true,
+    "status": "paper_candidate",
+    "reason": "net_rr_pass",
+    "entry": 46760.0,
+    "stop_loss": 46029.78692,
+    "take_profit": 48747.2,
+    "target_kind": "unswept_liquidity",
+    "rr_net_estimate": 2.415221009005304,
+    "cost_bps": 14,
+    "trade_signal": null,
+    "fta": 48747.2,
+    "fta_kind": "unswept_liquidity",
+    "fta_zone": null,
+    "management": "fta_or_ltf_shift_be_v1",
+    "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified",
+    "paper_only": true,
+    "risk_fraction_cap": 0.01,
+    "leverage_cap": 5
+  },
   "execution_enabled": false,
-  "reasons": [
-    "incomplete_or_conflicting_evidence"
-  ],
+  "reasons": [],
   "warnings": [
     "liquidation_heatmap_unavailable",
     "advisory_missing_macro",
-    "advisory_missing_reconciled_flow_4h"
+    "advisory_missing_reconciled_flow_4h",
+    "structural_context_missing_reconciled_flow_15m",
+    "structural_context_missing_reconciled_flow_1h",
+    "structural_context_missing_reconciled_flow_5m"
   ],
   "context_diagnostics": {
     "advisory_missing": [
@@ -30,7 +65,7 @@
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796667900,
+      "latest_m5_close_s": 1796668200,
       "matching_tv_events": 0,
       "qm_patterns": 6,
       "direction_matched_qm": 0,
@@ -43,14 +78,35 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 4
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
-      ],
-      "shifts": []
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 47383.1,
+          "neckline": 47830.0,
+          "head": 46043.6,
+          "shoulder_open": 1796641200,
+          "head_open": 1796653800,
+          "shift_close": 1796668200,
+          "status": "pending_limit_candidate",
+          "reasons": [],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 46106.3,
+              "high": 47778.2,
+              "formed": 1796425200,
+              "kind": "IFVG",
+              "available_at": 1796623200
+            }
+          ]
+        }
+      ]
     }
   }
 }
