@@ -1,49 +1,55 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-07T18:44:31.518627+00:00",
+  "generated_at_utc": "2026-12-07T18:49:07.296296+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [],
+  "conflicts": [
+    "spot_futures_disagree_5m"
+  ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
   ],
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "-1.86479538",
-        "volume_btc": "41.16261512",
+        "delta_btc": "-11.41911512",
+        "volume_btc": "42.07524762",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-254.3795",
-        "volume_btc": "753.0431",
-        "direction": "short",
+        "delta_btc": "9.9184",
+        "volume_btc": "455.7816",
+        "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "15m": {
       "spot": {
-        "delta_btc": "4.34527408",
-        "volume_btc": "144.09773030",
-        "direction": "long",
+        "delta_btc": "-19.92718184",
+        "volume_btc": "109.20814148",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "-295.4401",
+        "volume_btc": "1756.5443",
+        "direction": "short",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "1h": {
       "spot": {
-        "delta_btc": "54.59921841",
-        "volume_btc": "548.42400841",
+        "delta_btc": "40.61175595",
+        "volume_btc": "539.70560929",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -51,8 +57,8 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "413.87480306",
-        "volume_btc": "4974.83000168",
+        "delta_btc": "341.84569616",
+        "volume_btc": "4884.48189822",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -68,40 +74,40 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -6.4338,
-      "delta_percent": -0.01848,
-      "elapsed_seconds": 253.28,
-      "previous_timestamp_ms": 1796668815821,
-      "current_timestamp_ms": 1796669069101,
+      "delta_btc": -25.2719,
+      "delta_percent": -0.0726,
+      "elapsed_seconds": 260.684,
+      "previous_timestamp_ms": 1796669069101,
+      "current_timestamp_ms": 1796669329785,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": -3.62166129099e-05,
-      "rate_percent": -0.0036217,
+      "rate_fraction": -3.73317071518e-05,
+      "rate_percent": -0.0037332,
       "next_funding_time_ms": 1796716800000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 47852.3,
-      "index_price": 47879.7,
-      "mark_timestamp_ms": 1796669070029,
-      "index_timestamp_ms": 1796669069794,
-      "mark_minus_index_usdt": -27.4,
-      "premium_bps": -5.722676,
+      "mark_price": 47794.3,
+      "index_price": 47823.5,
+      "mark_timestamp_ms": 1796669330983,
+      "index_timestamp_ms": 1796669330424,
+      "mark_minus_index_usdt": -29.2,
+      "premium_bps": -6.105785,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
-    "resting_side": "ask_heavier",
-    "timestamp_ms": 1796669069650,
+    "resting_side": "bid_heavier",
+    "timestamp_ms": 1796669330450,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
     "cpi_index": {
-      "source": "FRED",
-      "series": "CPIAUCSL",
+      "source": "BLS",
+      "series": "CUSR0000SA0",
       "observation_date": "2026-10-01",
       "actual": 337.476,
       "previous": 336.298,
@@ -110,8 +116,8 @@
       "surprise": null
     },
     "unemployment_pct": {
-      "source": "FRED",
-      "series": "UNRATE",
+      "source": "BLS",
+      "series": "LNS14000000",
       "observation_date": "2026-11-01",
       "actual": 4.0,
       "previous": 4.1,
@@ -120,8 +126,8 @@
       "surprise": null
     },
     "payrolls_thousands": {
-      "source": "FRED",
-      "series": "PAYEMS",
+      "source": "BLS",
+      "series": "CES0000000001",
       "observation_date": "2026-11-01",
       "actual": 159209.0,
       "previous": 159215.0,
@@ -129,23 +135,23 @@
       "consensus_forecast": null,
       "surprise": null
     },
-    "effective_fed_funds_pct": {
-      "source": "FRED",
-      "series": "FEDFUNDS",
-      "observation_date": "2026-11-01",
-      "actual": 3.88,
-      "previous": 3.88,
-      "previous_date": "2026-10-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
     "ppi_index": {
-      "source": "FRED",
-      "series": "PPIACO",
+      "source": "BLS",
+      "series": "WPU00000000",
       "observation_date": "2026-10-01",
       "actual": 293.921,
       "previous": 294.473,
       "previous_date": "2026-09-01",
+      "consensus_forecast": null,
+      "surprise": null
+    },
+    "effective_fed_funds_pct": {
+      "source": "New York Fed",
+      "series": "EFFR_daily",
+      "observation_date": "2026-12-04",
+      "actual": 3.89,
+      "previous": 3.89,
+      "previous_date": "2026-12-03",
       "consensus_forecast": null,
       "surprise": null
     }
@@ -162,7 +168,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796668800,
+  "m5_close_s": 1796669100,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
