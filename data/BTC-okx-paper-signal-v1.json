@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T05:34:43.947100+00:00",
+  "generated_at_utc": "2026-12-07T05:39:13.362678+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -20,18 +20,17 @@
       "reconciled_flow_4h"
     ],
     "core_missing": [
-      "reconciled_flow_15m",
       "reconciled_flow_1h"
     ],
     "conflicts": [
-      "spot_futures_disagree_5m"
+      "spot_futures_disagree_15m"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796621400,
+      "latest_m5_close_s": 1796621700,
       "matching_tv_events": 0,
       "qm_patterns": 6,
       "direction_matched_qm": 0,
@@ -48,42 +47,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "long",
-          "shoulder": 45902.6,
-          "neckline": 46999.7,
-          "head": 45503.0,
-          "shoulder_open": 1796582700,
-          "head_open": 1796597100,
-          "shift_close": 1796610600,
-          "status": "setup_observed",
-          "reasons": [
-            "pending_admission_window_elapsed"
-          ],
-          "poi_matches": [
-            {
-              "htf": "1h",
-              "direction": "long",
-              "low": 45379.9,
-              "high": 45700.1,
-              "formed": 1796562000,
-              "kind": "FVG",
-              "available_at": 1796565600
-            },
-            {
-              "htf": "4h",
-              "direction": "long",
-              "low": 45379.9,
-              "high": 45902.6,
-              "formed": 1796572800,
-              "kind": "FVG",
-              "available_at": 1796587200
-            }
-          ]
-        }
-      ]
+      "reasons": [
+        "no_recent_m15_shift"
+      ],
+      "shifts": []
     }
   }
 }
