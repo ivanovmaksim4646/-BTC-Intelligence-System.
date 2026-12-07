@@ -1,47 +1,59 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-07T19:36:40.034793+00:00",
+  "generated_at_utc": "2026-12-07T19:40:07.435677+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "multi_observation_liquidity_context_research_only",
-  "status": "partial_observations",
+  "status": "multi_source_observational_context",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "trade_entry": null,
   "execution_ready": false,
   "observations": {
     "book": {
-      "timestamp_ms": 1796672198906,
-      "bid_depth_btc": 7.0587,
-      "ask_depth_btc": 27.5704,
-      "resting_imbalance": -0.592326,
+      "timestamp_ms": 1796672406306,
+      "bid_depth_btc": 2.756,
+      "ask_depth_btc": 9.9132,
+      "resting_imbalance": -0.564929,
       "sample_only": true
     },
     "wall_persistence": null,
-    "depth_change": null,
-    "open_interest_change": null,
+    "depth_change": {
+      "elapsed_seconds": 207.4,
+      "bid_depth_change_btc": -4.3027,
+      "ask_depth_change_btc": -17.6572,
+      "imbalance_change": 0.027397,
+      "interval_fully_observed": false
+    },
+    "open_interest_change": {
+      "delta_btc": 40.4717,
+      "delta_percent": 0.11766,
+      "oi_btc": 34437.21000000014,
+      "elapsed_seconds": 207.387,
+      "snapshot_only": true
+    },
     "funding": {
-      "rate_fraction": -3.91191083883e-05,
+      "rate_fraction": -3.91052733043e-05,
       "next_funding_time_ms": 1796716800000,
       "classification": "quoted_not_realized"
     },
     "mark_index_premium": {
-      "mark_price": 47573.1,
-      "index_price": 47596.6,
-      "premium_bps": -4.937327,
-      "mark_timestamp_ms": 1796672199285,
-      "index_timestamp_ms": 1796672199051,
+      "mark_price": 47647.3,
+      "index_price": 47670.3,
+      "premium_bps": -4.824807,
+      "mark_timestamp_ms": 1796672406680,
+      "index_timestamp_ms": 1796672406750,
       "classification": "instantaneous_premium_not_expiry_basis"
     }
   },
   "context_tags": [
     "resting_book_snapshot_observed",
+    "two_sample_depth_change_observed",
     "quoted_funding_observed",
-    "mark_index_premium_observed"
+    "mark_index_premium_observed",
+    "two_snapshot_oi_change_observed"
   ],
   "warnings": [
-    "depth_comparison_missing_or_misaligned",
-    "wall_persistence_missing_or_misaligned",
-    "oi_change_missing_or_misaligned"
+    "wall_persistence_missing_or_misaligned"
   ],
   "price_action_confirmation": null,
   "complete_delta_btc": null,
