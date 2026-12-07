@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "classification": "htf_observation_only",
-  "generated_at_utc": "2026-12-07T07:55:27.161444+00:00",
+  "generated_at_utc": "2026-12-07T08:00:32.975001+00:00",
   "venue": "Kraken Spot XBTUSD",
   "futures_chart_validated": false,
   "trade_signal": null,
@@ -13,11 +13,16 @@
   "timeframes": {
     "H1": {
       "status": "observed",
-      "last_closed_candle_start_utc": "2026-12-07T06:00:00+00:00",
-      "last_high": 48500.0,
-      "last_low": 47772.1,
-      "last_close": 48091.4,
-      "events": [],
+      "last_closed_candle_start_utc": "2026-12-07T07:00:00+00:00",
+      "last_high": 48348.5,
+      "last_low": 47696.8,
+      "last_close": 47841.7,
+      "events": [
+        {
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 47772.1
+        }
+      ],
       "fvg": [
         {
           "kind": "bearish_fvg",
@@ -80,11 +85,20 @@
     },
     "H4": {
       "status": "observed",
-      "last_closed_candle_start_utc": "2026-12-07T00:00:00+00:00",
-      "last_high": 47500.0,
-      "last_low": 45846.1,
-      "last_close": 47167.0,
-      "events": [],
+      "last_closed_candle_start_utc": "2026-12-07T04:00:00+00:00",
+      "last_high": 48500.0,
+      "last_low": 47090.7,
+      "last_close": 47841.7,
+      "events": [
+        {
+          "break_level": 47288.8,
+          "broken_swing_utc": "2026-12-06T12:00:00Z",
+          "confirmation": "closed_candle_above_confirmed_swing_high",
+          "kind": "bullish_shift_candidate",
+          "not_bos": true,
+          "previous_structure": "lower_highs_lower_lows"
+        }
+      ],
       "fvg": [
         {
           "kind": "bearish_fvg",
@@ -126,6 +140,13 @@
           "low": 45345.6,
           "high": 45904.1,
           "formed_at": 1796572800,
+          "mitigation_status": "unknown"
+        },
+        {
+          "kind": "bullish_fvg",
+          "low": 46940.0,
+          "high": 47090.7,
+          "formed_at": 1796616000,
           "mitigation_status": "unknown"
         }
       ],
