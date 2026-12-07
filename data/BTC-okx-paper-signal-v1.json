@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T10:44:53.118245+00:00",
+  "generated_at_utc": "2026-12-07T10:48:49.253645+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -21,20 +21,21 @@
     ],
     "core_missing": [
       "reconciled_flow_15m",
-      "reconciled_flow_1h",
-      "reconciled_flow_5m"
+      "reconciled_flow_1h"
     ],
-    "conflicts": [],
+    "conflicts": [
+      "spot_futures_disagree_5m"
+    ],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
+      "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1796640000,
-      "matching_tv_events": 1,
+      "latest_m5_close_s": 1796640300,
+      "matching_tv_events": 0,
       "qm_patterns": 5,
-      "direction_matched_qm": 2,
-      "confirmed_qm": 2,
+      "direction_matched_qm": 0,
+      "confirmed_qm": 0,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -43,14 +44,50 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 2
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "short",
+          "shoulder": 48438.5,
+          "neckline": 47712.2,
+          "head": 48747.2,
+          "shoulder_open": 1796625900,
+          "head_open": 1796634900,
+          "shift_close": 1796640300,
+          "status": "shift_observed",
+          "reasons": [
+            "no_active_pre_head_mtf_poi"
+          ]
+        }
       ],
-      "shifts": []
+      "session_events": [
+        {
+          "direction": "short",
+          "stage": "shift",
+          "event_close": 1796640300,
+          "shift_close": 1796640300,
+          "head": 48747.2,
+          "head_open": 1796634900,
+          "neckline": 47712.2,
+          "asia_level": 48438.5,
+          "fvg": null
+        },
+        {
+          "direction": "short",
+          "stage": "shift",
+          "event_close": 1796640300,
+          "shift_close": 1796640300,
+          "head": 48450.0,
+          "head_open": 1796635800,
+          "neckline": 47712.2,
+          "asia_level": 48438.5,
+          "fvg": null
+        }
+      ]
     }
   }
 }
