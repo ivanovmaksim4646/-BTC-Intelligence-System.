@@ -1,18 +1,19 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-08T00:27:47.175540+00:00",
+  "generated_at_utc": "2026-12-08T00:33:49.312927+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [],
+  "conflicts": [
+    "m5_flow_vs_htf"
+  ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -20,26 +21,31 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "-25.47095312",
-        "volume_btc": "79.56067686",
+        "delta_btc": "-9.47382168",
+        "volume_btc": "38.12308454",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "-15.9354",
+        "volume_btc": "468.6592",
+        "direction": "short",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "1.42646641",
-        "volume_btc": "194.87297699",
-        "direction": "long",
+        "delta_btc": "-33.30853591",
+        "volume_btc": "156.09863771",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": null
     },
     "1h": {
       "spot": {
-        "delta_btc": "-57.85729690",
-        "volume_btc": "660.77629920",
+        "delta_btc": "-87.92785709",
+        "volume_btc": "655.61877683",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -47,8 +53,8 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "-224.93230817",
-        "volume_btc": "2237.67962895",
+        "delta_btc": "-247.53253486",
+        "volume_btc": "2240.68374836",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -64,34 +70,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -142.303,
-      "delta_percent": -0.42144,
-      "elapsed_seconds": 369.977,
-      "previous_timestamp_ms": 1796689294948,
-      "current_timestamp_ms": 1796689664925,
+      "delta_btc": -15.4708,
+      "delta_percent": -0.04601,
+      "elapsed_seconds": 361.911,
+      "previous_timestamp_ms": 1796689664925,
+      "current_timestamp_ms": 1796690026836,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 1.3491641112e-06,
-      "rate_percent": 0.0001349,
+      "rate_fraction": 6.01952982e-07,
+      "rate_percent": 6.02e-05,
       "next_funding_time_ms": 1796745600000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 47190.2,
-      "index_price": 47215.8,
-      "mark_timestamp_ms": 1796689665831,
-      "index_timestamp_ms": 1796689665646,
-      "mark_minus_index_usdt": -25.6,
-      "premium_bps": -5.421914,
+      "mark_price": 47132.4,
+      "index_price": 47160.6,
+      "mark_timestamp_ms": 1796690027791,
+      "index_timestamp_ms": 1796690027116,
+      "mark_minus_index_usdt": -28.2,
+      "premium_bps": -5.979568,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
-    "resting_side": "bid_heavier",
-    "timestamp_ms": 1796689665453,
+    "resting_side": "balanced",
+    "timestamp_ms": 1796690027403,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -158,7 +164,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1796689500,
+  "m5_close_s": 1796689800,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
