@@ -1,17 +1,50 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-08T06:13:25.311260+00:00",
+  "generated_at_utc": "2026-12-08T06:18:24.334954+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "candidates_evaluated": 0,
-  "structural_research": [],
+  "structural_research": [
+    {
+      "direction": "long",
+      "entry_close_utc": 1796710500,
+      "htf": "15m",
+      "poi_kind": "FVG",
+      "poi_low": 47384.4,
+      "poi_high": 47413.6,
+      "poi_formed": 1796709600,
+      "poi_available_at": 1796710500,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1796709600,
+      "neckline": 47471.6,
+      "qm_head": 1796698800,
+      "episode_id": "long:m15:1796709600",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "net_rr_below_two",
+      "entry": 47413.6,
+      "stop_loss": 46518.24034,
+      "take_profit": 48067.0,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 0.6103746890917463,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 48067.0,
+      "fta_kind": "unswept_liquidity",
+      "fta_zone": null,
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    }
+  ],
   "reasons": [
     "no_same_bar_independently_corroborated_okx_tv_alert"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1796710200,
+    "latest_m5_close_s": 1796710500,
     "matching_tv_events": 0,
     "qm_patterns": 7,
     "direction_matched_qm": 0,
@@ -24,7 +57,7 @@
     "valid_stop": 0,
     "target_matches": 0,
     "net_rr_matches": 0,
-    "m15_candidates": 0
+    "m15_candidates": 1
   },
   "policy": {
     "risk_fraction_cap": 0.01,
@@ -50,7 +83,7 @@
         "shift_close": 1796709600,
         "status": "setup_observed",
         "reasons": [
-          "no_unfilled_valid_entry_poi"
+          "net_rr_below_two"
         ],
         "poi_matches": [
           {
