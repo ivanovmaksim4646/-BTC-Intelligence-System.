@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-09T18:03:32.586246+00:00",
+  "generated_at_utc": "2026-12-09T18:08:42.748939+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -10,9 +10,9 @@
       "timeframe": "5m",
       "status": "observed",
       "structure": "bearish",
-      "last_closed_candle_open_s": 1796838900,
-      "last_closed_candle_close_s": 1796839200,
-      "last_close": 50768.0,
+      "last_closed_candle_open_s": 1796839200,
+      "last_closed_candle_close_s": 1796839500,
+      "last_close": 50908.7,
       "confirmed_swing_highs": [
         {
           "t": 1796836200,
@@ -34,7 +34,18 @@
         }
       ],
       "swing_confirmation_delay_bars": 2,
-      "fresh_bos_or_choch": null,
+      "fresh_bos_or_choch": {
+        "kind": "bullish_shift_candidate",
+        "break_level": 50811.0,
+        "broken_swing_utc": "2026-12-09T17:40:00Z",
+        "confirmation": "closed_candle_above_confirmed_swing_high",
+        "previous_structure": "lower_highs_lower_lows",
+        "not_bos": true,
+        "source": "OKX BTC-USDT-SWAP",
+        "timeframe": "5m",
+        "event_close_s": 1796839500,
+        "classification": "algorithmic_closed_candle_structure_candidate_not_entry"
+      },
       "note": "HH/HL or LH/LL is descriptive; any fresh break is an algorithmic candidate, not an entry."
     },
     "15m": {
@@ -134,27 +145,27 @@
   "htf_structure": "bearish",
   "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1796839411300,
-    "resting_side": "ask_heavier",
-    "resting_imbalance": -0.232201,
+    "book_timestamp_ms": 1796839721500,
+    "resting_side": "bid_heavier",
+    "resting_imbalance": 0.268657,
     "open_interest_change": {
-      "delta_btc": 6.3887,
-      "delta_percent": 0.01949,
-      "oi_btc": 32792.6701000001,
-      "elapsed_seconds": 287.585,
+      "delta_btc": 90.1927,
+      "delta_percent": 0.27504,
+      "oi_btc": 32882.8628000001,
+      "elapsed_seconds": 310.22,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": -9.38381521638e-05,
+      "rate_fraction": -9.46710257383e-05,
       "next_funding_time_ms": 1796889600000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 50850.0,
-      "index_price": 50882.0,
-      "premium_bps": -6.289061,
-      "mark_timestamp_ms": 1796839411693,
-      "index_timestamp_ms": 1796839411543,
+      "mark_price": 50809.5,
+      "index_price": 50845.1,
+      "premium_bps": -7.001658,
+      "mark_timestamp_ms": 1796839721900,
+      "index_timestamp_ms": 1796839721500,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": null,
@@ -301,10 +312,10 @@
             }
           ],
           "last_body_break": {
-            "direction": "short",
-            "level": 50583.9,
-            "pivot_t": 1796835600,
-            "close_t": 1796837700
+            "direction": "long",
+            "level": 50811.0,
+            "pivot_t": 1796838000,
+            "close_t": 1796839500
           }
         },
         "wider_proxy": {
@@ -343,7 +354,7 @@
         },
         "protected_context": {
           "direction": "long",
-          "state": "trend",
+          "state": "consolidation",
           "protected": 49344.9,
           "protected_valid": true,
           "classification": "impulse_origin_research_proxy_not_certified_ict"
@@ -360,10 +371,10 @@
         },
         "report_bias": {
           "direction": "short",
-          "local_relation": "aligned_local_break",
+          "local_relation": "opposing_local_break",
           "local_direction": "short",
-          "local_break_status": "aligned_with_swings",
-          "local_break_age_bars": 5,
+          "local_break_status": "opposed_by_swings",
+          "local_break_age_bars": 0,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
