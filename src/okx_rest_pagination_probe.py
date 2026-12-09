@@ -18,7 +18,7 @@ def request(path, params):
         raise ValueError("OKX response not successful")
     return obj["data"]
 
-def probe(inst, fetch, end, max_pages=180, *, span_ms=300000):
+def probe(inst, fetch, end, max_pages=180, *, span_ms=300000, resume=None):
     start=end-span_ms
     below=above=first_inside=last_inside=None
     in_window=0
@@ -28,8 +28,23 @@ def probe(inst, fetch, end, max_pages=180, *, span_ms=300000):
     oldest=newest=None
     pages=0
     reason="page_budget"
+    records=0
+    prior_pages=0
+    if resume is not None:
+        if span_ms!=300000 or (resume.get("instrument"),resume.get("end_ms"))!=(inst,end):
+            raise ValueError("invalid pagination checkpoint identity")
+        cursor,oldest,newest,in_window,records,prior_pages=(resume[k] for k in ("cursor","oldest_ms","newest_ms","in_window_trades","records","pages"))
+        buy,sell=(Decimal(resume[k]) for k in ("buy","sell"))
+        if (not all(type(v) is int for v in (cursor,oldest,newest,in_window,records,prior_pages))
+            or not 0<cursor or not start<=oldest<end<=newest or not 0<in_window<=records
+            or prior_pages<=0 or not all(v.is_finite() and v>=0 for v in (buy,sell))):
+            raise ValueError("invalid pagination checkpoint")
     for _ in range(max_pages):
-        rows=fetch(cursor)
+        try:
+            rows=fetch(cursor)
+        except TimeoutError:
+            reason="deadline"
+            break
         pages+=1
         if not rows:
             reason="empty_page"
@@ -47,6 +62,7 @@ def probe(inst, fetch, end, max_pages=180, *, span_ms=300000):
             if not size.is_finite() or size<=0:
                 raise ValueError("invalid size")
             seen.add(i)
+            records+=1
             oldest=t if oldest is None else min(t,oldest)
             newest=t if newest is None else max(t,newest)
             if t<start and below is None:
@@ -66,7 +82,11 @@ def probe(inst, fetch, end, max_pages=180, *, span_ms=300000):
             break
     edges=({"lower_outside":below,"upper_outside":above,"first_inside":first_inside,"last_inside":last_inside}
            if span_ms!=300000 else {})
-    return {"instrument":inst,"in_window_trades":in_window,**edges,"pages":pages,"records":len(seen),"start_ms":start,"end_ms":end,
+    checkpoint=None
+    if span_ms==300000 and cursor is not None and oldest is not None and start<=oldest<end<=newest and in_window>0:
+        checkpoint=dict(instrument=inst,end_ms=end,cursor=cursor,oldest_ms=oldest,newest_ms=newest,
+                        in_window_trades=in_window,records=records,pages=prior_pages+pages,buy=str(buy),sell=str(sell))
+    return {"instrument":inst,"in_window_trades":in_window,**edges,"pages":pages,"records":records,"checkpoint":checkpoint,"start_ms":start,"end_ms":end,
             "oldest_ms":oldest,"newest_ms":newest,"reason":reason,
             "both_time_boundaries_observed":oldest is not None and oldest<start and newest>=end,
             "observed_buy_native":str(buy),"observed_sell_native":str(sell),
