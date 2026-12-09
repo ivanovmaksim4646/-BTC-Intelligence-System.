@@ -90,7 +90,7 @@ def join_minutes(parts,end):
                 completeness_verified=False,complete_delta_btc=None,complete_cvd_btc=None)
 
 
-def collect_one(inst,end,max_runtime_seconds=180,max_pages_override=None,*,split_repair=False):
+def collect_one(inst,end,max_runtime_seconds=180,max_pages_override=None,*,split_repair=False,resume=None):
     began=time.monotonic()
     budget=max_pages_override if max_pages_override is not None else (500 if inst.endswith("SWAP") else 180)
     pages_used=0
@@ -113,18 +113,18 @@ def collect_one(inst,end,max_runtime_seconds=180,max_pages_override=None,*,split
             p={"instId":inst,"type":"1","limit":"100"}
             if cursor is not None:
                 return trade_page(dict(p,after=str(cursor)))
-            margin_ms=60000 if inst=="BTC-USDT" else 1000
+            margin_ms=1000
             p.update(type="2",after=str(boundary+margin_ms))
             rows=trade_page(p)
-            if inst=="BTC-USDT-SWAP" and pages_used<budget and not any(int(r["ts"])>=boundary for r in rows):
+            if pages_used<budget and not any(int(r["ts"])>=boundary for r in rows):
                 wider=trade_page(dict(p,after=str(boundary+60000)))
                 if wider:rows=wider
             return rows
         if span_ms==M5:
-            return probe(inst,fetch,boundary,max_pages=budget)
+            return probe(inst,fetch,boundary,max_pages=budget,resume=resume)
         return probe(inst,fetch,boundary,max_pages=budget,span_ms=span_ms)
     try:
-        if split_repair and inst=="BTC-USDT-SWAP":
+        if split_repair and resume is None and inst=="BTC-USDT-SWAP":
             with ThreadPoolExecutor(max_workers=5) as pool:
                 futures=[pool.submit(walk,t,60000) for t in range(end-M5+60000,end+1,60000)]
                 r=join_minutes([f.result() for f in futures],end)
@@ -174,6 +174,31 @@ def rotating_backfill_target(rows,end,instrument,previous_target=None):
 def spot_backfill_target(rows,end,max_age_buckets=48):
     return backfill_target(rows,end,max_age_buckets)
 
+def retain_checkpoints(previous,rows,results,end):
+    """Bound persisted cursors to missing buckets inside the rolling H4."""
+    previous=previous if isinstance(previous,dict) else {}
+    out={i:{} for i in INSTRUMENTS}
+    confirmed={(r["instrument"],r["end_ms"]) for r in rows if r.get("volume_reconciled") is True}
+    for inst in INSTRUMENTS:
+        for key,c in (previous.get(inst) or {}).items():
+            if isinstance(c,dict) and type(c.get("end_ms")) is int:
+                t=c["end_ms"]
+                if key==str(t) and c.get("instrument")==inst and t%M5==0 and end-48*M5<t<=end and (inst,t) not in confirmed:
+                    out[inst][key]=c
+    for r in results:
+        inst,t=r.get("instrument"),r.get("end_ms")
+        if inst not in out or type(t) is not int or t%M5 or not end-48*M5<t<=end:
+            continue
+        if r.get("volume_reconciled") is True or (inst,t) in confirmed:
+            out[inst].pop(str(t),None)
+        elif r.get("checkpoint") is not None:
+            out[inst][str(t)]=r["checkpoint"]
+        elif r.get("both_time_boundaries_observed") or r.get("error")=="ValueError":
+            # Never keep a cursor after contradictory data or a completed
+            # walk that failed exact candle-volume reconciliation.
+            out[inst].pop(str(t),None)
+    return out
+
 def write(path,obj):
     tmp=path.with_suffix(".tmp")
     tmp.write_text(json.dumps(obj,indent=2)+"\n")
@@ -191,19 +216,27 @@ def main():
         previous=json.loads(CURRENT.read_text())
     except (OSError,ValueError):
         previous={}
+    checkpoints=retain_checkpoints(previous.get("pagination_checkpoints"),old,results,end)
     def repair(inst,key,seconds,pages):
         p=previous.get(key) or {}
         prior=p.get("target_end_ms") if p.get("volume_reconciled") is False else None
-        target=rotating_backfill_target(old+results,end,inst,prior)
-        result=collect_one(inst,target,max_runtime_seconds=seconds,max_pages_override=pages,split_repair=inst=="BTC-USDT-SWAP") if target is not None else None
+        pending=checkpoints.get(inst,{})
+        # Complete a partially downloaded historical bucket rather than
+        # restarting the same high-volume interval on every repair.
+        resumable=[int(t) for t in pending if int(t)<end]
+        target=(prior if prior in resumable else max(resumable)) if resumable else rotating_backfill_target(old+results,end,inst,prior)
+        checkpoint=pending.get(str(target))
+        result=collect_one(inst,target,max_runtime_seconds=seconds,max_pages_override=pages,split_repair=inst=="BTC-USDT-SWAP" and checkpoint is None,resume=checkpoint) if target is not None else None
         return target,result
     with ThreadPoolExecutor(max_workers=2) as pool:
         spot=pool.submit(repair,"BTC-USDT","spot_backfill",60,180)
         swap=pool.submit(repair,"BTC-USDT-SWAP","futures_backfill",180,500)
         target,backfill=spot.result()
         swap_target,swap_backfill=swap.result()
-    rows=merge(old,results+[r for r in (backfill,swap_backfill) if r is not None],end)
-    out={"classification":"volume_reconciled_rest_research_only","end_ms":end,"results":results,
+    repairs=[r for r in (backfill,swap_backfill) if r is not None]
+    rows=merge(old,results+repairs,end)
+    checkpoints=retain_checkpoints(checkpoints,rows,repairs,end)
+    out={"pagination_checkpoints":checkpoints,"classification":"volume_reconciled_rest_research_only","end_ms":end,"results":results,
          "spot_backfill":{"target_end_ms":target,
                           "volume_reconciled":backfill.get("volume_reconciled") if backfill else None,
                           "reason":backfill.get("reconciliation_reason") if backfill else None,
