@@ -121,7 +121,7 @@ def collect_one(inst,end,max_runtime_seconds=180,max_pages_override=None,*,split
                 if wider:rows=wider
             return rows
         if span_ms==M5:
-            return probe(inst,fetch,boundary,max_pages=budget,resume=resume)
+            return probe(inst,fetch,boundary,max_pages=budget,**({'resume':resume} if resume is not None else {}))
         return probe(inst,fetch,boundary,max_pages=budget,span_ms=span_ms)
     try:
         if split_repair and resume is None and inst=="BTC-USDT-SWAP":
