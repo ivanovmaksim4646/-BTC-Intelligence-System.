@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-10T20:55:29.145347Z",
+  "collected_at_utc": "2026-12-10T21:00:27.169326Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -281,9 +281,8 @@
     "H1": {
       "events": [
         {
-          "kind": "inside_bar",
-          "reference_high": 47678.1,
-          "reference_low": 47291.5
+          "kind": "sweep_high_reclaim_inside",
+          "reference_high": 47593.0
         }
       ],
       "fvg": [
@@ -540,10 +539,10 @@
           "status": "inverted_observation"
         }
       ],
-      "last_close": 47443.6,
-      "last_high": 47593.0,
-      "last_low": 47314.6,
-      "latest_closed_utc": "2026-12-10T19:00:00Z",
+      "last_close": 47308.2,
+      "last_high": 47629.8,
+      "last_low": 47206.0,
+      "latest_closed_utc": "2026-12-10T20:00:00Z",
       "status": "ok"
     },
     "H4": {
@@ -792,14 +791,17 @@
       "status": "ok"
     },
     "M15": {
-      "events": [],
-      "fvg": [
+      "events": [
         {
-          "formed_at": 1796863500,
-          "high": 50040.5,
-          "kind": "bearish_fvg",
-          "low": 49964.5
-        },
+          "break_level": 47314.6,
+          "broken_swing_utc": "2026-12-10T19:30:00Z",
+          "confirmation": "closed_candle_below_confirmed_swing_low",
+          "kind": "bearish_shift_candidate",
+          "not_bos": true,
+          "previous_structure": "higher_highs_higher_lows"
+        }
+      ],
+      "fvg": [
         {
           "formed_at": 1796864400,
           "high": 49908.5,
@@ -825,10 +827,10 @@
           "low": 48000.0
         }
       ],
-      "last_close": 47383.2,
-      "last_high": 47501.5,
-      "last_low": 47360.1,
-      "latest_closed_utc": "2026-12-10T20:30:00Z",
+      "last_close": 47308.2,
+      "last_high": 47416.3,
+      "last_low": 47206.0,
+      "latest_closed_utc": "2026-12-10T20:45:00Z",
       "qm": [
         {
           "broken_level": 51615.0,
@@ -946,12 +948,8 @@
     "M5": {
       "events": [
         {
-          "break_level": 47397.0,
-          "broken_swing_utc": "2026-12-10T19:55:00Z",
-          "confirmation": "closed_candle_below_confirmed_swing_low",
-          "kind": "bearish_shift_candidate",
-          "not_bos": true,
-          "previous_structure": "higher_highs_higher_lows"
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 47232.2
         }
       ],
       "fvg": [
@@ -960,12 +958,18 @@
           "high": 48091.3,
           "kind": "bearish_fvg",
           "low": 47943.6
+        },
+        {
+          "formed_at": 1796936100,
+          "high": 47373.3,
+          "kind": "bearish_fvg",
+          "low": 47330.0
         }
       ],
-      "last_close": 47305.7,
-      "last_high": 47414.3,
-      "last_low": 47232.2,
-      "latest_closed_utc": "2026-12-10T20:50:00Z",
+      "last_close": 47308.2,
+      "last_high": 47330.0,
+      "last_low": 47206.0,
+      "latest_closed_utc": "2026-12-10T20:55:00Z",
       "qm": [
         {
           "broken_level": 49767.9,
