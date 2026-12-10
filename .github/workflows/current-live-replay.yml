@@ -1,0 +1,38 @@
+name: Current live structural rules historical replay
+on:
+  push:
+    branches: [research/current-live-replay-20261210]
+    paths:
+      - 'src/okx_current_live_replay.py'
+      - 'src/okx_history_365.py'
+      - 'tests/test_okx_current_live_replay.py'
+      - '.github/workflows/current-live-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest discover -s tests -q
+      - run: python -m src.okx_current_live_replay --smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-structural-replay-smoke
+          path: research/current-live-replay-results/
+          retention-days: 30
+  annual:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m src.okx_current_live_replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: current-structural-replay-365d-6m
+          path: research/current-live-replay-results/
+          retention-days: 30
