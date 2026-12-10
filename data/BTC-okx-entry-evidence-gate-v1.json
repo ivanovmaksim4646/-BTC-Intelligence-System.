@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-10T01:46:53.885963+00:00",
+  "generated_at_utc": "2026-12-10T01:52:48.344172+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
@@ -9,7 +9,7 @@
   "structural_research": [
     {
       "direction": "short",
-      "entry_close_utc": 1796867100,
+      "entry_close_utc": 1796867400,
       "htf": "15m",
       "poi_kind": "FVG",
       "poi_low": 49549.9,
@@ -24,28 +24,28 @@
       "episode_id": "short:m15:1796867100",
       "fvg_optional": true,
       "venue_candle_close_verified": true,
-      "status": "withheld",
-      "reason": "shift_inside_fta",
+      "status": "paper_candidate",
+      "reason": "net_rr_pass",
       "entry": 49549.9,
       "stop_loss": 50675.59812,
-      "take_profit": 49099.7,
+      "take_profit": 46800.0,
       "target_kind": "unswept_liquidity",
-      "rr_net_estimate": 0.31866818153725784,
+      "rr_net_estimate": 2.2429938588096046,
       "cost_bps": 14,
       "trade_signal": null,
-      "fta": 49454.8,
-      "fta_kind": "opposing_FVG",
+      "fta": 48570.6,
+      "fta_kind": "opposing_IFVG",
       "fta_zone": {
-        "low": 48784.0,
-        "high": 49454.8,
-        "kind": "FVG"
+        "low": 45888.0,
+        "high": 48570.6,
+        "kind": "IFVG"
       },
       "management": "fta_or_ltf_shift_be_v1",
       "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
     },
     {
       "direction": "short",
-      "entry_close_utc": 1796867100,
+      "entry_close_utc": 1796867400,
       "htf": "1h",
       "poi_kind": "FVG",
       "poi_low": 50522.4,
@@ -60,35 +60,35 @@
       "episode_id": "short:m15:1796867100",
       "fvg_optional": true,
       "venue_candle_close_verified": true,
-      "status": "withheld",
-      "reason": "shift_inside_fta",
+      "status": "paper_candidate",
+      "reason": "net_rr_pass",
       "entry": 50522.4,
       "stop_loss": 50675.59812,
-      "take_profit": 49099.7,
+      "take_profit": 46800.0,
       "target_kind": "unswept_liquidity",
-      "rr_net_estimate": 6.037475012222592,
+      "rr_net_estimate": 16.307226007044658,
       "cost_bps": 14,
       "trade_signal": null,
-      "fta": 49454.8,
-      "fta_kind": "opposing_FVG",
+      "fta": 48570.6,
+      "fta_kind": "opposing_IFVG",
       "fta_zone": {
-        "low": 48784.0,
-        "high": 49454.8,
-        "kind": "FVG"
+        "low": 45888.0,
+        "high": 48570.6,
+        "kind": "IFVG"
       },
       "management": "fta_or_ltf_shift_be_v1",
       "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
     }
   ],
   "reasons": [
-    "no_same_bar_independently_corroborated_okx_tv_alert"
+    "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1796867100,
-    "matching_tv_events": 0,
+    "latest_m5_close_s": 1796867400,
+    "matching_tv_events": 1,
     "qm_patterns": 10,
-    "direction_matched_qm": 0,
-    "confirmed_qm": 0,
+    "direction_matched_qm": 3,
+    "confirmed_qm": 3,
     "first_retest_matches": 0,
     "directional_break_matches": 0,
     "eligible_poi_zones": 0,
@@ -121,10 +121,8 @@
         "shoulder_open": 1796850900,
         "head_open": 1796859000,
         "shift_close": 1796867100,
-        "status": "setup_observed",
-        "reasons": [
-          "shift_inside_fta"
-        ],
+        "status": "pending_limit_candidate",
+        "reasons": [],
         "poi_matches": [
           {
             "htf": "1h",
