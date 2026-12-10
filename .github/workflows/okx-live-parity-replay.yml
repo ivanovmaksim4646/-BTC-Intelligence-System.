@@ -1,0 +1,52 @@
+name: Frozen live structural backtest
+on:
+  push:
+    branches: [research/live-parity-replay-20261210]
+    paths:
+      - 'src/okx_live_parity_replay_v1.py'
+      - 'tests/test_okx_live_parity_replay_v1.py'
+      - '.github/workflows/okx-live-parity-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live-parity-replay-20261210
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/research/live-parity-replay-20261210'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify unchanged production functions and regression suite
+        run: |
+          git fetch origin d64369521894ebbfb2f898a6b2124e9ab71c4e1f
+          git diff --exit-code d64369521894ebbfb2f898a6b2124e9ab71c4e1f -- src/okx_m15_structural_gate.py src/okx_entry_evidence_gate_v1.py src/okx_structural_risk_v3.py src/okx_paper_signal_v1.py src/forward_paper_journal_v1.py src/okx_outcome_tracker_v1.py
+          python -m unittest discover -s tests -q
+      - name: Three-day real-candle smoke replay
+        run: python -u -m src.okx_live_parity_replay_v1 --mode smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-parity-smoke-${{ github.run_id }}
+          path: research/live-parity-results/smoke-3d.json
+          if-no-files-found: error
+      - name: Six months and 365 days
+        run: python -u -m src.okx_live_parity_replay_v1 --mode full
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-parity-results-${{ github.run_id }}
+          path: research/live-parity-results/*.json
+          if-no-files-found: warn
+      - name: Publish isolated research results
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/live-parity-results/*.json
+          git commit -m "Save completed frozen production structural replay [skip ci]"
+          git push origin HEAD:refs/heads/research/live-parity-replay-20261210
