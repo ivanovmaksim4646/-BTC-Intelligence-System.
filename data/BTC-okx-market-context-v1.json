@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-10T17:46:23.556065+00:00",
+  "generated_at_utc": "2026-12-10T17:51:23.754896+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -9,10 +9,10 @@
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "bearish",
-      "last_closed_candle_open_s": 1796924400,
-      "last_closed_candle_close_s": 1796924700,
-      "last_close": 47610.6,
+      "structure": "mixed",
+      "last_closed_candle_open_s": 1796924700,
+      "last_closed_candle_close_s": 1796925000,
+      "last_close": 47515.9,
       "confirmed_swing_highs": [
         {
           "t": 1796921400,
@@ -25,12 +25,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1796921700,
-          "price": 47525.8
-        },
-        {
           "t": 1796922600,
           "price": 47425.1
+        },
+        {
+          "t": 1796924100,
+          "price": 47488.2
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -132,29 +132,29 @@
     }
   },
   "htf_structure": "mixed",
-  "ltf_structure": "bearish",
+  "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1796924782353,
-    "resting_side": "bid_heavier",
-    "resting_imbalance": 0.558477,
+    "book_timestamp_ms": 1796925082903,
+    "resting_side": "ask_heavier",
+    "resting_imbalance": -0.493251,
     "open_interest_change": {
-      "delta_btc": -56.0001,
-      "delta_percent": -0.18108,
-      "oi_btc": 30870.19000000011,
-      "elapsed_seconds": 297.036,
+      "delta_btc": -6.0759,
+      "delta_percent": -0.01968,
+      "oi_btc": 30864.114100000115,
+      "elapsed_seconds": 300.699,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 1.65984914842e-05,
+      "rate_fraction": 1.75880388062e-05,
       "next_funding_time_ms": 1796976000000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 47644.1,
-      "index_price": 47668.5,
-      "premium_bps": -5.118684,
-      "mark_timestamp_ms": 1796924782760,
-      "index_timestamp_ms": 1796924782473,
+      "mark_price": 47570.0,
+      "index_price": 47590.2,
+      "premium_bps": -4.244571,
+      "mark_timestamp_ms": 1796925083180,
+      "index_timestamp_ms": 1796925082352,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": {
@@ -168,9 +168,7 @@
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
-  "observational_divergences": [
-    "bearish_swing_vs_bid_heavier_resting_book"
-  ],
+  "observational_divergences": [],
   "ifvg_context": [
     {
       "tf": "1h",
@@ -284,7 +282,7 @@
       "5m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "short",
+          "swing_state": "range_or_mixed",
           "highs": [
             {
               "t": 1796921400,
@@ -299,14 +297,14 @@
           ],
           "lows": [
             {
-              "t": 1796921700,
-              "price": 47525.8,
-              "confirmed_at": 1796922600
-            },
-            {
               "t": 1796922600,
               "price": 47425.1,
               "confirmed_at": 1796923500
+            },
+            {
+              "t": 1796924100,
+              "price": 47488.2,
+              "confirmed_at": 1796925000
             }
           ],
           "last_body_break": {
@@ -370,9 +368,9 @@
         "report_bias": {
           "direction": "short",
           "local_relation": "opposing_local_break",
-          "local_direction": "short",
-          "local_break_status": "opposed_by_swings",
-          "local_break_age_bars": 10,
+          "local_direction": null,
+          "local_break_status": "mixed_swings",
+          "local_break_age_bars": 11,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
