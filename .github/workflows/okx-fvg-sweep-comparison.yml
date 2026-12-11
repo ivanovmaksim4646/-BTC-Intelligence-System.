@@ -1,0 +1,53 @@
+name: FVG formation sweep paired backtest
+on:
+  push:
+    branches: [research/fvg-sweep-comparison-20261211]
+    paths:
+      - 'src/okx_fvg_sweep_filter_research_v1.py'
+      - 'src/okx_fvg_sweep_comparison_research_v1.py'
+      - 'tests/test_okx_fvg_sweep_filter_research_v1.py'
+      - '.github/workflows/okx-fvg-sweep-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fvg-sweep-comparison-20261211
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/research/fvg-sweep-comparison-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify unchanged production functions and regression suite
+        run: |
+          git fetch origin 63dbf00075b86c2606becde8150fc88a46c4f36a
+          git diff --exit-code 63dbf00075b86c2606becde8150fc88a46c4f36a -- src/okx_live_parity_replay_v1.py src/okx_m15_structural_gate.py src/okx_entry_evidence_gate_v1.py src/okx_structural_risk_v3.py src/okx_paper_signal_v1.py src/forward_paper_journal_v1.py src/okx_outcome_tracker_v1.py
+          python -m unittest discover -s tests -q
+      - name: Paired three-day smoke
+        run: python -u -m src.okx_fvg_sweep_comparison_research_v1 --mode smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fvg-sweep-smoke-${{ github.run_id }}
+          path: research/fvg-sweep-comparison-results/smoke-*.json
+          if-no-files-found: error
+      - name: Fresh six-month and 365-day comparisons
+        run: python -u -m src.okx_fvg_sweep_comparison_research_v1 --mode full
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fvg-sweep-results-${{ github.run_id }}
+          path: research/fvg-sweep-comparison-results/*.json
+          if-no-files-found: warn
+      - name: Publish isolated comparison
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/fvg-sweep-comparison-results/*.json
+          git commit -m "Save paired FVG sweep research results [skip ci]"
+          git push origin HEAD:refs/heads/research/fvg-sweep-comparison-20261211
