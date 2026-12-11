@@ -31,7 +31,7 @@ def admit(preview,rows,now,enabled=False):
     start=(int(now.timestamp())//300+1)*300
     return {"id":ident,"source":VENUE,"direction":d,"issued_at_utc":now.isoformat(),"eligible_from":start,"pending_policy":"structure_v1","entry":e,"stop_loss":s,"take_profit":t,"cost_bps":c,"quantity_btc":qty,"risk_usd":qty*risk,"status":"pending","paper_only":True,"last_processed":start-300,
             **({"episode_id":episode} if episode is not None else {}),
-            **({k:p[k] for k in ("model","entry_mode","poi_kind","shift_close_utc","poi_available_at") if k in p}),
+            **({k:p[k] for k in ("model","entry_mode","poi_kind","shift_close_utc","poi_available_at","htf","poi_low","poi_high","poi_formed","fvg_depth") if k in p}),
             **({"fta":fta,"fta_kind":p.get("fta_kind"),"management":p["management"],"active_stop_loss":s,"be_trigger":None} if managed else {})}
 def opposing_shift(bars,i,fill_bar,direction,tf):
     # Closed, contiguous source only; aggregate complete UTC-aligned M15.
@@ -116,6 +116,17 @@ def advance(row,bars,now):
             if trigger:
                 r.update(active_stop_loss=e,be_trigger=trigger,be_effective_from=t+300)
     return r
+def apply_depth_policy_correction(row,now):
+    # Specific already-issued December 11 signal failed the new origin test.
+    # Run only AFTER advancing all closed bars: never rewrite fills/outcomes.
+    if (row.get("id")=="4f3da521daac0fdabeb56396" and row.get("status")=="pending"
+            and row.get("paper_only") is True and row.get("source")==VENUE):
+        return {**row,"status":"cancelled","cancel_reason":"fvg_repeat_test_not_deeper_policy_correction",
+                "cancelled_at":int(now.timestamp()),"policy_correction":"2026-12-11",
+                "policy_correction_evidence":{"1h":{"previous_deepest":45503.0,"current_extreme":45610.7},
+                                              "4h":{"previous_deepest":45503.0,"current_extreme":45610.7}}}
+    return row
+
 def stats(rows):
     wins=[x for x in rows if x["status"]=="win"];losses=[x for x in rows if x["status"]=="loss"];be=[x for x in rows if x["status"]=="be"];closed=wins+losses+be
     pnl=sum(x["pnl_usd"] for x in closed)
@@ -128,7 +139,7 @@ def main():
     rows=json.loads(journal.read_text()) if journal.exists() else []
     bars,bad=read_jsonl(DATA/"BTC-okx-m5-closed-history-v1.jsonl")
     if bad:raise ValueError("corrupt archive")
-    rows=[advance(x,bars,now) for x in rows]
+    rows=[apply_depth_policy_correction(advance(x,bars,now),now) for x in rows]
     preview_path=DATA/"BTC-okx-paper-signal-v1.json"
     preview=json.loads(preview_path.read_text()) if preview_path.exists() else {}
     candidate=admit(preview,rows,now,enabled=enabled)

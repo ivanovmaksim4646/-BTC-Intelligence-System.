@@ -90,6 +90,69 @@ def prior_poi_zones(bars,step,head,direction):
         for b in prior if b["t"]>=p["available_at"])]
 
 
+def fvg_test_depth(frames,tf,poi,head_end,window_start,close):
+    """Causal ordinary FVG origin check; one uninterrupted overlap = one test.
+
+    Tile the interval from formation confirmation to decision using the
+    finest available closed bars, falling back to aligned H1/H4 history.
+    Never count an incomplete HTF candle or overlapping resolutions twice.
+    A non-overlapping candle separates visits; coarse historical candles
+    conservatively merge visits they cannot resolve. Compare the latest
+    visit through the QM head with the deepest of ALL earlier visits.
+    """
+    steps={"5m":300,"15m":900,"1h":3600,"4h":14400}
+    step=steps.get(tf)
+    start=poi.get("available_at")
+    lo,hi=poi["low"],poi["high"]
+    long=poi["direction"]=="long"
+    def reject(reason,**extra):return {"valid":False,"reason":reason,**extra}
+    if not step or type(start) is not int or start%step or not start<head_end<=close or not lo<hi:
+        return reject("fvg_depth_history_unavailable")
+    sources=[]
+    for name in ("5m","15m","1h","4h"):
+        size=steps[name]
+        if size>step:continue
+        seq=(frames.get(name) or {}).get("bars") or []
+        sources.append((size,{b["t"]:b for b in seq if b["t"]+size<=close}))
+    history=[]
+    t=start
+    while t<close:
+        limit=head_end if t<head_end else close
+        match=next(((size,index[t]) for size,index in sources if t in index and t+size<=limit),None)
+        if match is None:return reject("fvg_depth_history_unavailable",missing_from=t)
+        size,b=match
+        history.append((size,b));t+=size
+    key="l" if long else "h"
+    def deeper(a,b):return a<b if long else a>b
+    episodes=[];active=None
+    for size,b in history:
+        extreme=b[key]
+        if extreme<=lo if long else extreme>=hi:
+            return reject("fvg_full_fill",full_fill_bar=b["t"],full_fill_extreme=extreme)
+        if b["t"]>=head_end:continue
+        if b["l"]<=hi and b["h"]>=lo:
+            if active is None:
+                active={"first_open":b["t"],"last_close":b["t"]+size,"extreme":extreme}
+                episodes.append(active)
+            else:
+                active["last_close"]=b["t"]+size
+                if deeper(extreme,active["extreme"]):active["extreme"]=extreme
+        else:active=None
+    if not episodes or episodes[-1]["last_close"]<=window_start:
+        return reject("fvg_no_test_in_qm_window")
+    current=episodes[-1]["extreme"]
+    previous=[v["extreme"] for v in episodes[:-1]]
+    prior=(min(previous) if long else max(previous)) if previous else None
+    depth=lambda x:100*((hi-x) if long else (x-lo))/(hi-lo)
+    evidence={"test_number":len(episodes),"current_extreme":current,
+              "previous_deepest":prior,"current_depth_pct":depth(current),
+              "previous_depth_pct":depth(prior) if prior is not None else None,
+              "test_start":episodes[-1]["first_open"],"test_end":episodes[-1]["last_close"]}
+    if prior is not None and not deeper(current,prior):
+        return reject("fvg_repeat_test_not_deeper",**evidence)
+    return {"valid":True,"reason":"fvg_first_test" if prior is None else "fvg_deeper_test",**evidence}
+
+
 def structural_plan(frames, direction, entry, head_price, poi, close, *, separate_fta=False):
     """Closed H1/H4 FVG/IFVG and unswept pivot proxy; no inferred OBs."""
     long=direction=="long"
@@ -236,13 +299,19 @@ def evaluate(snapshot,observations,now=None):
                              and overlaps(b,poi["low"],poi["high"])]
                     if not touches:continue
                     diag["poi_touches"]+=1
+                    depth=None
+                    if poi["kind"]=="FVG":
+                        depth=fvg_test_depth(frames,tf,poi,head+M5,m5[0]["t"],close)
+                        if not depth["valid"]:
+                            report["reasons"].append(depth["reason"]) if depth["reason"] not in report["reasons"] else None
+                            continue
                     # A close through the far edge after touch invalidates the POI.
                     if any((b["c"]<poi["low"] if direction=="long" else b["c"]>poi["high"])
                            for b in m5 if touches[0]["t"]<=b["t"]<=entry_bar["t"]):
                         continue
                     diag["poi_not_invalidated"]+=1
                     proposal=structural_plan(frames,direction,entry,head_price,poi,close)
-                    report["structural_research"].append({"direction":direction,"entry_close_utc":close,"htf":tf,"poi_formed":poi["formed"],**proposal})
+                    report["structural_research"].append({"direction":direction,"entry_close_utc":close,"htf":tf,"poi_formed":poi["formed"],"poi_kind":poi["kind"],**({"fvg_depth":depth} if depth is not None else {}),**proposal})
                     # Opposing TP pivot confirmed BEFORE entry. Must lie
                     # beyond entry in profit direction, and not be selected
                     # from bars formed after entry.
@@ -267,7 +336,7 @@ def evaluate(snapshot,observations,now=None):
                          "poi_kind":poi["kind"],"poi_available_at":poi["available_at"],
                          "structure_break":structure_break,
                          "poi_low":poi["low"],"poi_high":poi["high"],
-                         "poi_touch":touches[0]["t"],"qm_head":head,
+                         "poi_touch":touches[0]["t"],**({"fvg_depth":depth} if depth is not None else {}),"qm_head":head,
                          "qm_extreme":extreme,"qm_head_price":head_price,
                          "shoulder":shoulder,"retest_open":entry_bar["t"],
                          "target_pivot":target["pivot_at"],
