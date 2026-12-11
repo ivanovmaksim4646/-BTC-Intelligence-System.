@@ -74,6 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python -m pip install 'matplotlib==3.10.8'
       - run: python -m unittest discover -s tests -q
 
   collect:
@@ -92,6 +93,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install chart renderer
+        run: python -m pip install 'matplotlib==3.10.8'
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
@@ -270,9 +274,7 @@ jobs:
       - name: Render immutable OKX paper-trade evidence charts (no execution)
         if: always() && steps.telegram_journal.outcome == 'success'
         continue-on-error: true
-        run: |
-          python -m pip install 'matplotlib==3.10.8'
-          python -m src.paper_trade_charts_v1
+        run: python -m src.paper_trade_charts_v1
 
       - name: Audit BTC data-source budget and retirement readiness
         if: always()
