@@ -6,10 +6,10 @@ beyond the preceding three candles' extreme. Not discretionary OB validation.
 import datetime as dt
 try:
     from src.okx_market_context_v1 import validate_frame
-    from src.okx_entry_evidence_gate_v1 import fresh, prior_poi_zones, structural_plan, VENUE
+    from src.okx_entry_evidence_gate_v1 import fresh, prior_poi_zones, structural_plan, fvg_test_depth, VENUE
 except ModuleNotFoundError:
     from okx_market_context_v1 import validate_frame
-    from okx_entry_evidence_gate_v1 import fresh, prior_poi_zones, structural_plan, VENUE
+    from okx_entry_evidence_gate_v1 import fresh, prior_poi_zones, structural_plan, fvg_test_depth, VENUE
 
 M15=900
 M5=300
@@ -168,6 +168,7 @@ def pending_limit_plans(frames, q, close, model, mtf_hits=()):
         out.append({"direction":direction,"entry_close_utc":close,"htf":tf,
                     "poi_kind":z["kind"],"poi_low":z["low"],"poi_high":z["high"],
                     "poi_formed":z["formed"],"poi_available_at":z["available_at"],
+                    **({"fvg_depth":z["fvg_depth"]} if "fvg_depth" in z else {}),
                     "model":model,"entry_mode":"pending_limit_at_confirmed_shift",
                     "shift_close_utc":shift,"neckline":q["neckline"],"qm_head":head,
                     "episode_id":f"{direction}:m15:{shift}",
@@ -215,6 +216,13 @@ def evaluate(snapshot,now=None):
                 touch=next((b for b in touch_bars if b["t"]>=z["available_at"] and b["l"]<=z["high"] and b["h"]>=z["low"]),None)
                 if touch is None:continue
                 if any((b["c"]>z["high"] if short else b["c"]<z["low"]) for b in frames["15m"]["bars"] if touch["t"]<=b["t"]):continue
+                if z["kind"]=="FVG":
+                    depth=fvg_test_depth(frames,tf,z,head+M15,q["shoulder_open"],close)
+                    if not depth["valid"]:
+                        row.setdefault("poi_rejections",[]).append({"htf":tf,**z,"fvg_depth":depth})
+                        if depth["reason"] not in row["reasons"]:row["reasons"].append(depth["reason"])
+                        continue
+                    z={**z,"fvg_depth":depth}
                 hits.append((tf,z))
         if not hits:row["reasons"].append("no_active_pre_head_mtf_poi");continue
         row["poi_matches"]=[{"htf":tf,**z} for tf,z in hits]
