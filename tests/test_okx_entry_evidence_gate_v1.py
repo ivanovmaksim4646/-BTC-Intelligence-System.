@@ -68,7 +68,7 @@ class EntryEvidenceGateTests(unittest.TestCase):
     def test_qm_target_and_poi_validated_in_isolation_paper_only(self):
         snap=fixture()
         m5=snap["timeframes"]["5m"]["bars"]
-        poi={"direction":"long","low":99,"high":101,"formed":ENTRY_OPEN-10000}
+        poi={"direction":"long","low":98,"high":101,"formed":(ENTRY_OPEN-10000)//3600*3600}
         with patch("src.okx_entry_evidence_gate_v1.scan_qm",return_value=qm()),\
              patch("src.okx_entry_evidence_gate_v1.chronological_break",return_value={"kind":"bullish_shift_candidate"}),\
              patch("src.okx_entry_evidence_gate_v1.fvg_zones",return_value=[poi]):
@@ -90,7 +90,7 @@ class EntryEvidenceGateTests(unittest.TestCase):
             bars=snap["timeframes"][tf]["bars"]
             bars[-4]["h"]=101
             bars[-1]["h"]=150
-        poi={"direction":"long","low":99,"high":101,"formed":ENTRY_OPEN-10000}
+        poi={"direction":"long","low":98,"high":101,"formed":(ENTRY_OPEN-10000)//3600*3600}
         with patch("src.okx_entry_evidence_gate_v1.scan_qm",return_value=qm()),\
              patch("src.okx_entry_evidence_gate_v1.chronological_break",return_value={"kind":"bullish_shift_candidate"}),\
              patch("src.okx_entry_evidence_gate_v1.fvg_zones",return_value=[poi]):
@@ -144,8 +144,8 @@ class EntryEvidenceGateTests(unittest.TestCase):
         self.assertFalse(any(z["kind"]=="FVG" for z in zones))
     def test_duplicate_zones_one_directional_entry(self):
         snap=fixture()
-        pois=[{"direction":"long","low":99,"high":101,"formed":ENTRY_OPEN-20000},
-              {"direction":"long","low":99.5,"high":101,"formed":ENTRY_OPEN-21000}]
+        pois=[{"direction":"long","low":98,"high":101,"formed":(ENTRY_OPEN-20000)//3600*3600},
+              {"direction":"long","low":98.5,"high":101,"formed":(ENTRY_OPEN-21000)//3600*3600}]
         with patch("src.okx_entry_evidence_gate_v1.scan_qm",return_value=qm()),\
              patch("src.okx_entry_evidence_gate_v1.chronological_break",return_value={"kind":"bullish_shift_candidate"}),\
              patch("src.okx_entry_evidence_gate_v1.fvg_zones",return_value=pois):
