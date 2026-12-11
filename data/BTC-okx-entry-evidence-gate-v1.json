@@ -1,17 +1,39 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-11T12:41:22.415150+00:00",
+  "generated_at_utc": "2026-12-11T12:46:25.010152+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "candidates_evaluated": 0,
-  "structural_research": [],
+  "structural_research": [
+    {
+      "direction": "short",
+      "entry_close_utc": 1796993100,
+      "htf": "1h",
+      "poi_kind": "FVG",
+      "poi_low": 46842.0,
+      "poi_high": 46976.7,
+      "poi_formed": 1796958000,
+      "poi_available_at": 1796961600,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1796993100,
+      "neckline": 46673.8,
+      "qm_head": 1796987700,
+      "episode_id": "short:m15:1796993100",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "entry_inside_opposing_poi",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    }
+  ],
   "reasons": [
     "no_same_bar_independently_corroborated_okx_tv_alert"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1796992800,
+    "latest_m5_close_s": 1796993100,
     "matching_tv_events": 0,
     "qm_patterns": 8,
     "direction_matched_qm": 0,
@@ -24,7 +46,7 @@
     "valid_stop": 0,
     "target_matches": 0,
     "net_rr_matches": 0,
-    "m15_candidates": 0
+    "m15_candidates": 1
   },
   "policy": {
     "risk_fraction_cap": 0.01,
@@ -38,10 +60,42 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
-    ],
-    "shifts": []
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "short",
+        "shoulder": 47088.0,
+        "neckline": 46673.8,
+        "head": 47131.1,
+        "shoulder_open": 1796983200,
+        "head_open": 1796987700,
+        "shift_close": 1796993100,
+        "status": "setup_observed",
+        "reasons": [
+          "entry_inside_opposing_poi"
+        ],
+        "poi_matches": [
+          {
+            "htf": "1h",
+            "direction": "short",
+            "low": 46842.0,
+            "high": 46976.7,
+            "formed": 1796958000,
+            "kind": "FVG",
+            "available_at": 1796961600
+          },
+          {
+            "htf": "1h",
+            "direction": "short",
+            "kind": "OB",
+            "low": 46438.2,
+            "high": 46931.1,
+            "formed": 1796968800,
+            "available_at": 1796976000
+          }
+        ]
+      }
+    ]
   },
   "new_paper_entries": 0,
   "structural_research_status": "shadow_only_not_signal_not_outcome_journal",
