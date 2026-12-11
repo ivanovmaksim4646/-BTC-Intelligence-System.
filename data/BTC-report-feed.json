@@ -1,6 +1,6 @@
 {
   "backup_market_context": {
-    "generated_at_utc": "2026-12-11T07:55:34.924491+00:00",
+    "generated_at_utc": "2026-12-11T07:59:01.110742+00:00",
     "liquidation_heatmap": null,
     "policy": "Independent market context only; no cross-venue substitution or aggregation.",
     "sources": {
@@ -43,41 +43,72 @@
         }
       },
       "Binance USD-M BTCUSDT": {
-        "endpoint": "https://fapi.binance.com/fapi/v1/klines",
-        "error_type": "HTTPError",
-        "failure_category": "restricted_or_forbidden",
-        "http_status": 451,
-        "status": "unavailable"
+        "classification": "exchange_kline_taker_buy_base_volume_not_trade_sequence",
+        "status": "observed",
+        "windows": {
+          "H1": {
+            "coverage": "exchange_closed_kline_taker_volume",
+            "delta_btc": -1114.4579999999996,
+            "end_ms": 1796975700000,
+            "pressure": -0.09307998365004547,
+            "start_ms": 1796972100000,
+            "volume_btc": 11973.122
+          },
+          "H4": {
+            "coverage": "exchange_closed_kline_taker_volume",
+            "delta_btc": 812.5470000000004,
+            "end_ms": 1796975700000,
+            "pressure": 0.024943037235421496,
+            "start_ms": 1796961300000,
+            "volume_btc": 32576.105
+          },
+          "M15": {
+            "coverage": "exchange_closed_kline_taker_volume",
+            "delta_btc": -886.2819999999998,
+            "end_ms": 1796975700000,
+            "pressure": -0.12605308303686147,
+            "start_ms": 1796974800000,
+            "volume_btc": 7031.022
+          },
+          "M5": {
+            "coverage": "exchange_closed_kline_taker_volume",
+            "delta_btc": -111.29100000000017,
+            "end_ms": 1796975700000,
+            "pressure": -0.04735204904588336,
+            "start_ms": 1796975400000,
+            "volume_btc": 2350.289
+          }
+        }
       },
       "Bitget Spot BTCUSDT": {
         "ask_levels": [
           {
-            "price_usdt": 46291.91,
-            "size_btc": 5.998132
+            "price_usdt": 46260.29,
+            "size_btc": 0.677333
           },
           {
-            "price_usdt": 46305.26,
-            "size_btc": 5.272551
+            "price_usdt": 46264.99,
+            "size_btc": 0.677333
           },
           {
-            "price_usdt": 46294.18,
-            "size_btc": 4.788831
+            "price_usdt": 46260.85,
+            "size_btc": 0.576218
           }
         ],
-        "best_ask": 46283.49,
-        "best_bid": 46283.48,
+        "best_ask": 46250.01,
+        "best_bid": 46250.0,
         "bid_levels": [
           {
-            "price_usdt": 46259.99,
-            "size_btc": 5.944815
+            "price_usdt": 46238.55,
+            "size_btc": 4.072248
           },
           {
-            "price_usdt": 46268.78,
-            "size_btc": 4.974233
+            "price_usdt": 46238.56,
+            "size_btc": 1.233215
           },
           {
-            "price_usdt": 46260.0,
-            "size_btc": 1.774527
+            "price_usdt": 46240.38,
+            "size_btc": 0.677066
           }
         ],
         "classification": "resting_orders_not_liquidations",
@@ -86,37 +117,37 @@
           "bid": 50
         },
         "status": "snapshot_only",
-        "timestamp_ms": 1796975734655
+        "timestamp_ms": 1796975940335
       },
       "Bitget USDT Futures BTCUSDT": {
         "ask_levels": [
           {
-            "price_usdt": 46260.6,
-            "size_btc": 1.501
+            "price_usdt": 46220.3,
+            "size_btc": 1.6736
           },
           {
-            "price_usdt": 46264.4,
-            "size_btc": 1.3829
+            "price_usdt": 46227.4,
+            "size_btc": 1.3809
           },
           {
-            "price_usdt": 46266.2,
-            "size_btc": 1.3297
+            "price_usdt": 46223.7,
+            "size_btc": 1.1989
           }
         ],
-        "best_ask": 46253.9,
-        "best_bid": 46253.8,
+        "best_ask": 46220.3,
+        "best_bid": 46220.2,
         "bid_levels": [
           {
-            "price_usdt": 46253.8,
-            "size_btc": 4.2519
+            "price_usdt": 46216.3,
+            "size_btc": 1.7449
           },
           {
-            "price_usdt": 46245.6,
-            "size_btc": 1.532
+            "price_usdt": 46211.3,
+            "size_btc": 1.6454
           },
           {
-            "price_usdt": 46248.5,
-            "size_btc": 1.4672
+            "price_usdt": 46209.6,
+            "size_btc": 1.5689
           }
         ],
         "classification": "resting_orders_not_liquidations",
@@ -125,29 +156,93 @@
           "bid": 50
         },
         "status": "snapshot_only",
-        "timestamp_ms": 1796975734655
+        "timestamp_ms": 1796975940340
       },
       "Bybit Linear BTCUSDT": {
-        "endpoint": "https://api.bybit.com/v5/market/orderbook",
-        "error_type": "HTTPError",
-        "failure_category": "restricted_or_forbidden",
-        "http_status": 403,
-        "status": "unavailable"
+        "ask_levels": [
+          {
+            "price_usdt": 46207.7,
+            "size_btc": 5.948
+          },
+          {
+            "price_usdt": 46215.2,
+            "size_btc": 1.264
+          },
+          {
+            "price_usdt": 46212.4,
+            "size_btc": 1.152
+          }
+        ],
+        "best_ask": 46207.7,
+        "best_bid": 46207.6,
+        "bid_levels": [
+          {
+            "price_usdt": 46200.0,
+            "size_btc": 19.732
+          },
+          {
+            "price_usdt": 46200.1,
+            "size_btc": 7.179
+          },
+          {
+            "price_usdt": 46200.4,
+            "size_btc": 1.786
+          }
+        ],
+        "classification": "resting_orders_not_liquidations",
+        "depth_levels": {
+          "ask": 50,
+          "bid": 50
+        },
+        "status": "snapshot_only",
+        "timestamp_ms": 1796975940321
       },
       "Bybit Spot BTCUSDT": {
-        "endpoint": "https://api.bybit.com/v5/market/orderbook",
-        "error_type": "HTTPError",
-        "failure_category": "restricted_or_forbidden",
-        "http_status": 403,
-        "status": "unavailable"
+        "ask_levels": [
+          {
+            "price_usdt": 46265.5,
+            "size_btc": 1.335645
+          },
+          {
+            "price_usdt": 46244.0,
+            "size_btc": 0.643151
+          },
+          {
+            "price_usdt": 46265.4,
+            "size_btc": 0.409617
+          }
+        ],
+        "best_ask": 46244.0,
+        "best_bid": 46243.9,
+        "bid_levels": [
+          {
+            "price_usdt": 46226.5,
+            "size_btc": 0.702856
+          },
+          {
+            "price_usdt": 46226.8,
+            "size_btc": 0.275875
+          },
+          {
+            "price_usdt": 46226.7,
+            "size_btc": 0.254838
+          }
+        ],
+        "classification": "resting_orders_not_liquidations",
+        "depth_levels": {
+          "ask": 50,
+          "bid": 50
+        },
+        "status": "snapshot_only",
+        "timestamp_ms": 1796975940328
       }
     },
     "trade_signal": null
   },
   "basis": {
-    "mark_minus_index_usd": -5.82206108,
-    "percent": -0.012572965,
-    "source_time_utc": "2026-12-11T07:53:12.652Z"
+    "mark_minus_index_usd": -6.9649678,
+    "percent": -0.0150647089,
+    "source_time_utc": "2026-12-11T07:55:55.456Z"
   },
   "bitget_liquidations": {
     "amount_unit": null,
@@ -763,7 +858,7 @@
     "status": "observed_page"
   },
   "chart_snapshot": {
-    "collected_at_utc": "2026-12-11T07:55:30.569394+00:00",
+    "collected_at_utc": "2026-12-11T07:58:55.965021+00:00",
     "source": "OKX BTC-USDT-SWAP",
     "status": "verified_subset",
     "timeframes": {
@@ -2599,8 +2694,8 @@
       }
     }
   },
-  "collected_at_utc": "2026-12-11T07:53:11.733210Z",
-  "collection_age_seconds_at_generation": 143,
+  "collected_at_utc": "2026-12-11T07:55:54.629138Z",
+  "collection_age_seconds_at_generation": 185,
   "early_spot_watch": {
     "direction": null,
     "experimental": true,
@@ -2626,6 +2721,12 @@
         "end_utc": "2026-12-11T07:45:00Z",
         "pressure": -0.3495120825728556,
         "volume_btc": 34.67026808
+      },
+      "M5": {
+        "delta_btc": 2.7545540699999975,
+        "end_utc": "2026-12-11T07:55:00Z",
+        "pressure": 0.07862007646515881,
+        "volume_btc": 35.03626801
       }
     }
   },
@@ -2753,15 +2854,15 @@
     "absolute": -0.0807072081887656,
     "relative_hourly": -1.724341666667e-06,
     "relative_percent_hourly": -0.0001724341666667,
-    "source_time_utc": "2026-12-11T07:53:12.652Z"
+    "source_time_utc": "2026-12-11T07:55:55.456Z"
   },
   "futures_report_sources": {
     "policy": "OKX preferred; Kraken independent fallback for reports only. Rolling and aligned windows may differ.",
-    "status": "partial",
+    "status": "all_timeframes_available",
     "trade_signal": null,
     "windows": {
       "H1": {
-        "preferred": "Kraken",
+        "preferred": "OKX",
         "sources": {
           "Kraken": {
             "coverage": "collector_complete",
@@ -2771,11 +2872,20 @@
             "start_ms": 1796968800000,
             "volume_btc": 151.0934,
             "window_type": "clock_aligned"
+          },
+          "OKX": {
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "delta_btc": -1004.0688,
+            "end_ms": 1796975700000,
+            "instrument": "BTC-USDT-SWAP",
+            "start_ms": 1796972100000,
+            "volume_btc": 8111.8038,
+            "window_type": "rolling"
           }
         }
       },
       "H4": {
-        "preferred": "Kraken",
+        "preferred": "OKX",
         "sources": {
           "Kraken": {
             "coverage": "collector_complete",
@@ -2785,11 +2895,20 @@
             "start_ms": 1796947200000,
             "volume_btc": 2173.7708,
             "window_type": "clock_aligned"
+          },
+          "OKX": {
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "delta_btc": -824.8488,
+            "end_ms": 1796975700000,
+            "instrument": "BTC-USDT-SWAP",
+            "start_ms": 1796961300000,
+            "volume_btc": 19758.2108,
+            "window_type": "rolling"
           }
         }
       },
       "M15": {
-        "preferred": "Kraken",
+        "preferred": "OKX",
         "sources": {
           "Kraken": {
             "coverage": "collector_complete",
@@ -2799,16 +2918,44 @@
             "start_ms": 1796974200000,
             "volume_btc": 64.8268,
             "window_type": "clock_aligned"
+          },
+          "OKX": {
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "delta_btc": -675.8288,
+            "end_ms": 1796975700000,
+            "instrument": "BTC-USDT-SWAP",
+            "start_ms": 1796974800000,
+            "volume_btc": 4615.3482,
+            "window_type": "rolling"
           }
         }
       },
       "M5": {
-        "preferred": null,
-        "sources": {}
+        "preferred": "OKX",
+        "sources": {
+          "Kraken": {
+            "coverage": "collector_complete",
+            "delta_btc": -21.9016,
+            "end_ms": 1796975700000,
+            "instrument": "PF_XBTUSD",
+            "start_ms": 1796975400000,
+            "volume_btc": 58.388,
+            "window_type": "clock_aligned"
+          },
+          "OKX": {
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "delta_btc": -149.466,
+            "end_ms": 1796975700000,
+            "instrument": "BTC-USDT-SWAP",
+            "start_ms": 1796975400000,
+            "volume_btc": 1665.2018,
+            "window_type": "rolling"
+          }
+        }
       }
     }
   },
-  "generated_at_utc": "2026-12-11T07:55:34.331769Z",
+  "generated_at_utc": "2026-12-11T07:59:00.015566Z",
   "max_allowed_age_seconds": 900,
   "notes": [
     "Age must be recomputed at report-reading time using collected_at_utc.",
@@ -2818,67 +2965,108 @@
   ],
   "okx_confluence": {
     "data": {
-      "conflicts": [],
+      "conflicts": [
+        "spot_futures_disagree_5m",
+        "spot_futures_disagree_15m",
+        "spot_futures_disagree_1h",
+        "spot_futures_disagree_4h"
+      ],
       "derivatives": {
         "funding": {
           "next_funding_time_ms": 1797004800000,
           "not_realized_funding": true,
-          "rate_fraction": -1.05370773546e-05,
-          "rate_percent": -0.0010537,
+          "rate_fraction": -1.26426237234e-05,
+          "rate_percent": -0.0012643,
           "status": "quoted_rate_snapshot"
         },
         "mark_index": {
-          "index_price": 46270.8,
-          "index_timestamp_ms": 1796975732100,
-          "mark_minus_index_usdt": -30.7,
-          "mark_price": 46240.1,
-          "mark_timestamp_ms": 1796975732814,
-          "premium_bps": -6.634854,
+          "index_price": 46250.1,
+          "index_timestamp_ms": 1796975938753,
+          "mark_minus_index_usdt": -35.0,
+          "mark_price": 46215.1,
+          "mark_timestamp_ms": 1796975938723,
+          "premium_bps": -7.567551,
           "status": "two_recent_public_snapshots",
           "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
         },
         "oi_change": {
-          "current_timestamp_ms": 1796975732101,
-          "delta_btc": 8.5029,
-          "delta_percent": 0.02778,
-          "elapsed_seconds": 163.73,
+          "current_timestamp_ms": 1796975937838,
+          "delta_btc": 30.6459,
+          "delta_percent": 0.10011,
+          "elapsed_seconds": 205.737,
           "limitation": "not_continuous_intraperiod_OI",
-          "previous_timestamp_ms": 1796975568371,
+          "previous_timestamp_ms": 1796975732101,
           "status": "two_verified_snapshots"
         }
       },
       "flow": {
         "15m": {
-          "futures": null,
-          "spot": null
+          "futures": {
+            "delta_btc": "-675.8288",
+            "direction": "short",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "4615.3482"
+          },
+          "spot": {
+            "delta_btc": "22.82227567",
+            "direction": "long",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "393.13808929"
+          }
         },
         "1h": {
-          "futures": null,
-          "spot": null
+          "futures": {
+            "delta_btc": "-1004.0688",
+            "direction": "short",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "8111.8038"
+          },
+          "spot": {
+            "delta_btc": "69.53549583",
+            "direction": "long",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "654.29807253"
+          }
         },
         "4h": {
-          "futures": null,
-          "spot": null
+          "futures": {
+            "delta_btc": "-824.8488",
+            "direction": "short",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "19758.2108"
+          },
+          "spot": {
+            "delta_btc": "113.98734490",
+            "direction": "long",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "1405.52445888"
+          }
         },
         "5m": {
-          "futures": null,
-          "spot": null
+          "futures": {
+            "delta_btc": "-149.4660",
+            "direction": "short",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "1665.2018"
+          },
+          "spot": {
+            "delta_btc": "17.30242715",
+            "direction": "long",
+            "quality": "volume_reconciled_not_sequence_certified",
+            "volume_btc": "117.30881537"
+          }
         }
       },
-      "generated_at_utc": "2026-12-11T07:55:34.234844+00:00",
+      "generated_at_utc": "2026-12-11T07:58:59.957340+00:00",
       "liquidity": {
         "interpretation": "cancellable_resting_orders_not_directional_vote",
-        "resting_side": "bid_heavier",
-        "timestamp_ms": 1796975732553
+        "resting_side": "balanced",
+        "timestamp_ms": 1796975938353
       },
       "m5_close_s": 1796975700,
       "missing": [
         "macro",
-        "liquidation_heatmap",
-        "reconciled_flow_5m",
-        "reconciled_flow_15m",
-        "reconciled_flow_1h",
-        "reconciled_flow_4h"
+        "liquidation_heatmap"
       ],
       "paper_candidates_count": 0,
       "source": "OKX BTC-USDT-SWAP",
@@ -2896,82 +3084,82 @@
   },
   "okx_reconciled_flow": {
     "classification": "volume_reconciled_rest_research_only",
-    "end_ms": 1796975400000,
+    "end_ms": 1796975700000,
     "futures_backfill": {
       "error": null,
-      "reason": null,
-      "target_end_ms": null,
-      "volume_reconciled": null
+      "reason": "exact_native_candle_volume_match",
+      "target_end_ms": 1796975400000,
+      "volume_reconciled": true
     },
-    "history_count": 3513,
+    "history_count": 3516,
     "instruments": {
       "BTC-USDT": {
         "classification": "volume_reconciled_not_sequence_certified",
         "complete_cvd_btc": null,
-        "consecutive_m5": 494,
+        "consecutive_m5": 495,
         "rolling_windows": {
           "15m": {
-            "buy_volume_btc": "188.30328000",
+            "buy_volume_btc": "207.98018248",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
             "coverage": "volume_reconciled_not_sequence_certified",
-            "cvd_change_btc_reconciled": "18.71103304",
-            "delta_btc_reconciled": "18.71103304",
-            "end_ms": 1796975400000,
+            "cvd_change_btc_reconciled": "22.82227567",
+            "delta_btc_reconciled": "22.82227567",
+            "end_ms": 1796975700000,
             "price_delta_divergence_candidate": true,
             "reconciled_m5": 3,
             "required_m5": 3,
-            "sell_volume_btc": "169.59224696",
-            "start_ms": 1796974500000,
-            "volume_btc_reconciled": "357.89552696"
+            "sell_volume_btc": "185.15790681",
+            "start_ms": 1796974800000,
+            "volume_btc_reconciled": "393.13808929"
           },
           "1h": {
-            "buy_volume_btc": "297.73345516",
+            "buy_volume_btc": "361.91678418",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
             "coverage": "volume_reconciled_not_sequence_certified",
-            "cvd_change_btc_reconciled": "51.37394897",
-            "delta_btc_reconciled": "51.37394897",
-            "end_ms": 1796975400000,
+            "cvd_change_btc_reconciled": "69.53549583",
+            "delta_btc_reconciled": "69.53549583",
+            "end_ms": 1796975700000,
             "price_delta_divergence_candidate": true,
             "reconciled_m5": 12,
             "required_m5": 12,
-            "sell_volume_btc": "246.35950619",
-            "start_ms": 1796971800000,
-            "volume_btc_reconciled": "544.09296135"
+            "sell_volume_btc": "292.38128835",
+            "start_ms": 1796972100000,
+            "volume_btc_reconciled": "654.29807253"
           },
           "4h": {
-            "buy_volume_btc": "703.48438600",
+            "buy_volume_btc": "759.75590189",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
             "coverage": "volume_reconciled_not_sequence_certified",
-            "cvd_change_btc_reconciled": "88.49227433",
-            "delta_btc_reconciled": "88.49227433",
-            "end_ms": 1796975400000,
+            "cvd_change_btc_reconciled": "113.98734490",
+            "delta_btc_reconciled": "113.98734490",
+            "end_ms": 1796975700000,
             "price_delta_divergence_candidate": true,
             "reconciled_m5": 48,
             "required_m5": 48,
-            "sell_volume_btc": "614.99211167",
-            "start_ms": 1796961000000,
-            "volume_btc_reconciled": "1318.47649767"
+            "sell_volume_btc": "645.76855699",
+            "start_ms": 1796961300000,
+            "volume_btc_reconciled": "1405.52445888"
           },
           "5m": {
-            "buy_volume_btc": "69.02444370",
+            "buy_volume_btc": "67.30562126",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
             "coverage": "volume_reconciled_not_sequence_certified",
-            "cvd_change_btc_reconciled": "-42.40081267",
-            "delta_btc_reconciled": "-42.40081267",
-            "end_ms": 1796975400000,
-            "price_delta_divergence_candidate": false,
+            "cvd_change_btc_reconciled": "17.30242715",
+            "delta_btc_reconciled": "17.30242715",
+            "end_ms": 1796975700000,
+            "price_delta_divergence_candidate": true,
             "reconciled_m5": 1,
             "required_m5": 1,
-            "sell_volume_btc": "111.42525637",
-            "start_ms": 1796975100000,
-            "volume_btc_reconciled": "180.44970007"
+            "sell_volume_btc": "50.00319411",
+            "start_ms": 1796975400000,
+            "volume_btc_reconciled": "117.30881537"
           }
         },
-        "segment_cvd_btc_reconciled": "862.30596710",
+        "segment_cvd_btc_reconciled": "879.60839425",
         "segment_start_ms": 1796827200000,
         "sessions": {
           "Asia_window": {
@@ -3006,71 +3194,71 @@
       "BTC-USDT-SWAP": {
         "classification": "volume_reconciled_not_sequence_certified",
         "complete_cvd_btc": null,
-        "consecutive_m5": 0,
+        "consecutive_m5": 219,
         "rolling_windows": {
           "15m": {
-            "buy_volume_btc": null,
+            "buy_volume_btc": "1969.7597",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
-            "coverage": "missing_or_unreconciled_m5",
-            "cvd_change_btc_reconciled": null,
-            "delta_btc_reconciled": null,
-            "end_ms": 1796975400000,
-            "price_delta_divergence_candidate": null,
-            "reconciled_m5": 2,
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "cvd_change_btc_reconciled": "-675.8288",
+            "delta_btc_reconciled": "-675.8288",
+            "end_ms": 1796975700000,
+            "price_delta_divergence_candidate": false,
+            "reconciled_m5": 3,
             "required_m5": 3,
-            "sell_volume_btc": null,
-            "start_ms": 1796974500000,
-            "volume_btc_reconciled": null
+            "sell_volume_btc": "2645.5885",
+            "start_ms": 1796974800000,
+            "volume_btc_reconciled": "4615.3482"
           },
           "1h": {
-            "buy_volume_btc": null,
+            "buy_volume_btc": "3553.8675",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
-            "coverage": "missing_or_unreconciled_m5",
-            "cvd_change_btc_reconciled": null,
-            "delta_btc_reconciled": null,
-            "end_ms": 1796975400000,
-            "price_delta_divergence_candidate": null,
-            "reconciled_m5": 11,
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "cvd_change_btc_reconciled": "-1004.0688",
+            "delta_btc_reconciled": "-1004.0688",
+            "end_ms": 1796975700000,
+            "price_delta_divergence_candidate": false,
+            "reconciled_m5": 12,
             "required_m5": 12,
-            "sell_volume_btc": null,
-            "start_ms": 1796971800000,
-            "volume_btc_reconciled": null
+            "sell_volume_btc": "4557.9363",
+            "start_ms": 1796972100000,
+            "volume_btc_reconciled": "8111.8038"
           },
           "4h": {
-            "buy_volume_btc": null,
+            "buy_volume_btc": "9466.6810",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
-            "coverage": "missing_or_unreconciled_m5",
-            "cvd_change_btc_reconciled": null,
-            "delta_btc_reconciled": null,
-            "end_ms": 1796975400000,
-            "price_delta_divergence_candidate": null,
-            "reconciled_m5": 47,
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "cvd_change_btc_reconciled": "-824.8488",
+            "delta_btc_reconciled": "-824.8488",
+            "end_ms": 1796975700000,
+            "price_delta_divergence_candidate": false,
+            "reconciled_m5": 48,
             "required_m5": 48,
-            "sell_volume_btc": null,
-            "start_ms": 1796961000000,
-            "volume_btc_reconciled": null
+            "sell_volume_btc": "10291.5298",
+            "start_ms": 1796961300000,
+            "volume_btc_reconciled": "19758.2108"
           },
           "5m": {
-            "buy_volume_btc": null,
+            "buy_volume_btc": "757.8679",
             "complete_cvd_btc": null,
             "complete_delta_btc": null,
-            "coverage": "missing_or_unreconciled_m5",
-            "cvd_change_btc_reconciled": null,
-            "delta_btc_reconciled": null,
-            "end_ms": 1796975400000,
-            "price_delta_divergence_candidate": null,
-            "reconciled_m5": 0,
+            "coverage": "volume_reconciled_not_sequence_certified",
+            "cvd_change_btc_reconciled": "-149.4660",
+            "delta_btc_reconciled": "-149.4660",
+            "end_ms": 1796975700000,
+            "price_delta_divergence_candidate": false,
+            "reconciled_m5": 1,
             "required_m5": 1,
-            "sell_volume_btc": null,
-            "start_ms": 1796975100000,
-            "volume_btc_reconciled": null
+            "sell_volume_btc": "907.3339",
+            "start_ms": 1796975400000,
+            "volume_btc_reconciled": "1665.2018"
           }
         },
-        "segment_cvd_btc_reconciled": null,
-        "segment_start_ms": null,
+        "segment_cvd_btc_reconciled": "-2951.2550",
+        "segment_start_ms": 1796910000000,
         "sessions": {
           "Asia_window": {
             "end_ms": 1796972400000,
@@ -3104,90 +3292,72 @@
     },
     "pagination_checkpoints": {
       "BTC-USDT": {},
-      "BTC-USDT-SWAP": {
-        "1796975400000": {
-          "buy": "61332.44",
-          "cursor": 3272267831,
-          "end_ms": 1796975400000,
-          "in_window_trades": 49612,
-          "instrument": "BTC-USDT-SWAP",
-          "newest_ms": 1796975400952,
-          "oldest_ms": 1796975223557,
-          "pages": 500,
-          "records": 50000,
-          "sell": "98196.34"
-        }
-      }
+      "BTC-USDT-SWAP": {}
     },
     "results": [
       {
         "both_time_boundaries_observed": true,
-        "candle_volume_native": "180.44970007",
+        "candle_volume_native": "117.30881537",
         "checkpoint": null,
-        "close_usdt": "46318.6",
+        "close_usdt": "46285.2",
         "complete_cvd_btc": null,
         "complete_delta_btc": null,
         "completeness_verified": false,
-        "delta_btc_reconciled": "-42.40081267",
-        "elapsed_seconds": 22.77,
-        "end_ms": 1796975400000,
-        "in_window_trades": 8854,
+        "delta_btc_reconciled": "17.30242715",
+        "elapsed_seconds": 16.59,
+        "end_ms": 1796975700000,
+        "in_window_trades": 6256,
         "instrument": "BTC-USDT",
-        "newest_ms": 1796975400953,
-        "observed_buy_native": "69.02444370",
-        "observed_delta_native": "-42.40081267",
-        "observed_sell_native": "111.42525637",
-        "observed_volume_native": "180.44970007",
-        "oldest_ms": 1796975099015,
-        "open_usdt": "46522.7",
-        "pages": 89,
-        "quote_volume_usdt": "8377616.71795871",
+        "newest_ms": 1796975700389,
+        "observed_buy_native": "67.30562126",
+        "observed_delta_native": "17.30242715",
+        "observed_sell_native": "50.00319411",
+        "observed_volume_native": "117.30881537",
+        "oldest_ms": 1796975394381,
+        "open_usdt": "46318.6",
+        "pages": 63,
+        "quote_volume_usdt": "5428071.975534831",
         "reason": "start_crossed",
         "reconciliation_reason": "exact_native_candle_volume_match",
-        "records": 8900,
-        "start_ms": 1796975100000,
-        "trade_page_requests": 89,
+        "records": 6300,
+        "start_ms": 1796975400000,
+        "trade_page_requests": 63,
         "unit": "BTC",
-        "volume_btc_reconciled": "180.44970007",
+        "volume_btc_reconciled": "117.30881537",
         "volume_difference_native": "0E-8",
         "volume_reconciled": true
       },
       {
-        "both_time_boundaries_observed": false,
-        "checkpoint": {
-          "buy": "61332.44",
-          "cursor": 3272267831,
-          "end_ms": 1796975400000,
-          "in_window_trades": 49612,
-          "instrument": "BTC-USDT-SWAP",
-          "newest_ms": 1796975400952,
-          "oldest_ms": 1796975223557,
-          "pages": 500,
-          "records": 50000,
-          "sell": "98196.34"
-        },
+        "both_time_boundaries_observed": true,
+        "candle_volume_native": "166520.18",
+        "checkpoint": null,
+        "close_usdt": "46250.6",
         "complete_cvd_btc": null,
         "complete_delta_btc": null,
         "completeness_verified": false,
-        "delta_btc_reconciled": null,
-        "elapsed_seconds": 126.65,
-        "end_ms": 1796975400000,
-        "in_window_trades": 49612,
+        "delta_btc_reconciled": "-149.4660",
+        "elapsed_seconds": 124.63,
+        "end_ms": 1796975700000,
+        "in_window_trades": 48630,
         "instrument": "BTC-USDT-SWAP",
-        "newest_ms": 1796975400952,
-        "observed_buy_native": "61332.44",
-        "observed_delta_native": "-36863.90",
-        "observed_sell_native": "98196.34",
-        "oldest_ms": 1796975223557,
-        "pages": 500,
-        "reason": "page_budget",
-        "reconciliation_reason": "incomplete_boundaries",
-        "records": 50000,
-        "start_ms": 1796975100000,
-        "trade_page_requests": 500,
+        "newest_ms": 1796975700998,
+        "observed_buy_native": "75786.79",
+        "observed_delta_native": "-14946.60",
+        "observed_sell_native": "90733.39",
+        "observed_volume_native": "166520.18",
+        "oldest_ms": 1796975399087,
+        "open_usdt": "46289.7",
+        "pages": 489,
+        "quote_volume_usdt": "76985904.88973",
+        "reason": "start_crossed",
+        "reconciliation_reason": "exact_native_candle_volume_match",
+        "records": 48900,
+        "start_ms": 1796975400000,
+        "trade_page_requests": 489,
         "unit": "contracts",
-        "volume_btc_reconciled": null,
-        "volume_reconciled": false
+        "volume_btc_reconciled": "1665.2018",
+        "volume_difference_native": "0.00",
+        "volume_reconciled": true
       }
     ],
     "spot_backfill": {
@@ -3199,40 +3369,69 @@
     "trade_signal": null
   },
   "okx_spot_persistence": {
+    "blocks": [
+      {
+        "delta_btc": 3.909337559999999,
+        "end_ms": 1796973000000,
+        "pressure": 0.07580538397826715,
+        "price_return": -0.0010580091935878944
+      },
+      {
+        "delta_btc": 11.90501759,
+        "end_ms": 1796973900000,
+        "pressure": 0.347408950094547,
+        "price_return": 0.0012769564873873485
+      },
+      {
+        "delta_btc": 30.89886501,
+        "end_ms": 1796974800000,
+        "pressure": 0.17624141406296867,
+        "price_return": -0.00523779057368301
+      },
+      {
+        "delta_btc": 22.822275669999996,
+        "end_ms": 1796975700000,
+        "pressure": 0.058051550566409364,
+        "price_return": -0.007713581305606287
+      }
+    ],
+    "coverage": "volume_reconciled_not_sequence_certified",
+    "direction": null,
+    "end_ms": 1796975700000,
     "experimental": true,
     "source": "OKX BTC-USDT",
-    "status": "unavailable",
+    "status": "observed",
     "trade_signal": null
   },
   "okx_visible_liquidity": {
     "ask_levels": [
       {
-        "price_usdt": 46250.0,
-        "size_btc": 2.1771
+        "price_usdt": 46214.1,
+        "size_btc": 4.7054
       },
       {
-        "price_usdt": 46247.7,
-        "size_btc": 2.02
+        "price_usdt": 46221.5,
+        "size_btc": 0.3264
       },
       {
-        "price_usdt": 46250.7,
-        "size_btc": 1.2151
+        "price_usdt": 46217.0,
+        "size_btc": 0.1264
       }
     ],
-    "best_ask": 46247.7,
-    "best_bid": 46247.6,
+    "best_ask": 46214.1,
+    "best_bid": 46214.0,
     "bid_levels": [
       {
-        "price_usdt": 46247.6,
-        "size_btc": 4.5046
+        "price_usdt": 46214.0,
+        "size_btc": 2.7378
       },
       {
-        "price_usdt": 46241.3,
-        "size_btc": 2.2614
+        "price_usdt": 46208.0,
+        "size_btc": 2.2347
       },
       {
-        "price_usdt": 46241.4,
-        "size_btc": 1.9109
+        "price_usdt": 46208.1,
+        "size_btc": 0.758
       }
     ],
     "depth_levels": {
@@ -3244,7 +3443,7 @@
     "persistence": null,
     "source": "OKX BTC-USDT-SWAP",
     "status": "snapshot_only",
-    "timestamp_ms": 1796975732553
+    "timestamp_ms": 1796975938353
   },
   "open_interest": {
     "change": {
@@ -3253,9 +3452,9 @@
       "M15": 7.723,
       "M5": 0.0
     },
-    "source_time_utc": "2026-12-11T07:53:12.652Z",
+    "source_time_utc": "2026-12-11T07:55:55.456Z",
     "unit": "BTC-equivalent contracts",
-    "value": 2932.8083
+    "value": 2894.5839
   },
   "order_flow": {
     "H1": {
@@ -3299,19 +3498,19 @@
         "futures": "complete",
         "spot": "complete"
       },
-      "futures_delta": -33.795,
-      "futures_volume": 76.7136,
-      "observation": "both_aggressive_sell",
-      "spot_delta": -14.36398741,
-      "spot_volume": 51.51245321,
-      "window_end_utc": "2026-12-11T07:50:00Z"
+      "futures_delta": -21.9016,
+      "futures_volume": 58.388,
+      "observation": "mixed_or_neutral",
+      "spot_delta": 2.75455407,
+      "spot_volume": 35.03626801,
+      "window_end_utc": "2026-12-11T07:55:00Z"
     }
   },
   "reasons": [],
   "report_data_status": "ready",
   "report_structure": {
     "classification": "advisory_only_not_trade_signal",
-    "collected_at_utc": "2026-12-11T07:55:30.569394+00:00",
+    "collected_at_utc": "2026-12-11T07:58:55.965021+00:00",
     "frames": {
       "15m": {
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift",
@@ -3909,176 +4108,176 @@
     "futures": {
       "asks": [
         {
-          "price_usd": 46531.0,
-          "size": 60.8048
+          "price_usd": 46519.0,
+          "size": 60.0047
         },
         {
-          "price_usd": 46430.0,
-          "size": 60.7867
+          "price_usd": 46345.0,
+          "size": 52.4971
         },
         {
-          "price_usd": 46585.0,
-          "size": 59.5677
+          "price_usd": 46415.0,
+          "size": 50.033
         },
         {
-          "price_usd": 46390.0,
-          "size": 35.8147
+          "price_usd": 46326.0,
+          "size": 35.576
         },
         {
           "price_usd": 46562.0,
-          "size": 31.9847
+          "size": 32.7444
         },
         {
-          "price_usd": 47220.0,
-          "size": 30.0
+          "price_usd": 46443.0,
+          "size": 29.9449
         },
         {
           "price_usd": 46469.0,
-          "size": 29.9138
+          "size": 20.9467
         },
         {
-          "price_usd": 46541.0,
-          "size": 20.2734
-        },
-        {
-          "price_usd": 46332.0,
-          "size": 20.1321
+          "price_usd": 46350.0,
+          "size": 20.7257
         },
         {
           "price_usd": 46823.0,
           "size": 18.6088
+        },
+        {
+          "price_usd": 46276.0,
+          "size": 17.9528
         }
       ],
       "bids": [
         {
-          "price_usd": 46180.0,
-          "size": 43.9671
+          "price_usd": 45967.0,
+          "size": 57.8278
         },
         {
-          "price_usd": 46128.0,
-          "size": 42.9321
+          "price_usd": 46057.0,
+          "size": 52.0661
         },
         {
-          "price_usd": 46077.0,
-          "size": 41.7177
-        },
-        {
-          "price_usd": 46002.0,
-          "size": 35.7169
+          "price_usd": 46106.0,
+          "size": 43.6378
         },
         {
           "price_usd": 45925.0,
           "size": 31.9779
         },
         {
-          "price_usd": 46182.0,
-          "size": 31.2004
+          "price_usd": 45991.0,
+          "size": 29.9488
         },
         {
-          "price_usd": 46181.0,
-          "size": 30.3781
+          "price_usd": 46125.0,
+          "size": 28.7031
         },
         {
-          "price_usd": 46132.0,
-          "size": 29.9338
+          "price_usd": 46143.0,
+          "size": 26.5812
         },
         {
-          "price_usd": 46162.0,
-          "size": 26.3421
+          "price_usd": 45929.0,
+          "size": 20.2901
         },
         {
-          "price_usd": 46113.0,
-          "size": 20.6781
+          "price_usd": 46200.0,
+          "size": 19.4059
+        },
+        {
+          "price_usd": 45630.0,
+          "size": 18.5809
         }
       ],
       "unit": "BTC-equivalent contracts",
       "venue": "Kraken Futures"
     },
     "limitation": "Resting orders, not executed volume or liquidation heatmap.",
-    "snapshot_time_utc": "2026-12-11T07:53:11.733210Z",
+    "snapshot_time_utc": "2026-12-11T07:55:54.629138Z",
     "spot": {
       "asks": [
         {
-          "price_usd": 46378.4,
-          "size": 16.172
-        },
-        {
-          "price_usd": 46332.7,
+          "price_usd": 46269.6,
           "size": 15.0
         },
         {
-          "price_usd": 46400.0,
-          "size": 9.684
+          "price_usd": 46285.4,
+          "size": 9.777
         },
         {
-          "price_usd": 46353.2,
-          "size": 8.925
+          "price_usd": 46266.6,
+          "size": 8.217
         },
         {
-          "price_usd": 46367.4,
-          "size": 8.224
+          "price_usd": 46273.6,
+          "size": 8.027
         },
         {
-          "price_usd": 46346.0,
-          "size": 8.059
+          "price_usd": 46299.7,
+          "size": 7.895
         },
         {
-          "price_usd": 46358.7,
-          "size": 7.994
+          "price_usd": 46249.8,
+          "size": 7.656
         },
         {
-          "price_usd": 46322.9,
-          "size": 7.919
+          "price_usd": 46258.8,
+          "size": 7.654
         },
         {
-          "price_usd": 46329.4,
-          "size": 7.914
+          "price_usd": 46285.5,
+          "size": 7.603
         },
         {
-          "price_usd": 46387.3,
-          "size": 7.669
+          "price_usd": 46286.8,
+          "size": 7.371
+        },
+        {
+          "price_usd": 46293.1,
+          "size": 7.37
         }
       ],
       "bids": [
         {
-          "price_usd": 46250.4,
+          "price_usd": 46187.4,
           "size": 15.0
         },
         {
-          "price_usd": 46265.4,
-          "size": 9.06
+          "price_usd": 46212.8,
+          "size": 8.349
         },
         {
-          "price_usd": 46252.2,
-          "size": 8.344
+          "price_usd": 46175.4,
+          "size": 8.118
         },
         {
-          "price_usd": 46258.9,
-          "size": 8.205
+          "price_usd": 46182.9,
+          "size": 7.684
         },
         {
-          "price_usd": 46275.0,
-          "size": 7.914
+          "price_usd": 46206.0,
+          "size": 7.398
         },
         {
-          "price_usd": 46281.5,
-          "size": 7.784
+          "price_usd": 46172.8,
+          "size": 7.093
         },
         {
-          "price_usd": 46245.6,
-          "size": 7.351
+          "price_usd": 46190.0,
+          "size": 7.056
         },
         {
-          "price_usd": 46235.2,
-          "size": 7.173
+          "price_usd": 46196.7,
+          "size": 7.055
         },
         {
-          "price_usd": 46233.2,
-          "size": 6.976
+          "price_usd": 46166.6,
+          "size": 5.697
         },
         {
-          "price_usd": 46250.5,
-          "size": 5.445
+          "price_usd": 46187.5,
+          "size": 4.478
         }
       ],
       "unit": "BTC",
@@ -4087,9 +4286,9 @@
     "status": "snapshot_only"
   },
   "scheduler": {
-    "event": "schedule",
-    "slot": "",
-    "source": "github"
+    "event": "workflow_dispatch",
+    "slot": "2026-12-11T07:55:00.000Z",
+    "source": "cloudflare"
   },
   "schema_version": "1.1",
   "signal_policy": "No confirmed trade entry. Do not synthesize directional probabilities, targets, SL or RR.",
@@ -5003,7 +5202,12 @@
       "status": "ok"
     },
     "M5": {
-      "events": [],
+      "events": [
+        {
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 46235.8
+        }
+      ],
       "fvg": [
         {
           "formed_at": 1796974500,
@@ -5022,12 +5226,18 @@
           "high": 46584.9,
           "kind": "bearish_fvg",
           "low": 46499.4
+        },
+        {
+          "formed_at": 1796975400,
+          "high": 46481.6,
+          "kind": "bearish_fvg",
+          "low": 46309.0
         }
       ],
-      "last_close": 46285.0,
-      "last_high": 46499.4,
-      "last_low": 46235.8,
-      "latest_closed_utc": "2026-12-11T07:45:00Z",
+      "last_close": 46243.2,
+      "last_high": 46309.0,
+      "last_low": 46160.0,
+      "latest_closed_utc": "2026-12-11T07:50:00Z",
       "qm": [
         {
           "broken_level": 50684.4,
@@ -5411,37 +5621,6 @@
     "limitation": "Top-three observed levels only; absent levels are unknown, not zero.",
     "liquidation_heatmap": null,
     "samples": [
-      {
-        "ask": [
-          {
-            "btc": 0.6021,
-            "price": 46595.2
-          },
-          {
-            "btc": 0.1569,
-            "price": 46589.3
-          },
-          {
-            "btc": 0.1153,
-            "price": 46595.7
-          }
-        ],
-        "bid": [
-          {
-            "btc": 9.0863,
-            "price": 46589.2
-          },
-          {
-            "btc": 1.5,
-            "price": 46588.1
-          },
-          {
-            "btc": 1.0058,
-            "price": 46584.2
-          }
-        ],
-        "timestamp_ms": 1796961390608
-      },
       {
         "ask": [
           {
@@ -6991,6 +7170,37 @@
           }
         ],
         "timestamp_ms": 1796975732553
+      },
+      {
+        "ask": [
+          {
+            "btc": 4.7054,
+            "price": 46214.1
+          },
+          {
+            "btc": 0.3264,
+            "price": 46221.5
+          },
+          {
+            "btc": 0.1264,
+            "price": 46217.0
+          }
+        ],
+        "bid": [
+          {
+            "btc": 2.7378,
+            "price": 46214.0
+          },
+          {
+            "btc": 2.2347,
+            "price": 46208.0
+          },
+          {
+            "btc": 0.758,
+            "price": 46208.1
+          }
+        ],
+        "timestamp_ms": 1796975938353
       }
     ],
     "source": "OKX BTC-USDT-SWAP",
