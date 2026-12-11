@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "classification": "research_confluence_only",
-  "evaluated_at_utc": "2026-12-11T21:33:54.962866+00:00",
+  "evaluated_at_utc": "2026-12-11T21:35:34.752707+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "entry": null,
@@ -14,15 +14,84 @@
   "qm_retest_verified": false,
   "models": {
     "IFVG_H1_W1": {
-      "status": "unavailable",
-      "observations": []
+      "status": "context_observed_not_trade",
+      "observations": [
+        {
+          "timeframe": "W1",
+          "direction": "short",
+          "low": 58285.9,
+          "high": 61599.2,
+          "inverted_at": 1796256000,
+          "flow_aligned": true,
+          "oi": {
+            "venue": "Kraken Futures",
+            "h1_change": -13.6199,
+            "direction": "decreasing",
+            "interpretation": "non_directional_context_only"
+          },
+          "retest_observed": false,
+          "futures_validated": false
+        }
+      ],
+      "entry_signal": false
     },
     "HTF_POI_QM_LTF": {
-      "status": "unavailable",
-      "observations": []
+      "status": "unverified_context_pairs",
+      "observations": [
+        {
+          "htf": "H4",
+          "ltf": "M5",
+          "direction": "long",
+          "poi": {
+            "low": 44444.5,
+            "high": 44810.0,
+            "kind": "bullish_fvg"
+          },
+          "qm_shoulder": 46431.7,
+          "qm_head": 46362.3,
+          "qm_extreme_time": 1797023400,
+          "flow_aligned": false,
+          "oi": {
+            "venue": "Kraken Futures",
+            "h1_change": -13.6199,
+            "direction": "decreasing",
+            "interpretation": "non_directional_context_only"
+          },
+          "poi_touch_verified": false,
+          "qm_retest_verified": false,
+          "futures_validated": false
+        },
+        {
+          "htf": "H4",
+          "ltf": "M5",
+          "direction": "long",
+          "poi": {
+            "low": 45345.6,
+            "high": 45904.1,
+            "kind": "bullish_fvg"
+          },
+          "qm_shoulder": 46431.7,
+          "qm_head": 46362.3,
+          "qm_extreme_time": 1797023400,
+          "flow_aligned": false,
+          "oi": {
+            "venue": "Kraken Futures",
+            "h1_change": -13.6199,
+            "direction": "decreasing",
+            "interpretation": "non_directional_context_only"
+          },
+          "poi_touch_verified": false,
+          "qm_retest_verified": false,
+          "futures_validated": false
+        }
+      ],
+      "entry_signal": false
     }
   },
   "reasons": [
-    "missing_stale_or_unsynchronized_inputs"
+    "poi_touch_sequence_not_proven",
+    "qm_retest_not_proven",
+    "futures_chart_not_verified",
+    "entry_sl_tp_rr_not_validated"
   ]
 }
