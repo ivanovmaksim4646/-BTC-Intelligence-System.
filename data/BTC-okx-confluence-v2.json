@@ -1,7 +1,7 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-11T16:27:13.777705+00:00",
+  "generated_at_utc": "2026-12-11T16:31:59.239717+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
@@ -9,6 +9,7 @@
   "watch_direction": null,
   "support": [],
   "conflicts": [
+    "spot_futures_disagree_5m",
     "spot_futures_disagree_4h"
   ],
   "missing": [
@@ -18,56 +19,56 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "10.04972196",
-        "volume_btc": "58.42129832",
+        "delta_btc": "2.28861358",
+        "volume_btc": "41.18390416",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "158.9179",
-        "volume_btc": "753.4597",
-        "direction": "long",
+        "delta_btc": "-55.8654",
+        "volume_btc": "673.7794",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "15m": {
       "spot": {
-        "delta_btc": "0.50501726",
-        "volume_btc": "154.00414722",
+        "delta_btc": "21.97240173",
+        "volume_btc": "131.88730759",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "218.5983",
-        "volume_btc": "2191.4785",
+        "delta_btc": "297.7979",
+        "volume_btc": "2165.4017",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "1h": {
       "spot": {
-        "delta_btc": "186.99131367",
-        "volume_btc": "1282.67854325",
+        "delta_btc": "185.79558422",
+        "volume_btc": "1223.85239346",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "1154.2841",
-        "volume_btc": "14874.3249",
+        "delta_btc": "1066.5906",
+        "volume_btc": "14496.2356",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       }
     },
     "4h": {
       "spot": {
-        "delta_btc": "465.05446360",
-        "volume_btc": "3781.43485750",
+        "delta_btc": "468.80692401",
+        "volume_btc": "3811.24162099",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": {
-        "delta_btc": "-42.8969",
-        "volume_btc": "45168.3593",
+        "delta_btc": "-130.7762",
+        "volume_btc": "45667.6916",
         "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       }
@@ -75,47 +76,47 @@
   },
   "structure": {
     "5m": "bullish",
-    "15m": "bearish",
+    "15m": "mixed",
     "1h": "bearish",
     "4h": "mixed"
   },
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -66.5009,
-      "delta_percent": -0.21844,
-      "elapsed_seconds": 306.919,
-      "previous_timestamp_ms": 1797006124152,
-      "current_timestamp_ms": 1797006431071,
+      "delta_btc": -47.4594,
+      "delta_percent": -0.15623,
+      "elapsed_seconds": 270.917,
+      "previous_timestamp_ms": 1797006431071,
+      "current_timestamp_ms": 1797006701988,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": -1.20588726194e-05,
-      "rate_percent": -0.0012059,
+      "rate_fraction": -1.41663406453e-05,
+      "rate_percent": -0.0014166,
       "next_funding_time_ms": 1797062400000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 46763.1,
-      "index_price": 46791.0,
-      "mark_timestamp_ms": 1797006431986,
-      "index_timestamp_ms": 1797006431939,
-      "mark_minus_index_usdt": -27.9,
-      "premium_bps": -5.962685,
+      "mark_price": 46734.8,
+      "index_price": 46760.8,
+      "mark_timestamp_ms": 1797006702882,
+      "index_timestamp_ms": 1797006702854,
+      "mark_minus_index_usdt": -26.0,
+      "premium_bps": -5.560213,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "bid_heavier",
-    "timestamp_ms": 1797006431602,
+    "timestamp_ms": 1797006702502,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
     "cpi_index": {
-      "source": "FRED",
-      "series": "CPIAUCSL",
+      "source": "BLS",
+      "series": "CUSR0000SA0",
       "observation_date": "2026-11-01",
       "actual": 337.196,
       "previous": 337.476,
@@ -124,8 +125,8 @@
       "surprise": null
     },
     "unemployment_pct": {
-      "source": "FRED",
-      "series": "UNRATE",
+      "source": "BLS",
+      "series": "LNS14000000",
       "observation_date": "2026-11-01",
       "actual": 4.0,
       "previous": 4.1,
@@ -134,8 +135,8 @@
       "surprise": null
     },
     "payrolls_thousands": {
-      "source": "FRED",
-      "series": "PAYEMS",
+      "source": "BLS",
+      "series": "CES0000000001",
       "observation_date": "2026-11-01",
       "actual": 159209.0,
       "previous": 159215.0,
@@ -143,23 +144,23 @@
       "consensus_forecast": null,
       "surprise": null
     },
-    "effective_fed_funds_pct": {
-      "source": "FRED",
-      "series": "FEDFUNDS",
-      "observation_date": "2026-11-01",
-      "actual": 3.88,
-      "previous": 3.88,
-      "previous_date": "2026-10-01",
-      "consensus_forecast": null,
-      "surprise": null
-    },
     "ppi_index": {
-      "source": "FRED",
-      "series": "PPIACO",
+      "source": "BLS",
+      "series": "WPU00000000",
       "observation_date": "2026-10-01",
       "actual": 293.921,
       "previous": 294.473,
       "previous_date": "2026-09-01",
+      "consensus_forecast": null,
+      "surprise": null
+    },
+    "effective_fed_funds_pct": {
+      "source": "New York Fed",
+      "series": "EFFR_daily",
+      "observation_date": "2026-12-10",
+      "actual": 4.14,
+      "previous": 3.89,
+      "previous_date": "2026-12-09",
       "consensus_forecast": null,
       "surprise": null
     }
@@ -176,7 +177,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1797006300,
+  "m5_close_s": 1797006600,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
