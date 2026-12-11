@@ -8,6 +8,8 @@ on:
       - 'src/okx_flow_history_v1.py'
       - 'tests/test_okx_flow_history_v1.py'
       - 'src/forward_paper_journal_v1.py'
+      - 'src/paper_trade_charts_v1.py'
+      - 'tests/test_paper_trade_charts_v1.py'
       - 'src/okx_m15_structural_gate.py'
       - 'src/okx_entry_evidence_gate_v1.py'
       - 'tests/test_okx_entry_evidence_gate_v1.py'
@@ -24,6 +26,8 @@ on:
     paths:
       - 'src/collector.py'
       - 'src/forward_paper_journal_v1.py'
+      - 'src/paper_trade_charts_v1.py'
+      - 'tests/test_paper_trade_charts_v1.py'
       - 'src/okx_m15_structural_gate.py'
       - 'src/okx_entry_evidence_gate_v1.py'
       - 'tests/test_okx_entry_evidence_gate_v1.py'
@@ -262,6 +266,13 @@ jobs:
         id: telegram_journal
         if: always()
         run: python -m src.forward_paper_journal_v1
+
+      - name: Render immutable OKX paper-trade evidence charts (no execution)
+        if: always() && steps.telegram_journal.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m pip install 'matplotlib==3.10.8'
+          python -m src.paper_trade_charts_v1
 
       - name: Audit BTC data-source budget and retirement readiness
         if: always()
