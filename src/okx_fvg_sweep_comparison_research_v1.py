@@ -3,6 +3,7 @@ import argparse
 import bisect
 from collections import Counter
 import json
+import hashlib
 from pathlib import Path
 from src import okx_live_parity_replay_v1 as base
 from src import okx_fvg_sweep_filter_research_v1 as sweep
@@ -26,7 +27,7 @@ def attach(row,p,observed):
       **({"fvg_sweep_evidence":p["fvg_sweep_evidence"]} if "fvg_sweep_evidence" in p else {})}
 
 def run(history,start,end,label,extended):
-    idx=base.indexes(history);rows=[];rejections=Counter();seen=set();shifts=set()
+    idx=base.indexes(history);rows=[];rejections=Counter();seen=set();shifts=set();filter_rejected=set()
     evaluated=skipped=0;bars=history["5m"]
     lo=bisect.bisect_left(idx["5m"],start);hi=bisect.bisect_left(idx["5m"],end)
     if hi-lo!=(end-start)//300:raise ValueError("coverage mismatch")
@@ -40,6 +41,7 @@ def run(history,start,end,label,extended):
         preview,observed=base.structural_preview(snapshot,close)
         preview,p,plans=selected(preview,observed,snapshot,close,rows,extended)
         evaluated+=1
+        filter_rejected.update((p["episode_id"],p["htf"],p["poi_formed"]) for p in plans)
         for q in observed["shifts"]:shifts.add((q["direction"],q["shift_close"]))
         for plan in plans+observed["structural_research"]:
             key=(plan.get("episode_id"),plan.get("htf"),plan.get("poi_kind"),plan.get("poi_formed"))
@@ -50,6 +52,7 @@ def run(history,start,end,label,extended):
         if row:rows.append(attach(row,p,observed))
         if (i-lo)%2880==0:print(label,i-lo,"/",hi-lo,len(rows),flush=True)
     result=base.report(rows,start,end,label,evaluated,skipped,len(shifts),rejections)
+    result["unique_sweep_rejected_proposals"]=len(filter_rejected)
     result["scope"]="baseline_with_ordinary_FVG_entry_formation_sweep_filter" if extended else "unchanged_frozen_M15_baseline"
     result["filter_definition"]={"ordinary_FVG_entry_only":True,"same_tf_sweep":True,"pivot_right_bars":2,
         "max_bars_before_first_fvg_candle":sweep.SWEEP_LOOKBACK_BEFORE_FIRST,"wick_sweep_and_close_reclaim":True,
@@ -67,6 +70,10 @@ def pair(history,start,end,label):
     expanded=run(history,start,end,label+"-extended",True)
     prior_path=Path("research/h1-m5-comparison-results")/(label+"-baseline.json")
     prior=json.loads(prior_path.read_text())
+    for tf,bars in history.items():
+        digest=hashlib.sha256(json.dumps(bars,separators=(",",":"),sort_keys=True).encode()).hexdigest()
+        if digest!=prior["history"][tf]["sha256"]:raise ValueError("history parity failure: "+tf)
+    if original["journal"]!=prior["journal"]:raise ValueError("baseline journal parity failure")
     for key in ("stats","orders","closed_equity_drawdown_pct","profit_factor_usd","expectancy_r"):
         if original[key]!=prior[key]:raise ValueError("baseline parity failure: "+key)
     for result in (original,expanded):
@@ -81,7 +88,7 @@ def pair(history,start,end,label):
     diff["closed_equity_drawdown_pct"]=expanded["closed_equity_drawdown_pct"]-original["closed_equity_drawdown_pct"]
     diff["orders"]=expanded["orders"]-original["orders"]
     new=expanded["by_entry_poi"].get("FVG",{})
-    summary={"period":label,"baseline":a,"extended":b,"delta":diff,"filtered_FVG_attribution":new,"baseline_FVG_attribution":original["by_entry_poi"].get("FVG",{}),"rejected_FVG_proposals":expanded["rejections_unique_proposals_first_observed"].get("fvg_without_formation_sweep",0),
+    summary={"period":label,"baseline":a,"extended":b,"delta":diff,"filtered_FVG_attribution":new,"baseline_FVG_attribution":original["by_entry_poi"].get("FVG",{}),"rejected_FVG_proposals":expanded["unique_sweep_rejected_proposals"],
       "baseline_profit_factor":original["profit_factor_usd"],"extended_profit_factor":expanded["profit_factor_usd"],
       "baseline_expectancy":original["expectancy_r"],"extended_expectancy":expanded["expectancy_r"],
       "baseline_drawdown_pct":original["closed_equity_drawdown_pct"],"extended_drawdown_pct":expanded["closed_equity_drawdown_pct"]}
