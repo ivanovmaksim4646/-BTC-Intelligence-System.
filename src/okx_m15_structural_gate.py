@@ -73,6 +73,12 @@ def ob_zones(bars,step,at,direction):
                        "formed":a["t"],"available_at":b["t"]+step})
     return result
 
+def session_monitoring_enabled(now):
+    """Warsaw-local business days only, independent of UTC and DST."""
+    from zoneinfo import ZoneInfo
+    return now.astimezone(ZoneInfo("Europe/Warsaw")).weekday()<5
+
+
 def session_sweep_events(bars, now):
     """Causal Asia sweep -> local M15 body break; FVG is optional context.
 
@@ -84,7 +90,7 @@ def session_sweep_events(bars, now):
     tz=ZoneInfo("Europe/Warsaw")
     day=now.astimezone(tz).date()
     # BTC trades 24/7, but this session-specific entry model is weekdays only.
-    if day.weekday()>=5:return []
+    if not session_monitoring_enabled(now):return []
     bars=[x for x in bars if x["t"]+M15<=now.timestamp()]
     def boundary(hour):
         return int(dt.datetime.combine(day,dt.time(hour),tzinfo=tz).timestamp())
@@ -237,7 +243,8 @@ def evaluate(snapshot,now=None):
             row["reasons"].extend(sorted({p.get("reason","risk_withheld") for p in plans}))
     # Session liquidity sweep is a separate structural precursor to a local
     # M15 shift; it does not require the QM head to become a two-right pivot.
-    for event in session_sweep_events(frames["15m"]["bars"],now):
+    out["session_monitoring"]="enabled_weekday" if session_monitoring_enabled(now) else "disabled_weekend"
+    for event in session_sweep_events(frames["15m"]["bars"],now) if session_monitoring_enabled(now) else []:
         out.setdefault("session_events",[]).append(event)
         if event["shift_close"] is None:continue
         plans=pending_limit_plans(frames,event,close,"SESSION_SWEEP_M15_SHIFT")
