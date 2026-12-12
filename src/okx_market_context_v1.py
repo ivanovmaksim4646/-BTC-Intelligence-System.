@@ -255,6 +255,18 @@ def evaluate(candles,liquidity,poi=None,now=None):
             bars=validate_frame(frame,seconds,now)
         report_frames[tf]=report_structure(bars,seconds) if bars else {"status":"unavailable"}
     result["report_structure"]={"frames":report_frames,"hierarchy":{"HTF":["1w","1d"],"MTF":["4h","1h"],"LTF_primary":"15m","LTF_support":"5m"}}
+    # Distinguish context and execution periods; never require M5 alignment
+    # for the course-derived diagnostic. Existing production fields unchanged.
+    result["tda_v18_context"]={
+        "classification":"shadow_context_not_signal",
+        "htf_context":{tf:report_frames.get(tf,{}).get("report_bias") for tf in ("1w","1d")},
+        "mtf_scenario":{tf:report_frames.get(tf,{}).get("report_bias") for tf in ("4h","1h")},
+        "ltf_primary":report_frames.get("15m",{}).get("report_bias"),
+        "ltf_optional":report_frames.get("5m",{}).get("report_bias"),
+        "m5_confirmation_required":False,
+        "default_chain":["1d","4h","15m"],
+        "alternative_chain":["4h_or_1h","15m"],
+        "note":"Bias proxies are not a confirmed POI reaction or entry; see tda_v18_shadow."}
     structures={tf:v["structure"] for tf,v in result["timeframes"].items()}
     if any(v["status"]!="observed" for v in result["timeframes"].values()):
         result["warnings"].append("incomplete_multiframe_structure")
