@@ -83,7 +83,9 @@ def watch_summary(feed,blocks,end,sign,aligned):
             f"{conclusion}")
 
 def session_structure_candidate(feed, now):
-    """Closed M15 sweep/shift setup, FVG only if available; no order."""
+    """Closed M15 sweep/shift setup, weekdays only; no order."""
+    from src.okx_m15_structural_gate import session_monitoring_enabled
+    if not session_monitoring_enabled(now):return None
     import math
     from zoneinfo import ZoneInfo
     chart=feed.get("chart_snapshot") or {}
