@@ -90,5 +90,14 @@ def format_snapshot(value):
         rows=groups[key]
         return label+": "+("; ".join(x["name"]+(" "+x["detail"] if detail else "") for x in rows) if rows else "немає")
     basis = "графік + OF-фільтр" if v.get("basis") == "structure + OF gate" else "графічний сетап"
+    def group_name(name):
+        for prefix in ("Структура", "Spot Delta", "Futures Delta"):
+            if name.startswith(prefix+" "):
+                return prefix
+        return name
+    all_groups={group_name(f["name"]) for rows in groups.values() for f in rows}
+    observed_groups={group_name(f["name"]) for key in ("for","against","neutral") for f in groups[key]}
+    # A group is available if at least one of its observations is available.
+    coverage=f"Групи даних: {len(observed_groups)}/{len(all_groups)} (часткова доступність можлива)"
     counts = f"Фактори: +{len(groups['for'])} / −{len(groups['against'])} / нейтр. {len(groups['neutral'])} / н/д {len(groups['missing'])}"
-    return "\n"+ "\n".join([f"Основа: {basis}",counts,line("for","За"),line("against","Проти"),line("neutral","Контекст"),line("missing","Немає даних",False),"Контекст інформаційний; кількість ≠ ймовірність."]) 
+    return "\n"+ "\n".join([f"Основа: {basis}",coverage,counts,line("for","За"),line("against","Проти"),line("neutral","Контекст"),line("missing","Немає даних",False),"Контекст інформаційний; кількість ≠ ймовірність."]) 
