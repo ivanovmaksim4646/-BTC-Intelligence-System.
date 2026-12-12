@@ -143,7 +143,17 @@ def main():
     preview_path=DATA/"BTC-okx-paper-signal-v1.json"
     preview=json.loads(preview_path.read_text()) if preview_path.exists() else {}
     candidate=admit(preview,rows,now,enabled=enabled)
-    if candidate:rows.append(candidate)
+    if candidate:
+        # Observational only: never change admission, risk, or management.
+        try:
+            from src.paper_signal_context_v1 import snapshot
+            context_path=DATA/"BTC-okx-confluence-v2.json"
+            context=json.loads(context_path.read_text()) if context_path.exists() else {}
+            candidate["signal_context"]=snapshot(preview,context,now)
+        except Exception:
+            # A context/reporting failure must never suppress a valid paper signal.
+            candidate["signal_context"]={"status":"unavailable"}
+        rows.append(candidate)
     for path,value in ((journal,rows),(DATA/"BTC-forward-paper-statistics-v1.json",{"generated_at_utc":now.isoformat(),"admission_enabled":enabled,**stats(rows)})):
         tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(value,indent=2)+"\n");tmp.replace(path)
 if __name__=="__main__":main()

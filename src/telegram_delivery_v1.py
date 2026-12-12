@@ -221,7 +221,13 @@ def paper_candidate(row, now):
     if rr<2:
         return None
     marker="🟢" if d=="long" else "🔴"
-    return {"id":ident,"text":f"🚨 {marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до інвалідації"}
+    text=f"🚨 {marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до інвалідації"
+    try:
+        from src.paper_signal_context_v1 import format_snapshot
+        text+=format_snapshot(row.get("signal_context"))
+    except Exception:
+        text+="\nКонтекст: недоступний"
+    return {"id":ident,"text":text}
 
 
 def load(path):
