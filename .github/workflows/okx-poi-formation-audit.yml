@@ -1,0 +1,33 @@
+name: Audit POI formation in backtest 9
+on:
+  push:
+    branches: [research/poi-formation-audit-20261212]
+    paths:
+      - 'src/okx_poi_formation_audit_research_v1.py'
+      - '.github/workflows/okx-poi-formation-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/research/poi-formation-audit-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit 77 actual historical OB and FVG entries
+        run: python -u -m src.okx_poi_formation_audit_research_v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poi-formation-audit
+          path: research/poi-formation-audit-results/365-day-audit.json
+      - name: Publish audit evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/poi-formation-audit-results/365-day-audit.json
+          git commit -m "Publish actual formation audit [skip ci]"
+          git push origin HEAD:refs/heads/research/poi-formation-audit-20261212
