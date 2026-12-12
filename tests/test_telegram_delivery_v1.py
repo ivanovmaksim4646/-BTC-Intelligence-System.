@@ -133,7 +133,14 @@ class TelegramDeliveryTests(unittest.TestCase):
         now,doc=feed_at(1795939200)
         self.assertIsNone(candidate(doc,now))
         from src.telegram_delivery_v1 import session_structure_candidate
-        self.assertEqual(session_structure_candidate(doc,now)["direction"],"SETUP SHORT")
+        # Actual November 29 was Sunday: suppress all session alerts.
+        self.assertIsNone(session_structure_candidate(doc,now))
+        # Same candle sequence shifted to Monday is a synthetic weekday control.
+        weekday=now+dt.timedelta(days=1)
+        shifted={**doc,"generated_at_utc":weekday.isoformat(),
+                 "chart_snapshot":{**doc["chart_snapshot"],"collected_at_utc":weekday.isoformat(),
+                 "timeframes":{"15m":{"bars":[{**b,"t":b["t"]+86400} for b in doc["chart_snapshot"]["timeframes"]["15m"]["bars"]]}}}}
+        self.assertEqual(session_structure_candidate(shifted,weekday)["direction"],"SETUP SHORT")
         now,doc=feed_at(1795940100)
         self.assertIsNone(candidate(doc,now))
         # No stale or cross-venue retroactive alerts.
