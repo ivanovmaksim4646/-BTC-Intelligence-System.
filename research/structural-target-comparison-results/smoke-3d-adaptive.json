@@ -1,0 +1,1053 @@
+{
+  "label": "smoke-3d-adaptive",
+  "start_utc": "2026-12-07T00:00:00+00:00",
+  "end_exclusive_utc": "2026-12-10T00:00:00+00:00",
+  "production_base_sha": "4800aa08b21fcafb301561d83dae60e61d083b91",
+  "scope": "width_filtered_adaptive",
+  "assumed_decision_latency_seconds": 120,
+  "snapshot_closed_bars_per_tf": 299,
+  "funding_included": false,
+  "cost_policy": "unchanged production fixed round-trip cost model",
+  "intrabar_ambiguity": "production censoring; excluded from win/loss, not assumed profitable",
+  "closed_equity_drawdown_pct": 0.0,
+  "profit_factor_usd": null,
+  "expectancy_r": 0.6402547123765342,
+  "max_loss_streak": 0,
+  "evaluated_m5": 632,
+  "skipped_active_m5": 232,
+  "unique_qm_shifts": 6,
+  "rejections_unique_proposals_first_observed": {
+    "entry_inside_opposing_poi": 4,
+    "shift_inside_fta": 3,
+    "net_rr_below_two": 7
+  },
+  "orders": 2,
+  "filled_count_including_censored": 1,
+  "by_direction": {
+    "long": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    }
+  },
+  "by_model": {
+    "MTF_POI_QM_M15": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    }
+  },
+  "by_entry_poi": {
+    "FVG": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1000,
+      "wins": 0,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": null,
+      "pnl_usd": 0,
+      "pnl_pct": 0.0,
+      "total_r": 0,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    },
+    "IFVG": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 0,
+      "unfilled": 0
+    }
+  },
+  "cancellation_reasons": {
+    "target_before_entry": 1
+  },
+  "stats": {
+    "initial_equity_usd": 1000,
+    "equity_usd": 1006.4025471237653,
+    "wins": 1,
+    "losses": 0,
+    "be": 0,
+    "win_rate_pct": 100.0,
+    "pnl_usd": 6.402547123765342,
+    "pnl_pct": 0.6402547123765342,
+    "total_r": 0.6402547123765342,
+    "open": 0,
+    "pending": 0,
+    "censored": 0,
+    "expired": 0,
+    "cancelled": 1,
+    "unfilled": 1
+  },
+  "equity_curve": [
+    {
+      "t": 1796601600,
+      "equity": 1000.0
+    },
+    {
+      "t": 1796726700,
+      "equity": 1006.4025471237653
+    }
+  ],
+  "journal": [
+    {
+      "id": "97007a427b5d6190f02e6d36",
+      "source": "OKX BTC-USDT-SWAP",
+      "direction": "long",
+      "issued_at_utc": "2026-12-07T18:32:00+00:00",
+      "eligible_from": 1796668500,
+      "pending_policy": "structure_v1",
+      "entry": 46760.0,
+      "stop_loss": 46029.78692,
+      "take_profit": 48747.2,
+      "cost_bps": 14,
+      "quantity_btc": 0.012567912600925973,
+      "risk_usd": 10.0,
+      "status": "win",
+      "paper_only": true,
+      "last_processed": 1796726700,
+      "episode_id": "long:m15:1796668200",
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "poi_kind": "IFVG",
+      "shift_close_utc": 1796668200,
+      "poi_available_at": 1796656500,
+      "htf": "15m",
+      "poi_low": 46692.7,
+      "poi_high": 46760.0,
+      "poi_formed": 1796649300,
+      "fta": 48747.2,
+      "fta_kind": "unswept_liquidity",
+      "management": "fta_or_ltf_shift_be_v1",
+      "active_stop_loss": 46029.78692,
+      "be_trigger": null,
+      "entry_poi_tf": "15m",
+      "entry_poi_formed": 1796649300,
+      "entry_poi_low": 46692.7,
+      "entry_poi_high": 46760.0,
+      "shift_tf": "15m",
+      "correction_head_open": 1796653800,
+      "origin_pois": [
+        {
+          "htf": "1h",
+          "direction": "long",
+          "low": 46106.3,
+          "high": 47778.2,
+          "formed": 1796425200,
+          "kind": "IFVG",
+          "available_at": 1796623200,
+          "timeframe": "1h"
+        }
+      ],
+      "origin_poi_tfs": [
+        "1h"
+      ],
+      "initial_tp": 48747.2,
+      "initial_net_rr": 2.415221009005304,
+      "target_candidates": [
+        {
+          "price": 48747.2,
+          "kind": "unswept_liquidity",
+          "acceptance": 48747.2,
+          "zone": null
+        },
+        {
+          "price": 48949.1,
+          "kind": "opposing_FVG",
+          "acceptance": 50712.0,
+          "zone": {
+            "low": 48949.1,
+            "high": 50712.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 49700.0,
+          "kind": "opposing_FVG",
+          "acceptance": 50069.2,
+          "zone": {
+            "low": 49700.0,
+            "high": 50069.2,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 50287.2,
+          "kind": "opposing_FVG",
+          "acceptance": 50520.0,
+          "zone": {
+            "low": 50287.2,
+            "high": 50520.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 51415.0,
+          "kind": "opposing_IFVG",
+          "acceptance": 51717.2,
+          "zone": {
+            "low": 51415.0,
+            "high": 51717.2,
+            "kind": "IFVG"
+          }
+        },
+        {
+          "price": 52735.6,
+          "kind": "unswept_liquidity",
+          "acceptance": 52735.6,
+          "zone": null
+        },
+        {
+          "price": 54000.0,
+          "kind": "opposing_FVG",
+          "acceptance": 55866.1,
+          "zone": {
+            "low": 54000.0,
+            "high": 55866.1,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 54554.8,
+          "kind": "unswept_liquidity",
+          "acceptance": 54554.8,
+          "zone": null
+        },
+        {
+          "price": 54753.0,
+          "kind": "opposing_FVG",
+          "acceptance": 55820.9,
+          "zone": {
+            "low": 54753.0,
+            "high": 55820.9,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 55029.5,
+          "kind": "unswept_liquidity",
+          "acceptance": 55029.5,
+          "zone": null
+        },
+        {
+          "price": 56440.0,
+          "kind": "opposing_FVG",
+          "acceptance": 58904.3,
+          "zone": {
+            "low": 56440.0,
+            "high": 58904.3,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 57598.7,
+          "kind": "opposing_FVG",
+          "acceptance": 58623.0,
+          "zone": {
+            "low": 57598.7,
+            "high": 58623.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 58359.7,
+          "kind": "opposing_IFVG",
+          "acceptance": 58755.8,
+          "zone": {
+            "low": 58359.7,
+            "high": 58755.8,
+            "kind": "IFVG"
+          }
+        },
+        {
+          "price": 58754.6,
+          "kind": "opposing_FVG",
+          "acceptance": 59235.9,
+          "zone": {
+            "low": 58754.6,
+            "high": 59235.9,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 59515.3,
+          "kind": "opposing_IFVG",
+          "acceptance": 60177.8,
+          "zone": {
+            "low": 59515.3,
+            "high": 60177.8,
+            "kind": "IFVG"
+          }
+        },
+        {
+          "price": 59619.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 59619.0,
+          "zone": null
+        },
+        {
+          "price": 59829.3,
+          "kind": "unswept_liquidity",
+          "acceptance": 59829.3,
+          "zone": null
+        },
+        {
+          "price": 60179.8,
+          "kind": "unswept_liquidity",
+          "acceptance": 60179.8,
+          "zone": null
+        },
+        {
+          "price": 60728.6,
+          "kind": "unswept_liquidity",
+          "acceptance": 60728.6,
+          "zone": null
+        },
+        {
+          "price": 61485.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 61485.0,
+          "zone": null
+        },
+        {
+          "price": 62199.2,
+          "kind": "unswept_liquidity",
+          "acceptance": 62199.2,
+          "zone": null
+        },
+        {
+          "price": 64570.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 64570.0,
+          "zone": null
+        },
+        {
+          "price": 65422.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 65422.0,
+          "zone": null
+        },
+        {
+          "price": 65655.1,
+          "kind": "unswept_liquidity",
+          "acceptance": 65655.1,
+          "zone": null
+        },
+        {
+          "price": 66122.7,
+          "kind": "unswept_liquidity",
+          "acceptance": 66122.7,
+          "zone": null
+        },
+        {
+          "price": 66170.9,
+          "kind": "opposing_FVG",
+          "acceptance": 66931.3,
+          "zone": {
+            "low": 66170.9,
+            "high": 66931.3,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 67422.0,
+          "kind": "opposing_FVG",
+          "acceptance": 67819.4,
+          "zone": {
+            "low": 67422.0,
+            "high": 67819.4,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 69335.9,
+          "kind": "opposing_FVG",
+          "acceptance": 71073.0,
+          "zone": {
+            "low": 69335.9,
+            "high": 71073.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 70187.7,
+          "kind": "unswept_liquidity",
+          "acceptance": 70187.7,
+          "zone": null
+        },
+        {
+          "price": 72195.8,
+          "kind": "opposing_FVG",
+          "acceptance": 72743.8,
+          "zone": {
+            "low": 72195.8,
+            "high": 72743.8,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 73123.0,
+          "kind": "opposing_FVG",
+          "acceptance": 73385.6,
+          "zone": {
+            "low": 73123.0,
+            "high": 73385.6,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 74789.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 74789.0,
+          "zone": null
+        },
+        {
+          "price": 75549.4,
+          "kind": "unswept_liquidity",
+          "acceptance": 75549.4,
+          "zone": null
+        },
+        {
+          "price": 76160.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 76160.0,
+          "zone": null
+        },
+        {
+          "price": 76216.8,
+          "kind": "unswept_liquidity",
+          "acceptance": 76216.8,
+          "zone": null
+        },
+        {
+          "price": 76351.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 76351.0,
+          "zone": null
+        },
+        {
+          "price": 77530.1,
+          "kind": "opposing_IFVG",
+          "acceptance": 78105.4,
+          "zone": {
+            "low": 77530.1,
+            "high": 78105.4,
+            "kind": "IFVG"
+          }
+        },
+        {
+          "price": 78690.8,
+          "kind": "opposing_IFVG",
+          "acceptance": 79903.1,
+          "zone": {
+            "low": 78690.8,
+            "high": 79903.1,
+            "kind": "IFVG"
+          }
+        },
+        {
+          "price": 81199.9,
+          "kind": "unswept_liquidity",
+          "acceptance": 81199.9,
+          "zone": null
+        },
+        {
+          "price": 81944.4,
+          "kind": "unswept_liquidity",
+          "acceptance": 81944.4,
+          "zone": null
+        },
+        {
+          "price": 82047.6,
+          "kind": "unswept_liquidity",
+          "acceptance": 82047.6,
+          "zone": null
+        },
+        {
+          "price": 84876.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 84876.0,
+          "zone": null
+        }
+      ],
+      "target_index": 0,
+      "target_policy": "adaptive",
+      "checkpoint_history": [],
+      "extension_count": 0,
+      "fill_bar": 1796691600,
+      "favorable_extreme": 48010.0,
+      "exit_next_open": "opposing_m15_profit_exit",
+      "exit_price": 47334.9,
+      "closed_at": 1796726700,
+      "pnl_usd": 6.402547123765342,
+      "r_multiple": 0.6402547123765342,
+      "exit_reason": "opposing_m15_profit_exit"
+    },
+    {
+      "id": "e8ee161f35b0ad2ad447298a",
+      "source": "OKX BTC-USDT-SWAP",
+      "direction": "long",
+      "issued_at_utc": "2026-12-09T07:17:00+00:00",
+      "eligible_from": 1796800800,
+      "pending_policy": "structure_v1",
+      "entry": 46871.9,
+      "stop_loss": 46561.827260000005,
+      "take_profit": 48747.2,
+      "cost_bps": 14,
+      "quantity_btc": 0.02678786870154696,
+      "risk_usd": 10.064025471237654,
+      "status": "cancelled",
+      "paper_only": true,
+      "last_processed": 1796811600,
+      "episode_id": "long:m15:1796800500",
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "poi_kind": "FVG",
+      "shift_close_utc": 1796800500,
+      "poi_available_at": 1796756400,
+      "htf": "1h",
+      "poi_low": 46575.8,
+      "poi_high": 46871.9,
+      "poi_formed": 1796752800,
+      "fvg_depth": {
+        "valid": true,
+        "reason": "fvg_first_test",
+        "test_number": 1,
+        "current_extreme": 46800.0,
+        "previous_deepest": null,
+        "current_depth_pct": 24.282337048295105,
+        "previous_depth_pct": null,
+        "test_start": 1796786700,
+        "test_end": 1796787000
+      },
+      "fta": 48747.2,
+      "fta_kind": "unswept_liquidity",
+      "management": "fta_or_ltf_shift_be_v1",
+      "active_stop_loss": 46561.827260000005,
+      "be_trigger": null,
+      "entry_poi_tf": "1h",
+      "entry_poi_formed": 1796752800,
+      "entry_poi_low": 46575.8,
+      "entry_poi_high": 46871.9,
+      "shift_tf": "15m",
+      "correction_head_open": 1796786100,
+      "origin_pois": [
+        {
+          "htf": "1h",
+          "direction": "long",
+          "low": 46575.8,
+          "high": 46871.9,
+          "formed": 1796752800,
+          "kind": "FVG",
+          "available_at": 1796756400,
+          "fvg_depth": {
+            "valid": true,
+            "reason": "fvg_first_test",
+            "test_number": 1,
+            "current_extreme": 46800.0,
+            "previous_deepest": null,
+            "current_depth_pct": 24.282337048295105,
+            "previous_depth_pct": null,
+            "test_start": 1796786700,
+            "test_end": 1796787000
+          },
+          "timeframe": "1h"
+        },
+        {
+          "htf": "1h",
+          "direction": "long",
+          "low": 46106.3,
+          "high": 47778.2,
+          "formed": 1796425200,
+          "kind": "IFVG",
+          "available_at": 1796623200,
+          "timeframe": "1h"
+        }
+      ],
+      "origin_poi_tfs": [
+        "1h"
+      ],
+      "initial_tp": 48747.2,
+      "initial_net_rr": 4.816904795239989,
+      "target_candidates": [
+        {
+          "price": 48747.2,
+          "kind": "unswept_liquidity",
+          "acceptance": 48747.2,
+          "zone": null
+        },
+        {
+          "price": 48949.1,
+          "kind": "opposing_FVG",
+          "acceptance": 50712.0,
+          "zone": {
+            "low": 48949.1,
+            "high": 50712.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 49700.0,
+          "kind": "opposing_FVG",
+          "acceptance": 50069.2,
+          "zone": {
+            "low": 49700.0,
+            "high": 50069.2,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 50287.2,
+          "kind": "opposing_FVG",
+          "acceptance": 50520.0,
+          "zone": {
+            "low": 50287.2,
+            "high": 50520.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 51415.0,
+          "kind": "opposing_IFVG",
+          "acceptance": 51717.2,
+          "zone": {
+            "low": 51415.0,
+            "high": 51717.2,
+            "kind": "IFVG"
+          }
+        },
+        {
+          "price": 52735.6,
+          "kind": "unswept_liquidity",
+          "acceptance": 52735.6,
+          "zone": null
+        },
+        {
+          "price": 54000.0,
+          "kind": "opposing_FVG",
+          "acceptance": 55866.1,
+          "zone": {
+            "low": 54000.0,
+            "high": 55866.1,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 54554.8,
+          "kind": "unswept_liquidity",
+          "acceptance": 54554.8,
+          "zone": null
+        },
+        {
+          "price": 54753.0,
+          "kind": "opposing_FVG",
+          "acceptance": 55820.9,
+          "zone": {
+            "low": 54753.0,
+            "high": 55820.9,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 55029.5,
+          "kind": "unswept_liquidity",
+          "acceptance": 55029.5,
+          "zone": null
+        },
+        {
+          "price": 56440.0,
+          "kind": "opposing_FVG",
+          "acceptance": 58904.3,
+          "zone": {
+            "low": 56440.0,
+            "high": 58904.3,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 57598.7,
+          "kind": "opposing_FVG",
+          "acceptance": 58623.0,
+          "zone": {
+            "low": 57598.7,
+            "high": 58623.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 59619.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 59619.0,
+          "zone": null
+        },
+        {
+          "price": 59829.3,
+          "kind": "unswept_liquidity",
+          "acceptance": 59829.3,
+          "zone": null
+        },
+        {
+          "price": 60179.8,
+          "kind": "unswept_liquidity",
+          "acceptance": 60179.8,
+          "zone": null
+        },
+        {
+          "price": 60728.6,
+          "kind": "unswept_liquidity",
+          "acceptance": 60728.6,
+          "zone": null
+        },
+        {
+          "price": 61485.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 61485.0,
+          "zone": null
+        },
+        {
+          "price": 62199.2,
+          "kind": "unswept_liquidity",
+          "acceptance": 62199.2,
+          "zone": null
+        },
+        {
+          "price": 64570.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 64570.0,
+          "zone": null
+        },
+        {
+          "price": 65422.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 65422.0,
+          "zone": null
+        },
+        {
+          "price": 65655.1,
+          "kind": "unswept_liquidity",
+          "acceptance": 65655.1,
+          "zone": null
+        },
+        {
+          "price": 66122.7,
+          "kind": "unswept_liquidity",
+          "acceptance": 66122.7,
+          "zone": null
+        },
+        {
+          "price": 66170.9,
+          "kind": "opposing_FVG",
+          "acceptance": 66931.3,
+          "zone": {
+            "low": 66170.9,
+            "high": 66931.3,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 67422.0,
+          "kind": "opposing_FVG",
+          "acceptance": 67819.4,
+          "zone": {
+            "low": 67422.0,
+            "high": 67819.4,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 69335.9,
+          "kind": "opposing_FVG",
+          "acceptance": 71073.0,
+          "zone": {
+            "low": 69335.9,
+            "high": 71073.0,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 70187.7,
+          "kind": "unswept_liquidity",
+          "acceptance": 70187.7,
+          "zone": null
+        },
+        {
+          "price": 72195.8,
+          "kind": "opposing_FVG",
+          "acceptance": 72743.8,
+          "zone": {
+            "low": 72195.8,
+            "high": 72743.8,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 73123.0,
+          "kind": "opposing_FVG",
+          "acceptance": 73385.6,
+          "zone": {
+            "low": 73123.0,
+            "high": 73385.6,
+            "kind": "FVG"
+          }
+        },
+        {
+          "price": 74789.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 74789.0,
+          "zone": null
+        },
+        {
+          "price": 75549.4,
+          "kind": "unswept_liquidity",
+          "acceptance": 75549.4,
+          "zone": null
+        },
+        {
+          "price": 76160.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 76160.0,
+          "zone": null
+        },
+        {
+          "price": 76216.8,
+          "kind": "unswept_liquidity",
+          "acceptance": 76216.8,
+          "zone": null
+        },
+        {
+          "price": 76351.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 76351.0,
+          "zone": null
+        },
+        {
+          "price": 81199.9,
+          "kind": "unswept_liquidity",
+          "acceptance": 81199.9,
+          "zone": null
+        },
+        {
+          "price": 81944.4,
+          "kind": "unswept_liquidity",
+          "acceptance": 81944.4,
+          "zone": null
+        },
+        {
+          "price": 82047.6,
+          "kind": "unswept_liquidity",
+          "acceptance": 82047.6,
+          "zone": null
+        },
+        {
+          "price": 84876.0,
+          "kind": "unswept_liquidity",
+          "acceptance": 84876.0,
+          "zone": null
+        }
+      ],
+      "target_index": 0,
+      "target_policy": "adaptive",
+      "checkpoint_history": [],
+      "extension_count": 0,
+      "cancel_reason": "target_before_entry"
+    }
+  ],
+  "session_weekend_policy": "disabled_Warsaw_weekends",
+  "filter_definition": {
+    "minimum_width_usd": {
+      "15m": 30,
+      "1h": 100
+    },
+    "origin_and_entry": true,
+    "nearest_MTF_target": true,
+    "adaptive_virtual_checkpoint": true,
+    "minimum_initial_net_RR": 2,
+    "session_model_unchanged": true,
+    "historical_order_flow": false
+  },
+  "exit_reasons": {
+    "opposing_m15_profit_exit": 1
+  },
+  "extended_orders": 0,
+  "realized_win_R_buckets": {
+    "under_1.5": 1,
+    "1.5_to_2": 0,
+    "2_to_3": 0,
+    "3_to_5": 0,
+    "5_or_more": 0
+  },
+  "by_entry_poi_tf": {
+    "15m": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 0,
+      "unfilled": 0
+    },
+    "1h": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1000,
+      "wins": 0,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": null,
+      "pnl_usd": 0,
+      "pnl_pct": 0.0,
+      "total_r": 0,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    }
+  },
+  "by_shift_tf": {
+    "15m": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    }
+  },
+  "by_model_entry_tf_kind": {
+    "MTF_POI_QM_M15/15m/IFVG": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 0,
+      "unfilled": 0
+    },
+    "MTF_POI_QM_M15/1h/FVG": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1000,
+      "wins": 0,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": null,
+      "pnl_usd": 0,
+      "pnl_pct": 0.0,
+      "total_r": 0,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    }
+  },
+  "by_origin_tf_set": {
+    "1h": {
+      "initial_equity_usd": 1000,
+      "equity_usd": 1006.4025471237653,
+      "wins": 1,
+      "losses": 0,
+      "be": 0,
+      "win_rate_pct": 100.0,
+      "pnl_usd": 6.402547123765342,
+      "pnl_pct": 0.6402547123765342,
+      "total_r": 0.6402547123765342,
+      "open": 0,
+      "pending": 0,
+      "censored": 0,
+      "expired": 0,
+      "cancelled": 1,
+      "unfilled": 1
+    }
+  },
+  "history": {
+    "5m": {
+      "count": 1163,
+      "first_open": 1796511900,
+      "last_open": 1796860500,
+      "sha256": "a2e272cb4971418aa2a53701a90e5c5690e53f25dd4262138cc2985a87e35841"
+    },
+    "15m": {
+      "count": 587,
+      "first_open": 1796332500,
+      "last_open": 1796859900,
+      "sha256": "e5c50a623fb48d4861371c31f7886950d70b943e5e0baf605f226dce0430e6ab"
+    },
+    "1h": {
+      "count": 371,
+      "first_open": 1795525200,
+      "last_open": 1796857200,
+      "sha256": "14461a7c48fef179aaee3025d2ad2c5db177f8e57a6bac9edf969484289361c3"
+    },
+    "4h": {
+      "count": 317,
+      "first_open": 1792296000,
+      "last_open": 1796846400,
+      "sha256": "347694307aa2f1bcbe4479c2b94f9c25843042d1e5502eb1e175987afb548c35"
+    }
+  }
+}
