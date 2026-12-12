@@ -1,0 +1,35 @@
+name: BTC TDA19 causal context and FTA annual research
+on:
+  push:
+    branches: [research/backtest-19-tda-causal-20261212]
+    paths: ['.github/workflows/okx-tda-v19.yml']
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate causal TDA primitives
+        run: |
+          python -m py_compile src/okx_tda_v19.py src/okx_tda_v19_pnl.py
+          python -m unittest discover -s tests -p 'test_okx_tda_v19.py'
+      - name: Replay 365 days and compare frozen control
+        run: python -m src.okx_tda_v19_pnl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tda-v19-365d
+          path: research/tda-v19-results/
+          if-no-files-found: error
+      - name: Publish research outputs only
+        run: |
+          test "$GITHUB_REF_NAME" = "research/backtest-19-tda-causal-20261212"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/tda-v19-results/
+          git commit -m "Publish annual TDA19 research [skip ci]"
+          git push origin HEAD:refs/heads/research/backtest-19-tda-causal-20261212
