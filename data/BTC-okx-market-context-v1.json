@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-12T02:16:10.424814+00:00",
+  "generated_at_utc": "2026-12-12T02:21:07.220892+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -9,18 +9,18 @@
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "bullish",
-      "last_closed_candle_open_s": 1797041400,
-      "last_closed_candle_close_s": 1797041700,
-      "last_close": 47421.6,
+      "structure": "mixed",
+      "last_closed_candle_open_s": 1797041700,
+      "last_closed_candle_close_s": 1797042000,
+      "last_close": 47350.0,
       "confirmed_swing_highs": [
-        {
-          "t": 1797037500,
-          "price": 47400.0
-        },
         {
           "t": 1797039000,
           "price": 47630.0
+        },
+        {
+          "t": 1797041100,
+          "price": 47594.8
         }
       ],
       "confirmed_swing_lows": [
@@ -132,29 +132,29 @@
     }
   },
   "htf_structure": "mixed",
-  "ltf_structure": "bullish",
+  "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1797041769200,
-    "resting_side": "bid_heavier",
-    "resting_imbalance": 0.762993,
+    "book_timestamp_ms": 1797042066250,
+    "resting_side": "ask_heavier",
+    "resting_imbalance": -0.363381,
     "open_interest_change": {
-      "delta_btc": 32.8418,
-      "delta_percent": 0.10382,
-      "oi_btc": 31665.66450000012,
-      "elapsed_seconds": 291.541,
+      "delta_btc": 11.2686,
+      "delta_percent": 0.03559,
+      "oi_btc": 31676.93310000012,
+      "elapsed_seconds": 297.138,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": -5.8085430492e-05,
+      "rate_fraction": -5.84035625647e-05,
       "next_funding_time_ms": 1797091200000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 47393.0,
-      "index_price": 47417.7,
-      "premium_bps": -5.209025,
-      "mark_timestamp_ms": 1797041769588,
-      "index_timestamp_ms": 1797041769111,
+      "mark_price": 47371.8,
+      "index_price": 47399.3,
+      "premium_bps": -5.801773,
+      "mark_timestamp_ms": 1797042066522,
+      "index_timestamp_ms": 1797042065848,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": {
@@ -282,17 +282,17 @@
       "5m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "long",
+          "swing_state": "range_or_mixed",
           "highs": [
-            {
-              "t": 1797037500,
-              "price": 47400.0,
-              "confirmed_at": 1797038400
-            },
             {
               "t": 1797039000,
               "price": 47630.0,
               "confirmed_at": 1797039900
+            },
+            {
+              "t": 1797041100,
+              "price": 47594.8,
+              "confirmed_at": 1797042000
             }
           ],
           "lows": [
@@ -331,14 +331,14 @@
           ],
           "lows": [
             {
-              "t": 1797027000,
-              "price": 46550.7,
-              "confirmed_at": 1797028800
-            },
-            {
               "t": 1797037200,
               "price": 47116.8,
               "confirmed_at": 1797039000
+            },
+            {
+              "t": 1797040200,
+              "price": 47298.0,
+              "confirmed_at": 1797042000
             }
           ],
           "last_body_break": {
@@ -368,9 +368,9 @@
         "report_bias": {
           "direction": "long",
           "local_relation": "aligned_local_break",
-          "local_direction": "long",
-          "local_break_status": "aligned_with_swings",
-          "local_break_age_bars": 10,
+          "local_direction": null,
+          "local_break_status": "mixed_swings",
+          "local_break_age_bars": 11,
           "confirmed_trend": "long"
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
