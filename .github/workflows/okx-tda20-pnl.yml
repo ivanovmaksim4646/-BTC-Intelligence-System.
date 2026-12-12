@@ -1,0 +1,46 @@
+name: BTC TDA20 annual financial backtest
+on:
+  push:
+    branches: [research/backtest-20-tda-recognition-pnl-20261212]
+    paths: ['.github/workflows/okx-tda20-pnl.yml']
+permissions:
+  contents: write
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate recognition and financial adapter
+        run: |
+          python -m py_compile src/okx_tda20_pnl.py src/okx_tda20_recognition.py
+          python -m unittest discover -s tests -p 'test_okx_tda20_recognition.py'
+          python - <<'PY'
+          from src.okx_tda20_pnl import convert, time_group
+          row=dict(status='needs_review',origins=[],key_levels=[],session=None,direction='long')
+          assert convert(row)==[]
+          row.update(status='recognized', origins=[dict(state='active',tf='4h',kind='FVG'),dict(state='IFVG_repeat_policy_unverified')])
+          assert len(convert(row))==1 and convert(row)[0]['working_poi']['tf']=='4h'
+          row.update(origins=[],key_levels=[dict(state='unswept_in_available_history',kind='PDL',level=50000,available_at=900)])
+          assert convert(row)[0]['working_poi']['low']==50000
+          row.update(key_levels=[],session=dict(asia_level=50000),touch_at=1800)
+          assert convert(row)[0]['working_poi']['tf']=='SESSION'
+          PY
+      - name: Replay 365 days with frozen structural trailing
+        run: python -m src.okx_tda20_pnl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tda20-financial-365d
+          path: research/tda20-pnl-results/
+          if-no-files-found: error
+      - name: Publish only financial research outputs
+        run: |
+          test "$GITHUB_REF_NAME" = "research/backtest-20-tda-recognition-pnl-20261212"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/tda20-pnl-results/
+          git commit -m "Publish annual TDA20 financial results [skip ci]"
+          git push origin HEAD:refs/heads/research/backtest-20-tda-recognition-pnl-20261212
