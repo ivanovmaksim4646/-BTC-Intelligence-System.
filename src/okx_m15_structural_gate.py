@@ -76,13 +76,15 @@ def ob_zones(bars,step,at,direction):
 def session_sweep_events(bars, now):
     """Causal Asia sweep -> local M15 body break; FVG is optional context.
 
-    02–08 / 08–11 Warsaw are the existing research session windows.
+    Monday–Friday only; 02–08 / 08–11 Europe/Warsaw session windows.
     The one-left/right pivot is an internal structural level, not external BOS.
     Input must already be verified, contiguous closed M15 bars.
     """
     from zoneinfo import ZoneInfo
     tz=ZoneInfo("Europe/Warsaw")
     day=now.astimezone(tz).date()
+    # BTC trades 24/7, but this session-specific entry model is weekdays only.
+    if day.weekday()>=5:return []
     bars=[x for x in bars if x["t"]+M15<=now.timestamp()]
     def boundary(hour):
         return int(dt.datetime.combine(day,dt.time(hour),tzinfo=tz).timestamp())
