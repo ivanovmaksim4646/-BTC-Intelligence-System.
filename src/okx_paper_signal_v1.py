@@ -63,6 +63,9 @@ def evaluate(confluence, gate, now=None):
     for p in gate.get("structural_research",[]):
         if not isinstance(p,dict) or p.get("status")!="paper_candidate":continue
         if p.get("model") not in ("MTF_POI_QM_M15","SESSION_SWEEP_M15_SHIFT"):continue
+        if p.get("model")=="SESSION_SWEEP_M15_SHIFT":
+            from src.okx_m15_structural_gate import session_monitoring_enabled
+            if not session_monitoring_enabled(now):continue
         if (p.get("entry_mode")!="pending_limit_at_confirmed_shift" or
             p.get("venue_candle_close_verified") is not True or p.get("fvg_optional") is not True or
             p.get("entry_close_utc")!=close or p.get("poi_kind") not in ("OB","FVG","IFVG")):continue

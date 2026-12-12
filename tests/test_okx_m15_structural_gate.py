@@ -145,4 +145,32 @@ class M15GateTests(unittest.TestCase):
         with patch("src.okx_m15_structural_gate.prior_poi_zones",return_value=[z]), patch("src.okx_m15_structural_gate.ob_zones",return_value=[]):
             self.assertEqual(pending_limit_plans(frames,q,shift,"MTF_POI_QM_M15"),[])
 
+    def test_weekend_session_is_not_calculated(self):
+        from unittest.mock import patch
+        from src.okx_m15_structural_gate import session_sweep_events, session_monitoring_enabled
+        d=json.loads((Path(__file__).parent/"fixtures"/"okx_20261212_weekend_session_regression.json").read_text())
+        close=d["shift_close"];now=dt.datetime.fromtimestamp(close+30,dt.timezone.utc)
+        seq=d["snapshot"]["timeframes"]["15m"]["bars"]
+        self.assertFalse(session_monitoring_enabled(now))
+        self.assertEqual(session_sweep_events(seq,now),[])
+        self.assertEqual(session_sweep_events(seq,now+dt.timedelta(days=1)),[])
+        with patch("src.okx_m15_structural_gate.session_sweep_events",side_effect=AssertionError("session calculation on weekend")):
+            result=evaluate(d["snapshot"],now)
+        self.assertEqual(result["status"],"observed")
+        self.assertEqual(result["session_monitoring"],"disabled_weekend")
+        self.assertFalse(any(p["model"]=="SESSION_SWEEP_M15_SHIFT" for p in result["structural_research"]))
+        # Time-shifted synthetic weekday control, not a real Monday signal.
+        weekday=now+dt.timedelta(days=2)
+        events=session_sweep_events([{**b,"t":b["t"]+172800} for b in seq],weekday)
+        self.assertTrue(any(x["direction"]=="short" and x["shift_close"]==close+172800 for x in events))
+    def test_warsaw_weekend_boundaries_in_winter_and_summer(self):
+        from src.okx_m15_structural_gate import session_monitoring_enabled
+        for friday,sunday,utc_hour in ((dt.date(2026,12,11),dt.date(2026,12,13),23),(dt.date(2026,7,10),dt.date(2026,7,12),22)):
+            start=dt.datetime.combine(friday,dt.time(utc_hour),tzinfo=dt.timezone.utc)
+            end=dt.datetime.combine(sunday,dt.time(utc_hour),tzinfo=dt.timezone.utc)
+            self.assertTrue(session_monitoring_enabled(start-dt.timedelta(seconds=1)))
+            self.assertFalse(session_monitoring_enabled(start))
+            self.assertFalse(session_monitoring_enabled(end-dt.timedelta(seconds=1)))
+            self.assertTrue(session_monitoring_enabled(end))
+
 if __name__=="__main__":unittest.main()
