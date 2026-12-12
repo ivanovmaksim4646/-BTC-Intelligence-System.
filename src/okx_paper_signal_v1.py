@@ -62,7 +62,10 @@ def evaluate(confluence, gate, now=None):
     independent=[]
     for p in gate.get("structural_research",[]):
         if not isinstance(p,dict) or p.get("status")!="paper_candidate":continue
-        if p.get("model") not in ("MTF_POI_QM_M15","SESSION_SWEEP_M15_SHIFT"):continue
+        if p.get("model") not in ("MTF_POI_QM_M15","SESSION_SWEEP_M15_SHIFT","MAJOR_LIQUIDITY_SWEEP_M15","KEY_LEVEL_REACTION_M15"):continue
+        if p.get("model") in ("MAJOR_LIQUIDITY_SWEEP_M15","KEY_LEVEL_REACTION_M15"):
+            expected="major_liquidity_sweep" if p["model"]=="MAJOR_LIQUIDITY_SWEEP_M15" else "key_level_reaction"
+            if p.get("context_type")!=expected or not p.get("context_evidence") or p.get("origin_pois")!=[]:continue
         if p.get("model")=="SESSION_SWEEP_M15_SHIFT":
             from src.okx_m15_structural_gate import session_monitoring_enabled
             if not session_monitoring_enabled(now):continue
