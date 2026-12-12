@@ -1,0 +1,39 @@
+name: BTC backtest 17 - Fibonacci range and inside bar deviation
+on:
+  push:
+    branches: [research/backtest-17-fib-range-deviation-20261212]
+    paths:
+      - 'src/okx_range_deviation_research_v1.py'
+      - 'src/okx_range_deviation_comparison_research_v1.py'
+      - 'tests/test_okx_range_deviation_research_v1.py'
+      - '.github/workflows/okx-range-deviation-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/research/backtest-17-fib-range-deviation-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regression and range tests
+        run: python -m unittest discover -s tests -q
+      - name: Three-day technical smoke
+        run: python -u -m src.okx_range_deviation_comparison_research_v1 --mode smoke
+      - name: Annual 365-day replay only
+        run: python -u -m src.okx_range_deviation_comparison_research_v1 --mode full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual-range-deviation-comparison
+          path: research/range-deviation-results/
+      - name: Publish isolated comparison
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/range-deviation-results/
+          git commit -m "Publish annual range deviation replay [skip ci]"
+          git push origin HEAD:refs/heads/research/backtest-17-fib-range-deviation-20261212
