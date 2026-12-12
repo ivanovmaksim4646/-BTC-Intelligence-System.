@@ -1,0 +1,35 @@
+name: TDA20 recognition audit (no PnL)
+on:
+  push:
+    branches: [research/tda20-recognition-audit-20261212]
+    paths: ['.github/workflows/tda20-recognition.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate causal recognition
+        run: |
+          python -m py_compile src/okx_tda20_recognition.py
+          python -m unittest discover -s tests -p test_okx_tda20_recognition.py
+      - name: Recognize and render historical closed candles
+        run: python -m src.okx_tda20_recognition
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tda20-recognition-audit
+          path: research/tda20-recognition/
+          if-no-files-found: error
+      - name: Publish audit summary and examples only
+        run: |
+          test "$GITHUB_REF_NAME" = "research/tda20-recognition-audit-20261212"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/tda20-recognition/summary.json research/tda20-recognition/charts.html
+          git commit -m "Publish TDA20 recognition evidence [skip ci]"
+          git push origin HEAD:refs/heads/research/tda20-recognition-audit-20261212
