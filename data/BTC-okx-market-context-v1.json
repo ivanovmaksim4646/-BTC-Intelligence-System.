@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-12T23:01:03.939810+00:00",
+  "generated_at_utc": "2026-12-12T23:07:01.527935+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -10,9 +10,9 @@
       "timeframe": "5m",
       "status": "observed",
       "structure": "bullish",
-      "last_closed_candle_open_s": 1797116100,
-      "last_closed_candle_close_s": 1797116400,
-      "last_close": 48020.1,
+      "last_closed_candle_open_s": 1797116400,
+      "last_closed_candle_close_s": 1797116700,
+      "last_close": 47830.1,
       "confirmed_swing_highs": [
         {
           "t": 1797111600,
@@ -34,7 +34,18 @@
         }
       ],
       "swing_confirmation_delay_bars": 2,
-      "fresh_bos_or_choch": null,
+      "fresh_bos_or_choch": {
+        "kind": "bearish_shift_candidate",
+        "break_level": 48000.2,
+        "broken_swing_utc": "2026-12-12T22:45:00Z",
+        "confirmation": "closed_candle_below_confirmed_swing_low",
+        "previous_structure": "higher_highs_higher_lows",
+        "not_bos": true,
+        "source": "OKX BTC-USDT-SWAP",
+        "timeframe": "5m",
+        "event_close_s": 1797116700,
+        "classification": "algorithmic_closed_candle_structure_candidate_not_entry"
+      },
       "note": "HH/HL or LH/LL is descriptive; any fresh break is an algorithmic candidate, not an entry."
     },
     "15m": {
@@ -134,27 +145,27 @@
   "htf_structure": "mixed",
   "ltf_structure": "bullish",
   "liquidity_context": {
-    "book_timestamp_ms": 1797116462850,
-    "resting_side": "ask_heavier",
-    "resting_imbalance": -0.42937,
+    "book_timestamp_ms": 1797116820450,
+    "resting_side": "bid_heavier",
+    "resting_imbalance": 0.753187,
     "open_interest_change": {
-      "delta_btc": -27.9524,
-      "delta_percent": -0.0848,
-      "oi_btc": 32936.058200000116,
-      "elapsed_seconds": 315.535,
+      "delta_btc": -129.9701,
+      "delta_percent": -0.39461,
+      "oi_btc": 32806.08810000012,
+      "elapsed_seconds": 357.618,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": -2.37168085219e-05,
+      "rate_fraction": -2.29385065231e-05,
       "next_funding_time_ms": 1797148800000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 47968.7,
-      "index_price": 47989.9,
-      "premium_bps": -4.417596,
-      "mark_timestamp_ms": 1797116463224,
-      "index_timestamp_ms": 1797116463097,
+      "mark_price": 47907.8,
+      "index_price": 47929.8,
+      "premium_bps": -4.590046,
+      "mark_timestamp_ms": 1797116820815,
+      "index_timestamp_ms": 1797116820577,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": {
@@ -168,9 +179,7 @@
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
-  "observational_divergences": [
-    "bullish_swing_vs_ask_heavier_resting_book"
-  ],
+  "observational_divergences": [],
   "ifvg_context": [
     {
       "tf": "1h",
@@ -310,10 +319,10 @@
             }
           ],
           "last_body_break": {
-            "direction": "long",
-            "level": 48086.6,
-            "pivot_t": 1797111600,
-            "close_t": 1797114600
+            "direction": "short",
+            "level": 48000.2,
+            "pivot_t": 1797115500,
+            "close_t": 1797116700
           }
         },
         "wider_proxy": {
@@ -369,10 +378,10 @@
         },
         "report_bias": {
           "direction": "long",
-          "local_relation": "aligned_local_break",
+          "local_relation": "opposing_local_break",
           "local_direction": "long",
-          "local_break_status": "aligned_with_swings",
-          "local_break_age_bars": 6,
+          "local_break_status": "opposed_by_swings",
+          "local_break_age_bars": 0,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
