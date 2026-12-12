@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from src.okx_range_deviation_research_v1 import inside_bounds,aggregate,range_plan,deviation_events,fib_bounds,H4,M15
+from src.okx_range_deviation_research_v1 import inside_bounds,aggregate,range_plan,deviation_events,fib_bounds,H4,M15,inside_liquidity,qualified_inside_bounds
 
 def bar(t,l,h,c,o=None):return dict(t=t,l=l,h=h,c=c,o=c if o is None else o)
 class RangeTests(unittest.TestCase):
@@ -29,6 +29,25 @@ class RangeTests(unittest.TestCase):
             self.assertEqual(plan["take_profit"],150)
             self.assertLess(plan["stop_loss"],95)
             self.assertEqual(range_plan(r,{},"long",99,95,{},0)["status"],"withheld")
+    def test_inside_liquidity_near_and_far(self):
+        r=dict(low=100,high=110,mother_open=H4,anchor_open=2*H4,confirmed_at=3*H4)
+        bars=[bar(0,98,108,105),bar(H4,99,112,106),bar(2*H4,100,110,105)]
+        with patch("src.okx_range_deviation_research_v1.major_levels",return_value=[dict(level=118,side="high",kind="PD1H",available_at=0)]):
+            self.assertEqual(inside_liquidity(r,bars)["relation"],"before")
+        with patch("src.okx_range_deviation_research_v1.major_levels",return_value=[dict(level=140,side="high",kind="PD1H",available_at=0)]):
+            self.assertIsNone(inside_liquidity(r,bars))
+    def test_inside_after_break_and_no_stale_sweep(self):
+        r=dict(low=100,high=110,mother_open=H4,anchor_open=2*H4,confirmed_at=3*H4)
+        bars=[bar(0,98,108,105),bar(H4,99,116,115),bar(2*H4,100,110,105)]
+        lvl=dict(level=113,side="high",kind="PD1H",available_at=0)
+        with patch("src.okx_range_deviation_research_v1.major_levels",return_value=[lvl]):
+            self.assertEqual(inside_liquidity(r,bars)["relation"],"after_break")
+            bars[0]=bar(0,98,114,105)
+            self.assertIsNone(inside_liquidity(r,bars))
+    def test_unqualified_inside_not_admitted(self):
+        bars=[bar(0,90,120,110),bar(H4,95,115,105)]
+        with patch("src.okx_range_deviation_research_v1.major_levels",return_value=[]):
+            self.assertIsNone(qualified_inside_bounds(bars,H4,"IB_H4",bars))
     def test_no_sweep_before_confirm(self):
         r={"low":100,"high":150,"confirmed_at":10*M15}
         bars=[bar(i*M15,95,120,110) for i in range(5)]

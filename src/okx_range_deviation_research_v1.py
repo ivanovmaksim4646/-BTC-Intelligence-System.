@@ -70,13 +70,69 @@ def fib_bounds(bars):
     r=max(found,key=lambda r:(r["confirmed_at"],r["anchor_open"]))
     return r if active(r,bars,H4) else None
 
+def major_levels(h4,at):
+    """Previous completed UTC day/week extremes, plus confirmed D1/W1 pivots.
+    Each level carries its first usable timestamp. Never read an open source bar."""
+    out=[]
+    for step,offset,prefix in ((DAY,0,"D1"),(WEEK,4*DAY,"W1")):
+        bars=[b for b in aggregate(h4,step,offset) if b["t"]+step<=at]
+        if not bars:continue
+        prev=bars[-1]
+        for side,field,suffix in (("high","h","H"),("low","l","L")):
+            out.append(dict(level=prev[field],side=side,kind="P"+prefix+suffix,available_at=prev["t"]+step))
+        for direction,side in (("long","high"),("short","low")):
+            for p in confirmed_pivots(bars,step,direction,at):
+                out.append(dict(level=p["level"],side=side,kind=prefix+"_SWING_"+side.upper(),available_at=p["confirmed_at"]))
+    return out
+
+def touches(bar,lvl):
+    return bar["h"]>=lvl["level"] if lvl["side"]=="high" else bar["l"]<=lvl["level"]
+
+def inside_liquidity(r,h4):
+    """Qualify at the inside candle close, not at a later deviation.
+    Before: untouched major level outside the IB, distance <= one IB width.
+    After: first touch/break during mother or inside candle; wick/body distinguished.
+    """
+    lo,hi=r["low"],r["high"];width=hi-lo
+    if width<=0:return None
+    mother=r["mother_open"];anchor=r["anchor_open"];end=r["confirmed_at"]
+    observed=[b for b in h4 if b["t"]+H4<=end]
+    found=[]
+    levels=major_levels(observed,mother)+major_levels(observed,anchor)
+    for lvl in levels:
+        price=lvl["level"];avail=lvl["available_at"]
+        if not observed or avail<observed[0]["t"]:continue
+        hits=[b for b in observed if b["t"]>=avail and touches(b,lvl)]
+        if hits:
+            hit=hits[0]
+            if not mother<=hit["t"]<end:continue
+            broke=hit["c"]>price if lvl["side"]=="high" else hit["c"]<price
+            # A mere equality/touch is not a sweep or break.
+            crossed=hit["h"]>price if lvl["side"]=="high" else hit["l"]<price
+            if crossed:found.append({**lvl,"relation":"after_break" if broke else "after_sweep","event_open":hit["t"]})
+        else:
+            dist=price-hi if lvl["side"]=="high" else lo-price
+            if 0<dist<=width:found.append({**lvl,"relation":"before","distance":dist})
+    if not found:return None
+    return min(found,key=lambda v:(v["relation"]=="before",v.get("distance",0),-v.get("event_open",0),v["kind"]))
+
+def qualified_inside_bounds(bars,step,kind,h4):
+    for i in range(len(bars)-1,0,-1):
+        a,b=bars[i-1:i+1]
+        if b["t"]!=a["t"]+step or not (b["h"]<a["h"] and b["l"]>a["l"]):continue
+        r=dict(kind=kind,low=b["l"],high=b["h"],confirmed_at=b["t"]+step,anchor_open=b["t"],mother_open=a["t"])
+        if not active(r,bars,step):continue
+        evidence=inside_liquidity(r,h4)
+        if evidence:return {**r,"major_liquidity":evidence}
+    return None
+
 def ranges(h4):
     key=(h4[0]["t"],h4[-1]["t"]) if h4 else None
     if key is None:return []
     if key not in CACHE:
-        values=[fib_bounds(h4),inside_bounds(h4,H4,"IB_H4"),
-                inside_bounds(aggregate(h4,DAY),DAY,"IB_D1"),
-                inside_bounds(aggregate(h4,WEEK,4*DAY),WEEK,"IB_W1")]
+        values=[fib_bounds(h4),qualified_inside_bounds(h4,H4,"IB_H4",h4),
+                qualified_inside_bounds(aggregate(h4,DAY),DAY,"IB_D1",h4),
+                qualified_inside_bounds(aggregate(h4,WEEK,4*DAY),WEEK,"IB_W1",h4)]
         CACHE.clear();CACHE[key]=[x for x in values if x]
     return CACHE[key]
 
