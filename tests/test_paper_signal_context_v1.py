@@ -44,9 +44,13 @@ class Tests(unittest.TestCase):
         row["signal_context"]=s
         new=paper_candidate(row,NOW)
         self.assertEqual(old["id"],new["id"])
-        self.assertIn("За: Структура M15 LONG; Spot Delta M15 +10.00 BTC",new["text"])
-        self.assertIn("Futures Delta M15 -20.00 BTC",new["text"])
-        self.assertIn("Немає даних:",new["text"])
+        self.assertIn("✅ За: Структура M15; Spot Δ M15",new["text"])
+        self.assertIn("⚠️ Проти: Структура H4; Futures Δ M15",new["text"])
+        self.assertIn("Spot: н/д / +10.0 / н/д / н/д BTC",new["text"])
+        self.assertIn("Futures: н/д / -20.0 / н/д / н/д BTC",new["text"])
+        self.assertIn("Н/Д:",new["text"])
+        self.assertIn("\n\n✅ За:",new["text"])
+        self.assertNotIn("Фактори: +",new["text"])
         self.assertLess(len(new["text"]),4096)
         self.assertEqual({k:v for k,v in row.items() if k!="signal_context"},admit(p,[],NOW,True))
     def test_malformed_snapshot_format_safe(self):

@@ -221,7 +221,7 @@ def paper_candidate(row, now):
     if rr<2:
         return None
     marker="🟢" if d=="long" else "🔴"
-    text=f"🚨 {marker} BTC PAPER {d.upper()}\nEntry {e:,.2f} | SL {s:,.2f}\nTP {t:,.2f} | RR 1:{rr:.2f} net\nЛіміт до інвалідації"
+    text=f"🚨 {marker} BTC PAPER {d.upper()}\n\nEntry {e:,.2f}\nSL {s:,.2f} | TP {t:,.2f}\nRR 1:{rr:.2f} net\nЛіміт до інвалідації"
     try:
         from src.paper_signal_context_v1 import format_snapshot
         text+=format_snapshot(row.get("signal_context"))
@@ -242,8 +242,15 @@ def save(path, doc):
 def send(token, chat_id, message, opener=urlopen, *, silent=False):
     if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+",token) or not re.fullmatch(r"-?[0-9]+",chat_id):
         raise ValueError("invalid_credentials_format")
+    payload={"chat_id":chat_id,"text":message,"disable_notification":silent}
+    # HTML is generated only for our own PAPER notifications; escape all content.
+    if any(line.startswith(("🚨 🟢 BTC PAPER ","🚨 🔴 BTC PAPER ")) for line in message.splitlines()):
+        from html import escape
+        bold_prefixes=("🚨 ","Entry ","SL ","RR ","✅ За:","⚠️ Проти:","Δ M5")
+        payload["text"]="\n".join("<b>"+escape(line)+"</b>" if line.startswith(bold_prefixes) else escape(line) for line in message.split("\n"))
+        payload["parse_mode"]="HTML"
     req=Request("https://api.telegram.org/bot"+token+"/sendMessage",
-                data=json.dumps({"chat_id":chat_id,"text":message,"disable_notification":silent}).encode(),
+                data=json.dumps(payload).encode(),
                 headers={"Content-Type":"application/json"},method="POST")
     with opener(req,timeout=10) as response:
         payload=json.load(response)
