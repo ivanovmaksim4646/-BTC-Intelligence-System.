@@ -1,0 +1,170 @@
+"""Short historical recognition audit; no PnL simulation or live writes.
+OKX is a proxy for chart venue, not exact cross-exchange parity.
+Expected labels are evaluated only after recognition; no labels as inputs.
+"""
+import bisect
+import datetime as dt
+import json
+from pathlib import Path
+import time
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from src.okx_live_parity_replay_v1 import validate_history
+from src.okx_tda23_inside_context import aggregate
+from src.okx_tda23_range_evidence import fib_range
+from src.okx_deviation_episode_research import episodes
+
+ROOT = Path("research/deviation-validation/results")
+S=900
+DAY=86400
+CASES=(
+    dict(name="BTC-2025-01-13", symbol="BTC-USDT-SWAP", start="2025-01-12",
+         end="2025-01-15", reference=dict(direction="long",low=90900,high=104600,
+         extreme=89019.8,entry=91799.9,shift_tf="15m")),
+    dict(name="WLD-2026-10-21", symbol="WLD-USDT-SWAP", start="2026-10-20",
+         end="2026-10-23", reference=dict(direction="short",low=.466,high=.589,
+         extreme=.5982,entry=.5793,shift_tf="1h")),
+)
+
+def ts(s):
+    return int(dt.datetime.fromisoformat(s).replace(tzinfo=dt.timezone.utc).timestamp())
+
+def fetch(symbol, lower, end):
+    cursor=end; result=[]
+    while cursor>lower:
+        query=urlencode(dict(instId=symbol,bar="15m",limit=300,after=cursor*1000))
+        url="https://www.okx.com/api/v5/market/history-candles?"+query
+        for attempt in range(4):
+            try:
+                with urlopen(Request(url,headers={"User-Agent":"BTC-Intelligence-research/1.0"}),timeout=20) as f:
+                    data=json.load(f)
+                if str(data.get("code"))!="0" or not data.get("data"):
+                    raise ValueError(str(data)[:200])
+                break
+            except (OSError,ValueError):
+                if attempt==3: raise
+                time.sleep(2**attempt)
+        last=cursor
+        for row in data["data"]:
+            t=int(row[0])//1000
+            if len(row)<9 or str(row[8])!="1" or t>=last or t%S:
+                raise ValueError("invalid closed candle chronology")
+            last=t
+            if t>=lower:
+                o,h,l,c=map(float,row[1:5])
+                result.append(dict(t=t,o=o,h=h,l=l,c=c))
+        if last>=cursor:raise ValueError("stalled cursor")
+        cursor=last
+        time.sleep(.25)
+    return validate_history(result[::-1],lower,end,S)
+
+def pivots(rows,step,depth,direction,at):
+    """Diagnostic local swing proxy, independent of production Shift."""
+    key="h" if direction=="long" else "l"
+    out=[]
+    for i in range(depth,len(rows)-depth):
+        p=rows[i]; confirmed=rows[i+depth]["t"]+step
+        if confirmed>at:break
+        v=p[key]; peers=rows[i-depth:i]+rows[i+1:i+depth+1]
+        if all(v>b[key] if direction=="long" else v<b[key] for b in peers):
+            out.append(dict(level=v,pivot_at=p["t"],confirmed_at=confirmed))
+    return out
+
+def shift_after(rows,step,episode,at,depth):
+    """Earliest body close through nearest opposite pre-extreme swing.
+    Diagnostic only: this pivot proxy is not a replacement of frozen QM.
+    """
+    direction=episode["direction"];long=direction=="long"
+    extreme_open=episode["extreme_open"]
+    anchor=extreme_open//step*step
+    seq=[b for b in rows if b["t"]+step<=at]
+    prior=pivots(seq,step,depth,direction,anchor)
+    if not prior:return None
+    p=prior[-1]; level=p["level"]
+    # No previously broken swing masquerading as a fresh shift.
+    through=lambda b:b["c"]>level if long else b["c"]<level
+    if any(through(b) for b in seq if p["confirmed_at"]<=b["t"]<anchor):
+        return None
+    for b in seq:
+        if b["t"]<anchor:continue
+        if b["l"]<episode["extreme"] if long else b["h"]>episode["extreme"]:
+            return None
+        if through(b):
+            return dict(tf="15m" if step==900 else "1h",direction=direction,
+                touch_at=anchor,extreme=episode["extreme"],shift_close=b["t"]+step,
+                swing_level=level,shift_price=b["c"],pivot_depth=depth)
+    return None
+
+def recognize(rows,start,end):
+    frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),
+            "1d":aggregate(rows,DAY)}
+    opens={k:[b["t"] for b in v] for k,v in frames.items()}
+    steps={"15m":900,"1h":3600,"4h":14400,"1d":DAY}
+    cache={};found={};range_changes=[];last={};phases={}
+    for at in range(start+S,end+1,S):
+        for tf in ("4h","1d"):
+            step=steps[tf]
+            n=bisect.bisect_right(opens[tf],at-step)
+            key=(tf,n)
+            if key not in cache:
+                cache[key]=fib_range(frames[tf][:n],step,at)
+            bounds=cache[key]
+            if bounds!=last.get(tf):
+                range_changes.append(dict(at=at,tf=tf,bounds=bounds));last[tf]=bounds
+            if not bounds:continue
+            i=bisect.bisect_left(opens["15m"],bounds["confirmed_at"])
+            j=bisect.bisect_right(opens["15m"],at-S)
+            state=episodes(bounds,rows[i:j],S,at)
+            phase=state["phase"];phases[phase]=phases.get(phase,0)+1
+            e=state["current"]
+            if not e or e["extreme_open"]<start:continue
+            for shift_tf in ("15m","1h"):
+                for depth in (1,2):
+                    q=shift_after(frames[shift_tf],steps[shift_tf],e,at,depth)
+                    if not q:continue
+                    k=(tf,bounds["confirmed_at"],e["extreme_open"],shift_tf,depth,q["shift_close"])
+                    if k not in found:
+                        found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
+                            episode=e.copy(),shift=q,phase=phase)
+    return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases)
+
+def compare(result,ref):
+    # Report continuous errors instead of tuning thresholds to these examples.
+    rows=[]
+    for r in result["recognitions"]:
+        if r["shift"]["direction"]!=ref["direction"]:continue
+        b=r["bounds"]; e=r["episode"]
+        rows.append(dict(observed_at=r["observed_at"],range_tf=r["range_tf"],
+            shift_tf=r["shift"]["tf"],pivot_depth=r["shift"]["pivot_depth"],
+            low_error_pct=100*(b["low"]/ref["low"]-1),
+            high_error_pct=100*(b["high"]/ref["high"]-1),
+            extreme_error_pct=100*(e["extreme"]/ref["extreme"]-1),
+            shift_price_error_pct=100*(r["shift"]["shift_price"]/ref["entry"]-1)))
+    return rows
+
+def main():
+    ROOT.mkdir(parents=True,exist_ok=True)
+    summary=[]
+    for case in CASES:
+        start,end=ts(case["start"]),ts(case["end"])
+        try:
+            rows=fetch(case["symbol"],start-60*DAY,end)
+            observed=recognize(rows,start,end)
+            errors=compare(observed,case["reference"])
+            result=dict(case=case,venue="OKX cross-venue proxy",bars=len(rows),
+                **observed,comparison=errors,validation="NOT_VALIDATED",
+                limitations=["Current fib_range detector is under audit, not fixed.",
+                 "Local pivot proxies not independently validated Shift.",
+                 "No POI/FTA/entry/SL/TP decision or negative case validation yet."])
+        except (OSError,ValueError) as exc:
+            result=dict(case=case,validation="DATA_UNAVAILABLE",error=str(exc))
+        (ROOT/(case["name"]+".json")).write_text(json.dumps(result,indent=2,allow_nan=False))
+        row=dict(case=case["name"],validation=result["validation"],
+                 bars=result.get("bars"),recognitions=len(result.get("recognitions",[])),
+                 range_changes=result.get("range_changes"),comparison=result.get("comparison"),error=result.get("error"))
+        summary.append(row)
+        print("DEVIATION_CASE",json.dumps(row,allow_nan=False),flush=True)
+    (ROOT/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
+
+if __name__=="__main__":
+    main()
