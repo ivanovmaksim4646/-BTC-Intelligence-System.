@@ -1,0 +1,34 @@
+name: BTC TDA23 historical context audit
+on:
+  push:
+    branches: ['research/tda23-range-followup-20261213']
+    paths: ['.github/workflows/okx-tda23-context-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python -m unittest discover -s tests -p 'test_okx_tda23*.py'
+      - uses: actions/checkout@v4
+        with:
+          ref: research/backtest-22-poi-reaction-20261213
+          path: archive22
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: .live-parity-cache
+          key: tda22-okx-31216-${{ hashFiles('research/structural-stop-trailing-results/365-day-trailing.json') }}
+      - run: python -m src.okx_tda23_context_audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tda23-historical-context-audit
+          path: research/tda23-context-audit/
+          if-no-files-found: warn
