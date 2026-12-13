@@ -1,0 +1,56 @@
+import unittest
+from src.okx_deviation_episode_research import episodes, route_geometry
+
+B = {"low": 90, "high": 110, "confirmed_at": 0}
+S = 900
+
+def bar(i, l, h, c):
+    return dict(t=i*S, l=l, h=h, c=c)
+
+class EpisodeTests(unittest.TestCase):
+    def test_later_opposite_sweep_after_reclaim(self):
+        rows = [bar(0, 89, 100, 94), bar(1, 95, 105, 100), bar(2, 100, 112, 108)]
+        result = episodes(B, rows, S, 3*S)
+        self.assertEqual(result["phase"], "reclaimed")
+        self.assertEqual(result["current"]["direction"], "short")
+        self.assertEqual(result["current"]["extreme"], 112)
+        self.assertEqual(result["past"][0]["direction"], "long")
+
+    def test_no_future_and_outside_close_not_retirement(self):
+        rows = [bar(0, 88, 100, 89), bar(1, 87, 95, 93)]
+        first = episodes(B, rows, S, S)
+        self.assertEqual(first["phase"], "excursion")
+        self.assertEqual(first["current"]["extreme"], 88)
+        later = episodes(B, rows, S, 2*S)
+        self.assertEqual(later["phase"], "reclaimed")
+        self.assertEqual(later["current"]["extreme"], 87)
+
+    def test_double_edge_ambiguous(self):
+        self.assertEqual(episodes(B, [bar(0, 88, 112, 100)], S, S)["phase"],
+                         "ambiguous_intrabar_order")
+
+    def test_gap(self):
+        self.assertEqual(episodes(B, [bar(1, 88, 100, 95)], S, 2*S)["phase"],
+                         "history_unverified")
+
+    def test_same_side_new_episode_after_inside(self):
+        rows = [bar(0, 87, 100, 94), bar(1, 93, 105, 100), bar(2, 89, 100, 94)]
+        result = episodes(B, rows, S, 3*S)
+        self.assertEqual(result["current"]["extreme"], 89)
+        self.assertEqual(result["past"][0]["extreme"], 87)
+
+    def test_m15_and_h1_separate_routes(self):
+        episode = episodes(B, [bar(0, 100, 112, 108)], S, S)["current"]
+        for tf in ("15m", "1h"):
+            q = dict(tf=tf, direction="short", touch_at=0, extreme=112,
+                     shift_close=3600 if tf=="1h" else 1800)
+            self.assertTrue(route_geometry(B, episode, q, 105, 113, 90, 3600)["eligible"])
+            self.assertFalse(route_geometry(B, episode, q, 105, 111, 90, 3600)["eligible"])
+
+    def test_no_trade_before_reclaim(self):
+        e = episodes(B, [bar(0, 100, 112, 111)], S, S)["current"]
+        q = dict(tf="15m", direction="short", touch_at=0, extreme=112, shift_close=1800)
+        self.assertFalse(route_geometry(B, e, q, 105, 113, 90, 1800)["eligible"])
+
+if __name__ == "__main__":
+    unittest.main()
