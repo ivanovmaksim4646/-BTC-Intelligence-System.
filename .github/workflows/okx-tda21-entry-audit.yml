@@ -1,0 +1,33 @@
+name: BTC TDA21 actual entry evidence audit
+on:
+  push:
+    branches: [research/tda21-entry-evidence-audit-20261213]
+    paths: ['.github/workflows/okx-tda21-entry-audit.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Validate audit code
+        run: python -m py_compile src/okx_tda21_entry_audit.py
+      - name: Verify candles and generate all trade charts
+        run: python -m src.okx_tda21_entry_audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tda21-actual-trade-charts
+          path: research/tda21-entry-audit/
+          if-no-files-found: error
+      - name: Publish audit summary and evidence only
+        run: |
+          test "$GITHUB_REF_NAME" = "research/tda21-entry-evidence-audit-20261213"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/tda21-entry-audit/summary.json research/tda21-entry-audit/evidence.json
+          git commit -m "Publish actual #21 trade evidence audit [skip ci]"
+          git push origin HEAD:refs/heads/research/tda21-entry-evidence-audit-20261213
