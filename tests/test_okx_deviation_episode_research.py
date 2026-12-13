@@ -1,5 +1,5 @@
 import unittest
-from src.okx_deviation_episode_research import episodes, route_geometry
+from src.okx_deviation_episode_research import episodes, route_geometry, preferred_confirmation
 
 B = {"low": 90, "high": 110, "confirmed_at": 0}
 S = 900
@@ -51,6 +51,18 @@ class EpisodeTests(unittest.TestCase):
         e = episodes(B, [bar(0, 100, 112, 111)], S, S)["current"]
         q = dict(tf="15m", direction="short", touch_at=0, extreme=112, shift_close=1800)
         self.assertFalse(route_geometry(B, e, q, 105, 113, 90, 1800)["eligible"])
+
+    def test_h1_priority_without_future_confirmation(self):
+        episode = episodes(B, [bar(0, 100, 105, 104), bar(1, 103, 112, 108)], S, 2*S)["current"]
+        m15 = dict(tf="15m", direction="short", touch_at=900, extreme=112, shift_close=2700)
+        h1 = dict(tf="1h", direction="short", touch_at=0, extreme=112, shift_close=7200)
+        for tf in ("1d", "4h"):
+            def choose(shifts, at):
+                return preferred_confirmation(B, episode, shifts, 105, 113, 90, at, tf)
+            self.assertEqual(choose([m15, h1], 3600)["shift"]["tf"], "15m")
+            self.assertIsNone(choose([h1], 3600))
+            self.assertEqual(choose([h1], 7200)["shift"]["tf"], "1h")
+            self.assertEqual(choose([m15, h1], 7200)["shift"]["tf"], "1h")
 
 if __name__ == "__main__":
     unittest.main()
