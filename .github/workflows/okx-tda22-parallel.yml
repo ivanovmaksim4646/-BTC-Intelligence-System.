@@ -1,0 +1,40 @@
+name: BTC TDA22 independent parallel replay
+on:
+  push:
+    branches: ['research/backtest-22-parallel-20261213']
+    paths: ['.github/workflows/okx-tda22-parallel.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tda22-parallel-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Test recognition and verify archived control
+        run: |
+          python -m unittest discover -s tests -p 'test_okx_tda20_recognition.py'
+          python -m unittest discover -s tests -p 'test_okx_tda22*.py'
+      - uses: actions/cache@v4
+        with:
+          path: .live-parity-cache
+          key: tda22-okx-31216-${{ hashFiles('research/structural-stop-trailing-results/365-day-trailing.json') }}
+      - name: Gate on four OKX hashes, historical Shift evidence and one-day smoke
+        run: python -m src.okx_tda22_replay --verify-only
+      - name: Reproduce control 13 and run 22A and 22B
+        run: |
+          export PYTHONUNBUFFERED=1
+          python -m src.okx_tda22_replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tda22-parallel-results-${{ github.run_attempt }}
+          path: research/tda22-results/
+          if-no-files-found: warn
