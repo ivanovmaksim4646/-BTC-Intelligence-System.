@@ -91,9 +91,28 @@ def run_overlay(history,idx,events,start,end,policy):
 
 def key(row):return (row["direction"],row["shift_close_utc"])
 def compare_control(actual,expected):
-    assert actual["stats"]==expected["stats"],"control stats changed"
-    fields=("id","status","entry","stop_loss","take_profit","r_multiple")
-    assert [[r.get(k) for k in fields] for r in actual["journal"]]==[[r.get(k) for k in fields] for r in expected["journal"]],"control journal changed"
+    # Preserve exact parity. Diagnostics are persisted before failing, never
+    # substitute stored #13 outcomes for a freshly reproduced control.
+    fields=("id","status","direction","entry","stop_loss","take_profit","r_multiple",
+            "risk_usd","quantity_btc","pnl_usd","fill_bar","closed_at","exit_reason",
+            "active_stop_loss","trail_history")
+    av,ev=actual["stats"],expected["stats"]
+    differences={k:{"actual":av.get(k),"expected":ev.get(k)}
+                 for k in sorted(set(av)|set(ev)) if av.get(k)!=ev.get(k)}
+    aj,ej=actual["journal"],expected["journal"]
+    first=None
+    for i,(a,e) in enumerate(zip(aj,ej)):
+        diff={k:{"actual":a.get(k),"expected":e.get(k)} for k in fields if a.get(k)!=e.get(k)}
+        if diff:
+            first={"index":i,"actual_id":a.get("id"),"expected_id":e.get("id"),"fields":diff}
+            break
+    diagnostic={"python":__import__("sys").version,"stats_differences":differences,
+                "actual_orders":len(aj),"expected_orders":len(ej),"first_journal_mismatch":first}
+    ROOT.mkdir(parents=True,exist_ok=True)
+    (ROOT/"control-parity-diagnostic.json").write_text(json.dumps(diagnostic,indent=2,allow_nan=False)+"\n")
+    print("TDA21_CONTROL_DIAGNOSTIC",json.dumps(diagnostic,allow_nan=False),flush=True)
+    assert not differences,"control stats changed"
+    assert len(aj)==len(ej) and first is None,"control journal changed"
 
 def main():
     start,end=base.utc_date(base.START),base.utc_date(base.END)
@@ -104,6 +123,9 @@ def main():
     idx=base.indexes(history)
     with patch.object(base,"advance",advance):
         control=baseline_run(history,start,end,"365-day-tda21-control",True)
+    ROOT.mkdir(parents=True,exist_ok=True)
+    base.ROOT=ROOT
+    base.write_result(control,history)
     compare_control(control,expected)
     print("TDA21_CONTROL_PARITY_OK",flush=True)
     rec.main()
