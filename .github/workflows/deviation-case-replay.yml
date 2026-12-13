@@ -1,0 +1,24 @@
+name: Deviation historical example recognition
+on:
+  push:
+    branches: ['research/tda-deviation-example-validation-20261213']
+    paths: ['.github/workflows/deviation-case-replay.yml', 'src/okx_deviation_case_replay.py']
+permissions:
+  contents: read
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Short recognition audit only
+        run: PYTHONUNBUFFERED=1 python -m src.okx_deviation_case_replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deviation-example-diagnostics
+          path: research/deviation-validation/results/
+          if-no-files-found: warn
