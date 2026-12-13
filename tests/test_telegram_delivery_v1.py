@@ -53,6 +53,17 @@ class TelegramDeliveryTests(unittest.TestCase):
             send("123:dummy","123","TEST",lambda *a,**k:io.BytesIO(b'{"ok":false}'))
 
 
+    def test_paper_html_format_and_escape(self):
+        def fake(req,timeout):
+            p=json.loads(req.data)
+            self.assertEqual(p["parse_mode"],"HTML")
+            self.assertIn("<b>🚨 🔴 BTC PAPER SHORT</b>",p["text"])
+            self.assertIn("<b>Entry 100</b>",p["text"])
+            self.assertIn("&lt;unsafe&gt; &amp;",p["text"])
+            self.assertNotIn("<unsafe>",p["text"])
+            return io.BytesIO(b'{"ok":true,"result":{"message_id":42}}')
+        self.assertEqual(send("123:dummy","123","🚨 🔴 BTC PAPER SHORT\n\nEntry 100\n<unsafe> &",fake),42)
+
     def test_paper_only_admitted_and_net_rr(self):
         from src.telegram_delivery_v1 import paper_candidate
         now,_=self.fixture()

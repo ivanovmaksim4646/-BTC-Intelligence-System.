@@ -79,25 +79,56 @@ def snapshot(preview, context, now):
     return result
 
 def format_snapshot(value):
+    """Compact notification only. Full precision and reasons remain in journal."""
     v = obj(value)
     if v.get("schema") != 1 or not isinstance(v.get("factors"),list):
-        return "\nКонтекст: немає збереженого зрізу"
-    groups = {k:[] for k in ("for","against","neutral","missing")}
+        return "\n\nКонтекст: немає збереженого зрізу"
+    by_name={}
     for f in v["factors"]:
-        if isinstance(f,dict) and f.get("status") in groups and isinstance(f.get("name"),str) and isinstance(f.get("detail"),str):
-            groups[f["status"]].append(f)
-    def line(key, label, detail=True):
-        rows=groups[key]
-        return label+": "+("; ".join(x["name"]+(" "+x["detail"] if detail else "") for x in rows) if rows else "немає")
-    basis = "графік + OF-фільтр" if v.get("basis") == "structure + OF gate" else "графічний сетап"
+        if isinstance(f,dict) and f.get("status") in ("for","against","neutral","missing") and isinstance(f.get("name"),str) and isinstance(f.get("detail"),str):
+            by_name[f["name"]]=f
     def group_name(name):
-        for prefix in ("Структура", "Spot Delta", "Futures Delta"):
-            if name.startswith(prefix+" "):
-                return prefix
+        for prefix in ("Структура","Spot Delta","Futures Delta"):
+            if name.startswith(prefix+" "):return prefix
         return name
-    all_groups={group_name(f["name"]) for rows in groups.values() for f in rows}
-    observed_groups={group_name(f["name"]) for key in ("for","against","neutral") for f in groups[key]}
-    # A group is available if at least one of its observations is available.
-    coverage=f"Групи даних: {len(observed_groups)}/{len(all_groups)} (часткова доступність можлива)"
-    counts = f"Фактори: +{len(groups['for'])} / −{len(groups['against'])} / нейтр. {len(groups['neutral'])} / н/д {len(groups['missing'])}"
-    return "\n"+ "\n".join([f"Основа: {basis}",coverage,counts,line("for","За"),line("against","Проти"),line("neutral","Контекст"),line("missing","Немає даних",False),"Контекст інформаційний; кількість ≠ ймовірність."]) 
+    groups={group_name(n) for n in by_name}
+    available={group_name(n) for n,f in by_name.items() if f["status"]!="missing"}
+    def group_labels(status):
+        parts=[]
+        for prefix,label in (("Структура","Структура"),("Spot Delta","Spot Δ"),("Futures Delta","Futures Δ")):
+            tfs=[LABELS[tf] for tf in TFS if obj(by_name.get(prefix+" "+LABELS[tf])).get("status")==status]
+            if tfs:parts.append(label+" "+"/".join(tfs))
+        parts.extend(n for n,f in by_name.items() if group_name(n)==n and f["status"]==status)
+        return "; ".join(parts)
+    def delta_line(prefix,label):
+        values=[]
+        for tf in TFS:
+            f=obj(by_name.get(prefix+" "+LABELS[tf]))
+            n=number(f.get("detail","").removesuffix(" BTC")) if f.get("status") in ("for","against","neutral") else None
+            values.append("н/д" if n is None else f"{n:+.1f}")
+        return label+": "+" / ".join(values)+" BTC"
+    basis="графік + OF-фільтр" if v.get("basis")=="structure + OF gate" else "графічний сетап"
+    lines=[f"Основа: {basis} · дані {len(available)}/{len(groups)}",
+           "", "✅ За: "+(group_labels("for") or "не виявлено"),
+           "⚠️ Проти: "+(group_labels("against") or "не виявлено серед доступних даних"),
+           "", "Δ M5 / M15 / H1 / H4",
+           delta_line("Spot Delta","Spot"),delta_line("Futures Delta","Futures")]
+    mixed=[LABELS[tf] for tf in TFS if obj(by_name.get("Структура "+LABELS[tf])).get("status")=="neutral"]
+    neutral=[]
+    if mixed:neutral.append("Структура "+"/".join(mixed)+" змішана")
+    for name in ("OI","Funding","Mark/index","Order Book","BTC.D / TOTAL"):
+        f=obj(by_name.get(name))
+        if f.get("status")=="neutral":
+            detail=f["detail"].split(" (",1)[0].split(";",1)[0]
+            if name=="OI":detail+=" (напрям невідомий)"
+            neutral.append(("" if name=="BTC.D / TOTAL" else name+" ")+detail)
+    if neutral:lines.extend(["","ℹ️ Контекст: "+"; ".join(neutral)])
+    missing=[]
+    for group in dict.fromkeys(group_name(n) for n in by_name):
+        absent=[n for n,f in by_name.items() if group_name(n)==group and f["status"]=="missing"]
+        if not absent:continue
+        if group not in available:missing.append(group)
+        else:missing.append(group+" "+"/".join(n.removeprefix(group+" ") for n in absent))
+    if missing:lines.extend(["","Н/Д: "+", ".join(missing)])
+    lines.extend(["","Контекст інформаційний, не ймовірність."])
+    return "\n\n"+"\n".join(lines)
