@@ -66,9 +66,9 @@ def route_geometry(bounds, episode, shift, entry, stop, target, at):
     d = episode["direction"]
     if not (shift["direction"] == d and episode["reclaim_close"] is not None
             and episode["reclaim_close"] <= at
-            and episode["extreme_open"] == shift["touch_at"]
+            and shift["touch_at"] <= episode["extreme_open"] < shift["touch_at"] + (3600 if shift["tf"] == "1h" else 900)
             and episode["extreme"] == shift["extreme"]
-            and shift["touch_at"] < shift["shift_close"] <= at):
+            and shift["touch_at"] + (3600 if shift["tf"] == "1h" else 900) <= shift["shift_close"] <= at):
         return {"eligible": False, "reason": "chronology_or_anchor"}
     lo, hi = bounds["low"], bounds["high"]
     if not lo < entry < hi:
@@ -78,3 +78,22 @@ def route_geometry(bounds, episode, shift, entry, stop, target, at):
         return {"eligible": False, "reason": "risk_geometry"}
     return {"eligible": True, "target_boundary": hi if d == "long" else lo,
             "requires_independent_fta_and_rr": True, "shift_tf": shift["tf"]}
+
+
+def preferred_confirmation(bounds, episode, shifts, entry, stop, target, at, range_tf):
+    """For D1/H4 deviation, H1 alone is sufficient if independently confirmed.
+    Prefer a known H1 over a known M15 for the same episode, not a future H1.
+    This is evidence selection, not a rule to delay or duplicate executed entries.
+    """
+    if range_tf not in ("1d", "4h"):
+        return None
+    valid = []
+    for q in shifts:
+        evidence = route_geometry(bounds, episode, q, entry, stop, target, at)
+        if evidence["eligible"]:
+            valid.append((q, evidence))
+    if not valid:
+        return None
+    q, evidence = min(valid, key=lambda pair: (pair[0]["tf"] != "1h",
+                                                pair[0]["shift_close"]))
+    return {"shift": q, "geometry": evidence}
