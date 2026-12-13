@@ -1,0 +1,30 @@
+name: BTC recognition OHLC review
+on:
+  push:
+    branches: ['research/tda-recognition-contract-20261213']
+    paths: ['.github/workflows/tda-contact-review.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p 'test_tda_contact_evidence.py' -v
+      - uses: actions/cache@v4
+        with:
+          path: .live-parity-cache
+          key: tda22-okx-31216-${{ hashFiles('research/structural-stop-trailing-results/365-day-trailing.json') }}
+      - name: Historical recognition evidence only
+        run: python -m src.tda_contact_review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recognition-ohlc-review
+          path: research/tda-recognition-contract/ohlc-review.json
+          if-no-files-found: warn
