@@ -1,0 +1,38 @@
+name: BTC TDA23 context replay
+on:
+  push:
+    branches: ['research/backtest-23-context-20261213']
+    paths: ['.github/workflows/okx-tda23-context.yml']
+permissions:
+  contents: read
+concurrency:
+  group: tda23-context
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Test Inside Bar context and inherited recognition
+        run: |
+          python -m unittest discover -s tests -p 'test_okx_tda23*.py'
+          python -m unittest discover -s tests -p 'test_okx_tda22*.py'
+      - uses: actions/cache@v4
+        with:
+          path: .live-parity-cache
+          key: tda22-okx-31216-${{ hashFiles('research/structural-stop-trailing-results/365-day-trailing.json') }}
+      - name: Reproduce frozen control, matched 22A and new 23A
+        run: |
+          export PYTHONUNBUFFERED=1
+          python -m src.okx_tda23_replay
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tda23-context-results-${{ github.run_attempt }}
+          path: research/tda23-results/
+          if-no-files-found: warn
