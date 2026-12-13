@@ -10,7 +10,6 @@ import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from src.okx_live_parity_replay_v1 import validate_history
-from src.okx_tda23_inside_context import aggregate
 from src.okx_tda23_range_evidence import fib_range
 from src.okx_deviation_episode_research import episodes
 
@@ -57,6 +56,15 @@ def fetch(symbol, lower, end):
         cursor=last
         time.sleep(.25)
     return validate_history(result[::-1],lower,end,S)
+
+def aggregate(rows,step):
+    groups={}
+    for b in rows:
+        groups.setdefault(b["t"]//step*step,[]).append(b)
+    return [dict(t=t,o=seq[0]["o"],h=max(b["h"] for b in seq),
+                 l=min(b["l"] for b in seq),c=seq[-1]["c"])
+            for t,seq in sorted(groups.items())
+            if [b["t"] for b in seq]==list(range(t,t+step,S))]
 
 def pivots(rows,step,depth,direction,at):
     """Diagnostic local swing proxy, independent of production Shift."""
@@ -163,7 +171,7 @@ def main():
                  bars=result.get("bars"),recognitions=len(result.get("recognitions",[])),
                  range_changes=result.get("range_changes"),comparison=result.get("comparison"),error=result.get("error"))
         summary.append(row)
-        print("DEVIATION_CASE",json.dumps(row,allow_nan=False),flush=True)
+        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_changes=row["range_changes"],comparison_count=len(row["comparison"] or []),error=row["error"]),allow_nan=False),flush=True)
     (ROOT/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
 
 if __name__=="__main__":
