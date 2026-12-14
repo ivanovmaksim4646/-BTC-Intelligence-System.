@@ -1,5 +1,5 @@
 import unittest
-from src.binance_futures_depth_v1 import parse_event,fresh_sample,report_view,CLASS,URL
+from src.binance_futures_depth_v1 import parse_event,fresh_sample,report_view,summarize,CLASS,URL
 from src.paper_signal_context_v1 import snapshot
 from tests.test_paper_signal_context_v1 import preview,context,NOW
 
@@ -31,3 +31,21 @@ class Tests(unittest.TestCase):
             f=next(x for x in s["factors"] if x["name"]=="Binance Futures Book")
             self.assertEqual(f["status"],expected)
             self.assertFalse(f["status"] in ("for","against"))
+
+    def test_window_summary_and_validation(self):
+        rows=[parse_event(event(t),t) for t in (1000,5000,10000)]
+        w=summarize(rows)
+        self.assertEqual(w["span_ms"],9000)
+        self.assertEqual(w["sample_count"],3)
+        self.assertAlmostEqual(w["median_top20_imbalance"],1/3)
+        self.assertEqual(w["bid_heavier_sample_share"],1)
+        self.assertEqual(w["max_event_gap_ms"],5000)
+        d=dict(doc(10000),first_event_ms=1000,window_summary=w)
+        self.assertEqual(fresh_sample(d,10000)["window_summary"],w)
+        self.assertIsNone(fresh_sample(d,9999))
+        self.assertIsNone(fresh_sample(dict(d,window_summary=dict(w,span_ms=10)),10000))
+        self.assertIsNone(fresh_sample(dict(d,sample_count=4),10000))
+        self.assertEqual(report_view(d,10000)["sample_count"],3)
+    def test_reject_short_window(self):
+        rows=[parse_event(event(t),t) for t in (1000,1100,1200)]
+        with self.assertRaises(ValueError):summarize(rows)
