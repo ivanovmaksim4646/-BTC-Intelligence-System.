@@ -40,6 +40,20 @@ class LearningTest(unittest.TestCase):
         for x in r["predictions"]:
             self.assertLess(x["latest_training_close"],x["issued"])
             self.assertGreaterEqual(x["training_count"],MIN_TRAIN)
+    def test_context_training_excludes_legacy_outcomes(self):
+        rows=[row(i) for i in range(100)]
+        r=report(rows)
+        self.assertEqual(r["labeled_outcomes"],100)
+        self.assertEqual(r["context_training_eligible"],0)
+        self.assertEqual(r["model_evaluation"]["status"],"insufficient_independent_samples")
+        self.assertEqual(r["model_evaluation"]["excluded_missing_context"],100)
+        rows=[row(i,signal_context=dict(asof_utc=9999+i*100,
+              context_asof_utc=9998+i*100,factors=[dict(name="OI",status="neutral")]))
+              for i in range(100)]
+        r=report(rows)
+        self.assertEqual(r["context_training_eligible"],100)
+        self.assertEqual(r["model_evaluation"]["validation_count"],30)
+        self.assertFalse(r["promotion_allowed"])
     def test_break_even_net_r_not_zeroed(self):
         self.assertEqual(report([row(status="be",r_multiple=-.2)])["net_r_total"],-.2)
 

@@ -149,11 +149,18 @@ def report(rows):
             v=[x["realized_r"] for x in labeled if str(x.get(field) or "missing")==key]
             groups.append(dict(factor=field,value=key,n=len(v),mean_net_r=mean(v),
                                status="descriptive_only" if len(v)<20 else "exploratory_not_validated"))
-    evaluation=walk_forward(labeled)
+    # Legacy outcomes remain useful descriptive evidence, not context-model training.
+    context_labeled=[x for x in labeled if x["context_verified"]]
+    evaluation=walk_forward(context_labeled)
+    evaluation["cohort"]="timestamp_verified_signal_context"
+    evaluation["eligible_labeled_count"]=len(context_labeled)
+    evaluation["excluded_missing_context"]=len(labeled)-len(context_labeled)
     return dict(schema=1,paper_only=True,promotion_allowed=False,source_rows=len(rows),
                 unique_experience=len(experience),status_counts=dict(counts),rejections=rejects,
                 labeled_outcomes=len(labeled),context_verified=sum(x["context_verified"] for x in experience),
-                labeled_context_verified=sum(x["context_verified"] for x in labeled),
+                labeled_context_verified=len(context_labeled),
+                context_training_eligible=len(context_labeled),
+                context_training_excluded=len(labeled)-len(context_labeled),
                 net_r_total=sum(x["realized_r"] for x in labeled),groups=groups,
                 model_evaluation=evaluation,
                 missing_learning_inputs=["off-plan recognition labels","unissued/missed candidate events",
