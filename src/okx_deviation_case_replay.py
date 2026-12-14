@@ -380,6 +380,49 @@ def fvg_freshness(seq, step, low, high, available_at, cutoff, long):
     return dict(status="consumed" if depth>=1 else "available",prior_fill_fraction=depth)
 
 
+def reaction_fvg_evidence(seq, low, high, available_at, extreme_open, long):
+    """Check current and earlier visits, including the actual reaction candle.
+    M15 is the finest historical input in this diagnostic (not M5 parity).
+    Contiguous overlap is one visit; later visits must penetrate deeper.
+    """
+    cutoff=extreme_open+S
+    state=fvg_freshness(seq,S,low,high,available_at,cutoff,long)
+    if state["status"]!="available":return state
+    visits=[]; current=None
+    for b in seq:
+        if not available_at<=b["t"]<cutoff:continue
+        if b["l"]<=high and b["h"]>=low:
+            depth=(high-b["l"])/(high-low) if long else (b["h"]-low)/(high-low)
+            depth=max(0.,min(1.,depth))
+            if current is None:
+                current=dict(start=b["t"],end=b["t"]+S,depth=depth)
+                visits.append(current)
+            else:
+                current["end"]=b["t"]+S
+                current["depth"]=max(current["depth"],depth)
+        else:
+            current=None
+    if not visits or visits[-1]["end"]!=cutoff:
+        return dict(status="no_reaction_touch")
+    latest=visits[-1]["depth"]
+    prior=max((v["depth"] for v in visits[:-1]),default=None)
+    return dict(status="repeat_not_deeper" if prior is not None and latest<=prior else "available",
+                test_number=len(visits),current_depth=latest,previous_deepest=prior,
+                history_tf="15m",visits=visits)
+
+
+def check_reaction_fvg_evidence():
+    def b(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    rows=[b(0,95,103,101),b(S,101,104,103),b(2*S,93,103,99)]
+    assert reaction_fvg_evidence(rows,90,100,0,2*S,True)["status"]=="available"
+    assert reaction_fvg_evidence(rows[:2]+[b(2*S,95,103,99)],90,100,0,2*S,True)["status"]=="repeat_not_deeper"
+    assert reaction_fvg_evidence(rows[:2]+[b(2*S,90,103,99)],90,100,0,2*S,True)["status"]=="consumed"
+    assert reaction_fvg_evidence(rows[:2],90,100,0,2*S,True)["status"]=="history_unverified"
+    mirror=[b(x["t"],200-x["h"],200-x["l"],200-x["c"]) for x in rows]
+    assert reaction_fvg_evidence(mirror,100,110,0,2*S,False)["status"]=="available"
+    assert reaction_fvg_evidence(rows+[b(3*S,80,100,80)],90,100,0,2*S,True)==reaction_fvg_evidence(rows,90,100,0,2*S,True)
+
+
 def external_fvg_proxy(frames, steps, bounds, episode):
     """Pre-existing external FVG proxy, no future or consumed zone evidence.
     Other POI types remain unknown; strict external geometry is diagnostic.
@@ -396,7 +439,7 @@ def external_fvg_proxy(frames, steps, bounds, episode):
             if not zl<zh or not (zh<=edge if long else zl>=edge):continue
             if not zl<=extreme<=zh:continue
             available=c["t"]+step
-            fresh=fvg_freshness(frames["15m"],S,zl,zh,available,cutoff,long)
+            fresh=reaction_fvg_evidence(frames["15m"],zl,zh,available,cutoff,long)
             if fresh["status"]!="available":continue
             return dict(tf=tf,kind="FVG",low=zl,high=zh,available_at=available,
                         freshness=fresh)
@@ -426,7 +469,7 @@ def external_ifvg_proxy(frames, steps, bounds, episode):
             if z["kind"]!="IFVG":continue
             lo,hi=z["low"],z["high"]
             if not (lo<hi and lo<=episode["extreme"]<=hi and (hi<=edge if long else lo>=edge)):continue
-            fresh=fvg_freshness(frames["15m"],S,lo,hi,z["available_at"],cutoff,long)
+            fresh=fvg_freshness(frames["15m"],S,lo,hi,z["available_at"],cutoff+S,long)
             if fresh["status"]=="available":
                 return dict(z,tf=tf,freshness=fresh,quality="research_proxy")
     return None
@@ -601,7 +644,7 @@ def recognize(rows,start,end):
                         route=route_context(bounds,e,q,rows[ri:j],at,True if zone else None)
                         rk=(k,route["route"])
                         if rk not in route_events:
-                            route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_poi=zone)
+                            route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_poi=zone,shift=q.copy())
                         if k not in found:
                             found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
                                 episode=e.copy(),shift=q,phase=phase,
@@ -627,9 +670,16 @@ def price_scale_audit(rows, start, end, original, factor):
             r["observed_at"],r["shift"]["shift_close"],value(r["shift"]["shift_price"]),
             value(r["shift"]["swing_level"]),r["phase"]) for r in result["recognitions"])
     a,b=signature(original,1.),signature(replay,factor)
-    return dict(factor=factor,original_count=len(a),scaled_count=len(b),
+    def route_signature(result,divisor):
+        return sorted((e["at"],e["range_tf"],e["shift_tf"],e["episode"]["direction"],
+                       e["episode"]["extreme_open"],round(e["episode"]["extreme"]/divisor,12),
+                       round(e["bounds"]["low"]/divisor,12),round(e["bounds"]["high"]/divisor,12),
+                       e["route"]["route"],(e.get("external_poi") or {}).get("kind","none"))
+                      for e in result["route_events"])
+    same_routes=route_signature(original,1.)==route_signature(replay,factor)
+    return dict(factor=factor,original_count=len(a),scaled_count=len(b),identical_routes=same_routes,
         identical_recognitions=a==b,identical_phase_counts=original["phases"]==replay["phases"],
-        status="PASS" if a==b and original["phases"]==replay["phases"] else "FAIL")
+        status="PASS" if a==b and same_routes and original["phases"]==replay["phases"] else "FAIL")
 
 def compare(result,ref):
     # Report continuous errors instead of tuning thresholds to these examples.
@@ -650,6 +700,8 @@ def compare(result,ref):
 def main():
     check_route_context()
     check_freshness_and_grouping()
+    check_reaction_fvg_evidence()
+    print('REACTION_FVG_SELF_CHECK passed',flush=True)
     print('FVG_FRESHNESS_AND_GROUPING_SELF_CHECK passed',flush=True)
     print('ROUTE_CONTEXT_SELF_CHECK passed',flush=True)
     check_midpoint_evidence()
