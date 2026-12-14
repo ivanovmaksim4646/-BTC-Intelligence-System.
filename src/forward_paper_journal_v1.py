@@ -149,7 +149,11 @@ def main():
             from src.paper_signal_context_v1 import snapshot
             context_path=DATA/"BTC-okx-confluence-v2.json"
             context=json.loads(context_path.read_text()) if context_path.exists() else {}
-            candidate["signal_context"]=snapshot(preview,context,now)
+            try:
+                binance=json.loads((DATA/"BTC-binance-futures-depth-v1.json").read_text())
+            except (OSError,ValueError):
+                binance={}
+            candidate["signal_context"]=snapshot(preview,context,now,binance=binance)
         except Exception:
             # A context/reporting failure must never suppress a valid paper signal.
             candidate["signal_context"]={"status":"unavailable"}

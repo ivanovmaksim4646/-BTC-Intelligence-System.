@@ -18,7 +18,7 @@ def number(value):
     except (TypeError, ValueError, OverflowError):
         return None
 
-def snapshot(preview, context, now):
+def snapshot(preview, context, now, binance=None):
     p = obj(preview.get("paper_signal"))
     direction = p.get("direction")
     result = {"schema":1, "asof_utc":preview.get("generated_at_utc"),
@@ -68,6 +68,18 @@ def snapshot(preview, context, now):
     side = obj(context.get("liquidity")).get("resting_side")
     sides = {"balanced":"баланс","bid_heavier":"більше bids","ask_heavier":"більше asks"}
     add("Order Book", "neutral" if side in sides else "missing", sides.get(side,"недоступно")+"; заявки можуть бути скасовані")
+    if binance is not None:
+        from src.binance_futures_depth_v1 import fresh_sample
+        try:
+            stamp=dt.datetime.fromisoformat(preview["generated_at_utc"].replace("Z","+00:00"))
+            book=fresh_sample(binance,int(stamp.timestamp()*1000)) if stamp.tzinfo else None
+        except (KeyError,ValueError,TypeError,AttributeError):
+            book=None
+        if book:
+            add("Binance Futures Book","neutral",f"top20 BID {book['top20_bid_btc']:.2f} / ASK {book['top20_ask_btc']:.2f} BTC; заявки можуть бути скасовані")
+            result["binance_futures_book"]=book
+        else:
+            add("Binance Futures Book","missing","немає свіжого зрізу до сигналу")
     n = number(obj(context.get("breadth")).get("btc_d_pct"))
     add("BTC.D / TOTAL", "neutral" if n is not None else "missing", f"BTC.D {n:.2f}% (CoinGecko, без оцінки тренду)" if n is not None else "немає свіжих проксі")
     add("Макро", "missing", "немає підтвердженої оцінки новин/консенсусу")
@@ -116,7 +128,7 @@ def format_snapshot(value):
     mixed=[LABELS[tf] for tf in TFS if obj(by_name.get("Структура "+LABELS[tf])).get("status")=="neutral"]
     neutral=[]
     if mixed:neutral.append("Структура "+"/".join(mixed)+" змішана")
-    for name in ("OI","Funding","Mark/index","Order Book","BTC.D / TOTAL"):
+    for name in ("OI","Funding","Mark/index","Order Book","Binance Futures Book","BTC.D / TOTAL"):
         f=obj(by_name.get(name))
         if f.get("status")=="neutral":
             detail=f["detail"].split(" (",1)[0].split(";",1)[0]
