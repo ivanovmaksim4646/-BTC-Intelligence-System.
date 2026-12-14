@@ -57,4 +57,22 @@ class LearningTest(unittest.TestCase):
     def test_break_even_net_r_not_zeroed(self):
         self.assertEqual(report([row(status="be",r_multiple=-.2)])["net_r_total"],-.2)
 
+    def test_decision_audit(self):
+        a=row(0,status="cancelled",cancel_reason="target_before_entry")
+        b=row(1,status="cancelled")
+        c=row(2,status="expired")
+        d=row(3,status="pending")
+        e=row(4,status="win",cancel_reason="target_before_entry")
+        result=report([a,b,c,d,e,a])
+        audit=result["decision_audit"]
+        self.assertEqual(audit["unfilled_total"],3)
+        self.assertEqual(audit["recorded_target_before_entry"],1)
+        self.assertEqual(audit["unfilled_reasons"],{"cancelled:target_before_entry":1,"cancelled:unknown":1,"expired":1})
+        self.assertEqual(audit["pending"],1)
+        self.assertIsNone(audit["missed_unissued_candidates"])
+        self.assertIsNone(audit["market_counterfactual_r"])
+        self.assertEqual(result["labeled_outcomes"],1)
+        self.assertEqual(result["net_r_total"],2.8)
+        self.assertEqual(features(a,10000),features(dict(a,cancel_reason="different"),10000))
+
 if __name__=="__main__":unittest.main()
