@@ -75,4 +75,19 @@ class LearningTest(unittest.TestCase):
         self.assertEqual(result["net_r_total"],2.8)
         self.assertEqual(features(a,10000),features(dict(a,cancel_reason="different"),10000))
 
+    def test_timestamp_only_or_malformed_context_not_training_evidence(self):
+        for factors in (None, {}, [], [dict(name="OI",status="missing")],
+                        [dict(name=[],status="for")],
+                        [dict(name="OI",status="for"),dict(name="OI",status="against")]):
+            r=row(signal_context=dict(asof_utc=9999,context_asof_utc=9998,factors=factors))
+            f,valid=features(r,10000)
+            self.assertFalse(valid)
+            self.assertEqual(f["factor:OI=missing"],1)
+            self.assertEqual(report([r])["context_training_eligible"],0)
+
+    def test_cancelled_or_nonfinite_outcomes_never_become_labels(self):
+        result=report([row(status="cancelled",r_multiple=10),
+                       row(1,r_multiple=float("inf")),row(2,closed_at=10200)])
+        self.assertEqual(result["labeled_outcomes"],0)
+
 if __name__=="__main__":unittest.main()
