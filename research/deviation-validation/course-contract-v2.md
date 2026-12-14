@@ -20,3 +20,9 @@ Cases are development recognition checks, not independent performance validation
 
 ## Gate
 No #25 annual until autonomous range detection, episode, shift, POI, FTA, and entry routes checked on raw closed candles against annotated examples, including false positives. Synthetic unit tests alone cannot pass this gate. Retain all disagreements. Do not change baseline. Cross-venue discrepancies require separate labeling.
+
+## Backtest #25 readiness evidence (2026-12-14)
+- Preserve each qualified POI with timeframe, origin, availability and freshness; do not select the first detected zone as a trading decision. RB and Breaker remain unverified until independently checked against annotated examples.
+- Evaluate opposing FTA for each distinct causal observation and its own target boundary, including D1; do not reuse a first group's target for a different range. An observed candle close is not an executable limit entry. Missing history or POI type coverage is unknown, not absence of FTA.
+- Before annual replay: retain per-case expected versus observed range bounds, sweep chronology, Shift, POI, FTA, actual limit price and structural invalidation, net RR and target justification. Explicitly document unresolved cases and false positives; use only information available at the decision time.
+- Do not optimize to the five development examples or their PnL. Preserve frozen #13 and the current execution/management rules; MARKET experiments deferred. No annual #25 until the recognition gate above is satisfied; no main or live changes.
