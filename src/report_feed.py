@@ -636,6 +636,12 @@ def main():
     except ModuleNotFoundError:
         from binance_orderbook_v1 import report_context
     report["binance_visible_liquidity"] = report_context()
+    try:
+        from src.binance_futures_depth_v1 import report_view
+    except ModuleNotFoundError:
+        from binance_futures_depth_v1 import report_view
+    report["binance_visible_liquidity"]["markets"]["futures"] = report_view(read("BTC-binance-futures-depth-v1.json"),int(dt.datetime.now(dt.timezone.utc).timestamp()*1000))
+    report["binance_visible_liquidity"]["classification"]="independent_spot_rest_and_futures_ws_samples"
     report["bitget_liquidations"] = bitget_liquidation_sample(dt.datetime.now(dt.timezone.utc))
     try:
         lines=(DATA/"BTC-okx-liquidity-history-v1.jsonl").read_text(encoding="utf-8").splitlines()

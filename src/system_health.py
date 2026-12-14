@@ -109,6 +109,13 @@ def evaluate(data_dir=DATA, now=None):
         components[key] = {"status": status, "age_seconds": round(age) if age is not None else None,
                            "h4_buckets": coverage, "h4_required": 48, "backfill_error": repairs.get("error"),
                            "sequence_certified": False}
+    try:
+        from src.binance_futures_depth_v1 import report_view
+    except ModuleNotFoundError:
+        from binance_futures_depth_v1 import report_view
+    book=report_view(read_json(data_dir/"BTC-binance-futures-depth-v1.json"),int(now.timestamp()*1000))
+    components["binance_futures_depth"]={"status":book["status"],"event_ms":book.get("exchange_event_ms"),
+        "coverage":"top20_each_side_only","continuous_coverage":False}
     delivery = read_json(data_dir / "BTC-report-delivery-audit-v1.json") or {}
     components["iphone_push"] = {"status": "confirmed" if delivery.get("push_notification_confirmed") is True else "unverified"}
     return {

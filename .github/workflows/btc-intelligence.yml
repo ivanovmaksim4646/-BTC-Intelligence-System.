@@ -249,6 +249,13 @@ jobs:
         continue-on-error: true
         run: python -m src.okx_confluence_v2
 
+      - name: Collect Binance USD-M public partial depth (read-only, nonblocking)
+        if: always()
+        continue-on-error: true
+        run: |
+          python -m pip install websocket-client==1.9.0 --disable-pip-version-check --timeout 5 --retries 1 || true
+          python -m src.binance_futures_depth_v1
+
       - name: Evaluate synchronized OKX paper signal preview (no execution)
         if: always()
         run: python -m src.okx_paper_signal_v1
@@ -256,7 +263,7 @@ jobs:
       - name: Generate synchronized BTC report feed after OKX confluence
         id: telegram_report
         if: always()
-        run: python src/report_feed.py
+        run: python -m src.report_feed
 
       - name: Track verified OKX paper entries and update RR outcomes (no execution)
         if: always()
@@ -278,7 +285,7 @@ jobs:
 
       - name: Generate operational health snapshot
         if: always()
-        run: python src/system_health.py
+        run: python -m src.system_health
 
 
       - name: Send verified BTC WATCH and admitted PAPER alerts to Telegram
