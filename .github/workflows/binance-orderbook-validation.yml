@@ -1,0 +1,28 @@
+name: Binance order book public access validation
+on:
+  push:
+    branches:
+      - research/binance-orderbook-integration-20261214
+    paths:
+      - src/binance_orderbook_v1.py
+      - tests/test_binance_orderbook_v1.py
+      - .github/workflows/binance-orderbook-validation.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest tests.test_binance_orderbook_v1 -v
+      - run: python -m src.binance_orderbook_v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binance-orderbook-access-snapshot
+          path: data/BTC-binance-orderbook-v1.json
+          retention-days: 7
