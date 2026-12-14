@@ -103,6 +103,56 @@ def shift_after(rows,step,episode,at,depth):
                 swing_level=level,shift_price=b["c"],pivot_depth=depth)
     return None
 
+def midpoint_evidence(rows, step, bounds, at):
+    """Causal, scale-free observations; no tuned pass threshold.
+    A clean rejection and prolonged chop must not be conflated.
+    Evaluate only the period from first correction swing until first excursion.
+    Do not use the trade outcome or later bars to grade the initial range.
+    """
+    lo,hi,mid=bounds["low"],bounds["high"],bounds["mid"]
+    width=hi-lo
+    sign=1 if bounds["impulse_direction"]=="short" else -1
+    seq=[b for b in rows if bounds["first_opposite"]<b["t"] and b["t"]+step<=at]
+    path=[]
+    for b in seq:
+        if b["l"]<lo or b["h"]>hi:break
+        path.append(b)
+    # First midpoint contact from the correction side. No future bars.
+    start=next((i for i,b in enumerate(path) if b["l"]<=mid<=b["h"]),None)
+    if start is None:return {"status":"no_midpoint_contact"}
+    tail=path[start:]
+    close_distance=[sign*(b["c"]-mid)/width for b in tail]
+    # A fixed three closed-bar observation window is an engineering probe,
+    # not a course rule or a trading filter. Keep full evidence separately.
+    sample=tail[:3]
+    d=close_distance[:3]
+    sides=[1 if x>0 else -1 if x<0 else 0 for x in d]
+    nz=[x for x in sides if x]
+    crossings=sum(a!=b for a,b in zip(nz,nz[1:]))
+    return dict(status="observed",first_touch_at=tail[0]["t"]+step,
+        observed_bars=len(sample),window_complete=len(sample)==3,
+        first_close_distance=d[0],max_rejection=max(d),
+        max_opposite_excursion=max(0.,-min(d)),
+        midpoint_overlap_bars=sum(b["l"]<=mid<=b["h"] for b in sample),
+        close_side_crossings=crossings,
+        last_close_distance=d[-1])
+
+def check_midpoint_evidence():
+    bounds=dict(low=0,high=100,mid=50,first_opposite=0,impulse_direction="short")
+    def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    clean=[bar(1,48,70,64),bar(2,60,80,75),bar(3,72,90,85)]
+    chop=[bar(1,48,55,51),bar(2,45,53,48),bar(3,47,55,52)]
+    a=midpoint_evidence(clean,1,bounds,4)
+    b=midpoint_evidence(chop,1,bounds,4)
+    assert a["max_rejection"]>b["max_rejection"]
+    assert a["midpoint_overlap_bars"]<b["midpoint_overlap_bars"]
+    assert a["close_side_crossings"]<b["close_side_crossings"]
+    assert midpoint_evidence(clean,1,bounds,2)["observed_bars"]==1
+    assert midpoint_evidence(clean,1,bounds,2)==midpoint_evidence(clean[:1],1,bounds,2)
+    mirror=lambda b:dict(t=b["t"],l=100-b["h"],h=100-b["l"],c=100-b["c"],o=100-b["o"])
+    assert a==midpoint_evidence([mirror(x) for x in clean],1,
+        dict(bounds,impulse_direction="long"),4)
+
 def range_hypotheses(bars, step, at):
     seq = closed(bars, step, at)
     highs = confirmed_pivots(seq, step, "long", at)
@@ -197,7 +247,8 @@ def recognize(rows,start,end):
                         k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
                         if k not in found:
                             found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
-                                episode=e.copy(),shift=q,phase=phase)
+                                episode=e.copy(),shift=q,phase=phase,
+                                midpoint=midpoint_evidence(frames[tf][:n],step,bounds,e["sweep_open"]))
     return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases)
 
 
@@ -213,10 +264,13 @@ def compare(result,ref):
             high_error_pct=100*(b["high"]/ref["high"]-1),
             extreme_error_pct=100*(e["extreme"]/ref["extreme"]-1),
             shift_close_vs_reference_entry_pct=100*(r["shift"]["shift_price"]/ref["entry"]-1),
-            expected_shift_tf_match=r["shift"]["tf"]==ref["shift_tf"]))
+            expected_shift_tf_match=r["shift"]["tf"]==ref["shift_tf"],
+            midpoint=r["midpoint"]))
     return rows
 
 def main():
+    check_midpoint_evidence()
+    print("MIDPOINT_DIAGNOSTIC_SELF_CHECK passed",flush=True)
     ROOT.mkdir(parents=True,exist_ok=True)
     summary=[]
     for case in CASES:
@@ -237,7 +291,7 @@ def main():
                  bars=result.get("bars"),recognitions=len(result.get("recognitions",[])),
                  range_changes=result.get("range_changes"),comparison=result.get("comparison"),error=result.get("error"))
         summary.append(row)
-        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_count=len(row["range_changes"] or []),best_joint_geometry=min(row["comparison"] or [], key=lambda x: max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None),comparison_count=len(row["comparison"] or []),error=row["error"]),allow_nan=False),flush=True)
+        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_count=len(row["range_changes"] or []),best_joint_geometry=min(row["comparison"] or [], key=lambda x: max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None),comparison_count=len(row["comparison"] or []),by_range_and_shift={tf+"/"+st: min([x for x in row["comparison"] or [] if x["range_tf"]==tf and x["shift_tf"]==st], key=lambda x:max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None) for tf in ("4h","1d") for st in ("15m","1h")},error=row["error"]),allow_nan=False),flush=True)
     (ROOT/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
 
 if __name__=="__main__":
