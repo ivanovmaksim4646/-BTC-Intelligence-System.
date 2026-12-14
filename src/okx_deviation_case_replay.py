@@ -430,6 +430,7 @@ def external_fvg_proxy(frames, steps, bounds, episode):
     long=episode["direction"]=="long"; edge=bounds["low"] if long else bounds["high"]
     sweep=episode["sweep_open"]; extreme=episode["extreme"]
     cutoff=episode["extreme_open"]
+    candidates=[]
     for tf in ("1d","4h","1h"):
         step=steps[tf]
         seq=[b for b in frames[tf] if b["t"]+step<=sweep]
@@ -441,9 +442,9 @@ def external_fvg_proxy(frames, steps, bounds, episode):
             available=c["t"]+step
             fresh=reaction_fvg_evidence(frames["15m"],zl,zh,available,cutoff,long)
             if fresh["status"]!="available":continue
-            return dict(tf=tf,kind="FVG",low=zl,high=zh,available_at=available,
-                        freshness=fresh)
-    return None
+            candidates.append(dict(tf=tf,kind="FVG",low=zl,high=zh,available_at=available,
+                                   freshness=fresh))
+    return candidates
 
 
 def ob_body_status(seq, step, low, high, available_at, cutoff, long):
@@ -462,6 +463,7 @@ def external_ifvg_proxy(frames, steps, bounds, episode):
     d=episode["direction"];long=d=="long"
     edge=bounds["low"] if long else bounds["high"]
     sweep=episode["sweep_open"];cutoff=episode["extreme_open"]
+    candidates=[]
     for tf in ("1d","4h","1h"):
         step=steps[tf]
         seq=[b for b in frames[tf] if b["t"]+step<=sweep]
@@ -471,8 +473,8 @@ def external_ifvg_proxy(frames, steps, bounds, episode):
             if not (lo<hi and lo<=episode["extreme"]<=hi and (hi<=edge if long else lo>=edge)):continue
             fresh=fvg_freshness(frames["15m"],S,lo,hi,z["available_at"],cutoff+S,long)
             if fresh["status"]=="available":
-                return dict(z,tf=tf,freshness=fresh,quality="research_proxy")
-    return None
+                candidates.append(dict(z,tf=tf,freshness=fresh,quality="research_proxy"))
+    return candidates
 
 
 def external_ob_proxy(frames, steps, bounds, episode):
@@ -483,6 +485,7 @@ def external_ob_proxy(frames, steps, bounds, episode):
     from src.okx_tda_v19 import qualified_ob
     d=episode["direction"];long=d=="long";edge=bounds["low"] if long else bounds["high"]
     sweep=episode["sweep_open"];cutoff=episode["extreme_open"];extreme=episode["extreme"]
+    candidates=[]
     for tf in ("1d","4h","1h"):
         step=steps[tf]
         seq=[b for b in frames[tf] if b["t"]+step<=cutoff]
@@ -493,33 +496,50 @@ def external_ob_proxy(frames, steps, bounds, episode):
             if ob_body_status(frames["15m"],S,lo,hi,z["available_at"],cutoff+S,long)!="available":continue
             context=qualified_ob(z,seq,step)
             if context:
-                return dict(z,tf=tf,formation_context=context,quality="research_proxy")
-    return None
+                candidates.append(dict(z,tf=tf,formation_context=context,quality="research_proxy"))
+    return candidates
 
 
 def external_poi_evidence(frames, steps, bounds, episode, providers=None):
-    """Retain evidence across implemented POI types; ordering is not quality.
-    Each detector still returns a single proxy. RB/Breaker remain unverified.
+    """Retain all qualifying proxies across types and timeframes without ranking.
+    Exact duplicates collapse; distinct origins and timeframes remain separate.
+    RB/Breaker remain unverified. A proxy is not a validated entry.
     """
     if providers is None:
         providers=(external_fvg_proxy, external_ifvg_proxy, external_ob_proxy)
-    evidence=[]
+    evidence=[];seen=set()
     for detector in providers:
-        zone=detector(frames,steps,bounds,episode)
-        if zone is not None:
-            evidence.append(zone)
+        for zone in detector(frames,steps,bounds,episode):
+            key=(zone["kind"],zone["tf"],zone["available_at"],zone["low"],zone["high"])
+            if key not in seen:
+                seen.add(key)
+                evidence.append(zone)
     return evidence
 
 
 def check_external_poi_evidence():
-    def detector(kind):
-        return lambda *args: {"kind":kind}
+    def zone(kind,tf,at=0):
+        return dict(kind=kind,tf=tf,available_at=at,low=90,high=100)
+    f=zone("FVG","1d");g=zone("FVG","4h");h=zone("FVG","4h",S)
+    ob=zone("OB","1h");iv=zone("IFVG","1h")
+    def detector(*zones):
+        return lambda *args: list(zones)
     result=external_poi_evidence({}, {}, {}, {},
-        (detector("FVG"), lambda *args: None, detector("OB")))
-    assert [z["kind"] for z in result]==["FVG","OB"]
-    assert external_poi_evidence({}, {}, {}, {}, (lambda *args: None,))==[]
-    assert [z["kind"] for z in external_poi_evidence({}, {}, {}, {},
-        (detector("OB"),detector("IFVG"),detector("FVG")))]==["OB","IFVG","FVG"]
+        (detector(f,g,h,f),detector(),detector(ob,iv,g)))
+    assert result==[f,g,h,ob,iv]
+    assert external_poi_evidence({}, {}, {}, {},(detector(),))==[]
+    assert external_poi_evidence({}, {}, {}, {},(detector(ob),detector(iv),detector(f)))==[ob,iv,f]
+    # Synthetic equal-step frames isolate retention and reaction freshness.
+    # This checks detector behavior, not actual HTF market geometry.
+    def b(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    history=[b(0,85,90,88),b(S,89,105,102),b(2*S,100,110,105),b(3*S,95,108,104)]
+    frames={tf:history for tf in ("1d","4h","1h","15m")}
+    steps={tf:S for tf in frames}
+    episode=dict(direction="long",sweep_open=3*S,extreme_open=3*S,extreme=95)
+    candidates=external_fvg_proxy(frames,steps,dict(low=105,high=130),episode)
+    assert [z["tf"] for z in candidates]==["1d","4h","1h"]
+    frames["15m"]=history[:3]+[b(3*S,90,108,104)]
+    assert external_fvg_proxy(frames,steps,dict(low=105,high=130),episode)==[]
 
 
 def fta_context(frames, steps, direction, price, target_edge, at):
