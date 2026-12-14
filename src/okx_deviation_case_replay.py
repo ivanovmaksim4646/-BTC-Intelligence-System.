@@ -403,6 +403,69 @@ def external_fvg_proxy(frames, steps, bounds, episode):
     return None
 
 
+def external_ob_proxy(frames, steps, bounds, episode):
+    """External OB must predate sweep and have formation context.
+    Reuses existing research OB definition, not an independent course validation.
+    """
+    from src.okx_m15_structural_gate import ob_zones
+    from src.okx_tda_v19 import qualified_ob
+    d=episode["direction"];long=d=="long";edge=bounds["low"] if long else bounds["high"]
+    sweep=episode["sweep_open"];cutoff=episode["extreme_open"];extreme=episode["extreme"]
+    for tf in ("1d","4h","1h"):
+        step=steps[tf]
+        seq=[b for b in frames[tf] if b["t"]+step<=cutoff]
+        for z in reversed(ob_zones(seq,step,sweep,d)):
+            lo,hi=z["low"],z["high"]
+            if not (lo<hi and lo<=extreme<=hi and (hi<=edge if long else lo>=edge)):continue
+            if any((b["c"]<lo if long else b["c"]>hi) for b in seq if b["t"]>=z["available_at"]):continue
+            context=qualified_ob(z,seq,step)
+            if context:
+                return dict(z,tf=tf,formation_context=context,quality="research_proxy")
+    return None
+
+
+def fta_context(frames, steps, direction, price, target_edge, at):
+    """Opposing FVG/qualified OB evidence as of observation, not executed entry.
+    Report each TF separately; never infer that absent proxy means no FTA.
+    """
+    from src.okx_m15_structural_gate import ob_zones
+    from src.okx_tda_v19 import qualified_ob
+    long=direction=="long";opp="short" if long else "long";out={}
+    for tf in ("15m","1h","4h","1d"):
+        step=steps[tf]
+        seq=[b for b in frames[tf] if b["t"]+step<=at]
+        candidates=[]
+        def record(lo,hi,kind,available,z=None):
+            if not lo<hi:return
+            inside=lo<=price<=hi
+            near=lo if long else hi
+            distance=0. if inside else (near-price if long else price-near)
+            if distance<0:return
+            if not inside and (near>target_edge if long else near<target_edge):return
+            candidates.append(dict(low=lo,high=hi,kind=kind,available_at=available,
+                                   distance=distance,inside=inside,raw=z))
+        for i in range(2,len(seq)):
+            a,b,c=seq[i-2:i+1]
+            lo,hi=(c["h"],a["l"]) if long else (a["h"],c["l"])
+            record(lo,hi,"FVG",c["t"]+step)
+        for z in ob_zones(seq,step,at,opp):
+            record(z["low"],z["high"],"OB",z["available_at"],z)
+        found=None
+        for z in sorted(candidates,key=lambda x:(x["distance"],-x["available_at"])):
+            if z["kind"]=="FVG":
+                if fvg_freshness(frames["15m"],S,z["low"],z["high"],z["available_at"],at,not long)["status"]!="available":continue
+            else:
+                context=qualified_ob(z["raw"],seq,step)
+                if not context:continue
+                z["formation_context"]=context
+            z.pop("raw",None)
+            found=z;break
+        out[tf]=found
+    return dict(observed_price=price,at=at,opposing=out,
+                status="diagnostic_not_entry_or_fta_validated",
+                missing_types=["RB","Breaker","IFVG"])
+
+
 def group_route_evidence(events):
     """Collapse duplicate observations of one direction/extreme/route.
     This is not a trade count or a rule that chooses among competing ranges.
@@ -492,12 +555,14 @@ def recognize(rows,start,end):
                         if not q:continue
                         k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
                         pk=(rid,e["sweep_open"],e["extreme"])
-                        if pk not in poi_cache:poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e)
+                        if pk not in poi_cache:
+                            poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e) or external_ob_proxy(frames,steps,bounds,e)
                         zone=poi_cache[pk]
                         ri=bisect.bisect_left(opens["15m"],e["sweep_open"])
                         route=route_context(bounds,e,q,rows[ri:j],at,True if zone else None)
                         rk=(k,route["route"])
-                        if rk not in route_events:route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_fvg=zone)
+                        if rk not in route_events:
+                            route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_poi=zone)
                         if k not in found:
                             found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
                                 episode=e.copy(),shift=q,phase=phase,
@@ -573,6 +638,22 @@ def main():
             for g in groups:
                 k=g["route"];grouped_counts[k]=grouped_counts.get(k,0)+1
             print("GROUPED_ROUTE_EVIDENCE",json.dumps(dict(case=case["name"],counts=grouped_counts)),flush=True)
+            # Inspect only first evidence in each grouped route, not every duplicate.
+            # No labels or expected prices used. Keep all raw observations.
+            fta_counts={}
+            for g in groups:
+                if g["route"] not in ("AGGRESSIVE_POI_PROXY","CONSERVATIVE_RETEST_PROXY"):continue
+                ev=g["observations"][0]
+                at=ev["at"];price=next(b["c"] for b in reversed(rows) if b["t"]+S<=at)
+                frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),"1d":aggregate(rows,DAY)}
+                edge=ev["bounds"]["high"] if g["direction"]=="long" else ev["bounds"]["low"]
+                evidence=fta_context(frames,{"15m":S,"1h":3600,"4h":14400,"1d":DAY},g["direction"],price,edge,at)
+                g["fta_at_first_observation"]=evidence
+                for tf,z in evidence["opposing"].items():
+                    if z:
+                        key=tf+("/inside" if z["inside"] else "/ahead")
+                        fta_counts[key]=fta_counts.get(key,0)+1
+            print("FTA_CONTEXT_COUNTS",json.dumps(dict(case=case["name"],counts=fta_counts)),flush=True)
             observed["route_groups"]=groups
             ref=case["reference"]
             errors=compare(observed,ref) if "low" in ref else []
