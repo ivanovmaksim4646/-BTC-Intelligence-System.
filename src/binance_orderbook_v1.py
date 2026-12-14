@@ -69,10 +69,10 @@ def fetch_book(market, opener=urlopen):
     if len(body)>1000000:
         raise ValueError("oversized response")
     return parse_book(json.loads(body),market,start,received)
-def collect(fetcher=fetch_book):
+def collect(fetcher=fetch_book, markets=tuple(URLS)):
     result={"classification":"public_rest_depth_snapshot_read_only",
             "symbol":"BTCUSDT","markets":{},"trade_signal":None}
-    for market in URLS:
+    for market in markets:
         try:
             result["markets"][market]=fetcher(market)
         except HTTPError as exc:
@@ -81,6 +81,18 @@ def collect(fetcher=fetch_book):
         except (URLError,OSError,ValueError,TypeError,KeyError,OverflowError) as exc:
             result["markets"][market]={"status":"unavailable","reason":type(exc).__name__+": "+str(exc)[:160]}
     return result
+def report_context(fetcher=fetch_book):
+    """Report-only Spot integration. Futures stays disabled after restricted probe.
+    Compact snapshot, no continuous order book, execution or historical claims.
+    """
+    result=collect(fetcher,markets=("spot",))
+    result["markets"]["futures"]={"status":"not_enabled","reason":"public futures depth access not verified on runner"}
+    for row in result["markets"].values():
+        row.pop("bids",None)
+        row.pop("asks",None)
+    result["limitation"]="Cancelable resting orders, not traded volume, CVD, or liquidation heatmap. Spot receipt time only; incomplete bands not comparable."
+    return result
+
 def main():
     report=collect()
     dest=Path("data/BTC-binance-orderbook-v1.json")

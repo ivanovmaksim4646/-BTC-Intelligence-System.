@@ -1,6 +1,6 @@
 import unittest
 from urllib.error import HTTPError
-from src.binance_orderbook_v1 import parse_book, collect
+from src.binance_orderbook_v1 import parse_book, collect, report_context
 
 def sample():
     return {"lastUpdateId":123,"E":1000,
@@ -25,6 +25,18 @@ class BookTests(unittest.TestCase):
             with self.assertRaises(ValueError):parse_book(p,"spot",900,1100)
     def test_stale_futures(self):
         with self.assertRaises(ValueError):parse_book(sample(),"futures",20000,21000)
+    def test_report_context_is_compact_spot_only(self):
+        calls=[]
+        def fetch(market):
+            calls.append(market)
+            return parse_book(sample(),market,900,1100)
+        r=report_context(fetch)
+        self.assertEqual(calls,["spot"])
+        self.assertEqual(r["markets"]["futures"]["status"],"not_enabled")
+        self.assertNotIn("bids",r["markets"]["spot"])
+        self.assertNotIn("asks",r["markets"]["spot"])
+        self.assertEqual(r["markets"]["spot"]["bands_bps"]["10"]["complete"],True)
+        self.assertIsNone(r["trade_signal"])
     def test_independent_failure(self):
         def fetch(market):
             if market=="futures":raise HTTPError("https://fapi.binance.com",451,"restricted",{},None)

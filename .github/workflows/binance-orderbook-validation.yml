@@ -5,6 +5,7 @@ on:
       - research/binance-orderbook-integration-20261214
     paths:
       - src/binance_orderbook_v1.py
+      - src/report_feed.py
       - tests/test_binance_orderbook_v1.py
       - .github/workflows/binance-orderbook-validation.yml
   workflow_dispatch:
@@ -20,6 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest tests.test_binance_orderbook_v1 -v
+      - run: python -m unittest discover -s tests -q
       - run: python -m src.binance_orderbook_v1
       - uses: actions/upload-artifact@v4
         with:
