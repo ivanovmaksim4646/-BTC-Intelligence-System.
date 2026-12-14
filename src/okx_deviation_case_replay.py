@@ -363,24 +363,78 @@ def route_context(bounds, episode, shift, bars, at, external_poi=None):
             break
     return result
 
+def fvg_freshness(seq, step, low, high, available_at, cutoff, long):
+    """Check all closed M15 bars before the reaction extreme, not its own bar.
+    Full wick fill consumes freshness; partial tests are retained as evidence.
+    Missing history is unknown, never fresh by default.
+    """
+    bars=[b for b in seq if available_at<=b["t"] and b["t"]+step<=cutoff]
+    if [b["t"] for b in bars]!=list(range(available_at,cutoff,step)):
+        return dict(status="history_unverified")
+    depth=0.
+    for b in bars:
+        if b["c"]<low if long else b["c"]>high:
+            return dict(status="body_invalidated")
+        penetration=(high-b["l"])/(high-low) if long else (b["h"]-low)/(high-low)
+        depth=max(depth,min(1.,max(0.,penetration)))
+    return dict(status="consumed" if depth>=1 else "available",prior_fill_fraction=depth)
+
+
 def external_fvg_proxy(frames, steps, bounds, episode):
-    """Ordinary external FVG formed before sweep; other POI types unknown.
-    Strictly external zone and not body-invalidated before sweep.
-    Extreme inside zone is sufficient evidence here, not required by course.
+    """Pre-existing external FVG proxy, no future or consumed zone evidence.
+    Other POI types remain unknown; strict external geometry is diagnostic.
     """
     long=episode["direction"]=="long"; edge=bounds["low"] if long else bounds["high"]
     sweep=episode["sweep_open"]; extreme=episode["extreme"]
-    for tf in ("1h","4h","1d"):
+    cutoff=episode["extreme_open"]
+    for tf in ("1d","4h","1h"):
         step=steps[tf]
         seq=[b for b in frames[tf] if b["t"]+step<=sweep]
-        for i in range(2,len(seq)):
+        for i in range(len(seq)-1,1,-1):
             a,b,c=seq[i-2:i+1]
             zl,zh=(a["h"],c["l"]) if long else (c["h"],a["l"])
             if not zl<zh or not (zh<=edge if long else zl>=edge):continue
             if not zl<=extreme<=zh:continue
-            if any(x["c"]<zl if long else x["c"]>zh for x in seq[i+1:]):continue
-            return dict(tf=tf,kind="FVG",low=zl,high=zh,available_at=c["t"]+step)
+            available=c["t"]+step
+            fresh=fvg_freshness(frames["15m"],S,zl,zh,available,cutoff,long)
+            if fresh["status"]!="available":continue
+            return dict(tf=tf,kind="FVG",low=zl,high=zh,available_at=available,
+                        freshness=fresh)
     return None
+
+
+def group_route_evidence(events):
+    """Collapse duplicate observations of one direction/extreme/route.
+    This is not a trade count or a rule that chooses among competing ranges.
+    Preserve the provenance of each observation; different extremes may still
+    belong to the same trade thesis and need a later execution policy.
+    """
+    groups={}
+    for e in sorted(events,key=lambda e:e["at"]):
+        ep=e["episode"]; route=e["route"]["route"]
+        key=(ep["direction"],ep["extreme_open"],ep["extreme"],route)
+        if key not in groups:
+            groups[key]=dict(direction=key[0],extreme_open=key[1],extreme=key[2],
+                             route=route,first_observed_at=e["at"],observations=[])
+        groups[key]["observations"].append(e)
+    return list(groups.values())
+
+
+def check_freshness_and_grouping():
+    def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    partial=[bar(0,95,101,99)]
+    assert fvg_freshness(partial,S,90,100,0,S,True)==dict(status="available",prior_fill_fraction=.5)
+    assert fvg_freshness([bar(0,90,101,99)],S,90,100,0,S,True)["status"]=="consumed"
+    assert fvg_freshness([bar(0,89,101,89)],S,90,100,0,S,True)["status"]=="body_invalidated"
+    assert fvg_freshness([],S,90,100,0,S,True)["status"]=="history_unverified"
+    assert fvg_freshness(partial+[bar(S,80,100,99)],S,90,100,0,S,True)["status"]=="available"
+    assert fvg_freshness([bar(0,99,105,101)],S,100,110,0,S,False)["prior_fill_fraction"]==.5
+    e=dict(at=S,episode=dict(direction="long",extreme_open=0,extreme=95),
+           route=dict(route="AGGRESSIVE_POI_PROXY"),range_tf="4h")
+    g=group_route_evidence([dict(e,at=2*S,range_tf="1d"),e,
+                            dict(e,route=dict(route="CONSERVATIVE_RETEST_PROXY"))])
+    assert len(g)==2 and len(g[0]["observations"])==2 and g[0]["first_observed_at"]==S
+
 
 def check_route_context():
     bounds=dict(low=100,high=120)
@@ -491,6 +545,8 @@ def compare(result,ref):
 
 def main():
     check_route_context()
+    check_freshness_and_grouping()
+    print('FVG_FRESHNESS_AND_GROUPING_SELF_CHECK passed',flush=True)
     print('ROUTE_CONTEXT_SELF_CHECK passed',flush=True)
     check_midpoint_evidence()
     check_midpoint_history()
@@ -512,6 +568,12 @@ def main():
             for event in observed["route_events"]:
                 route=event["route"]["route"];counts[route]=counts.get(route,0)+1
             print("ROUTE_CONTEXT_COUNTS",json.dumps(dict(case=case["name"],counts=counts)),flush=True)
+            groups=group_route_evidence(observed["route_events"])
+            grouped_counts={}
+            for g in groups:
+                k=g["route"];grouped_counts[k]=grouped_counts.get(k,0)+1
+            print("GROUPED_ROUTE_EVIDENCE",json.dumps(dict(case=case["name"],counts=grouped_counts)),flush=True)
+            observed["route_groups"]=groups
             ref=case["reference"]
             errors=compare(observed,ref) if "low" in ref else []
             sparse=dict(
