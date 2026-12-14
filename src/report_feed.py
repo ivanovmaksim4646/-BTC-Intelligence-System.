@@ -630,6 +630,12 @@ def main():
     report["okx_spot_persistence"] = spot_persistence(read("BTC-okx-reconciled-m5-history.json"), dt.datetime.now(dt.timezone.utc))
     report["okx_visible_liquidity"] = okx_visible_liquidity(read("BTC-okx-liquidity-derivatives-v1.json"), read("BTC-okx-wall-persistence-v1.json"), dt.datetime.now(dt.timezone.utc))
     report["backup_market_context"] = backup_market_context(dt.datetime.now(dt.timezone.utc))
+    # Binance public Spot depth is independent report context, not a paper gate.
+    try:
+        from src.binance_orderbook_v1 import report_context
+    except ModuleNotFoundError:
+        from binance_orderbook_v1 import report_context
+    report["binance_visible_liquidity"] = report_context()
     report["bitget_liquidations"] = bitget_liquidation_sample(dt.datetime.now(dt.timezone.utc))
     try:
         lines=(DATA/"BTC-okx-liquidity-history-v1.jsonl").read_text(encoding="utf-8").splitlines()
