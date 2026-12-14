@@ -89,7 +89,8 @@ def extract(rows):
         if status in STATES and realized is None:rejects["closed_label_unverified"]+=1
         output.append(dict(id=key,issued=issued,closed=close if realized is not None else None,
                            status=status,realized_r=realized,features=f,context_verified=context,
-                           model=r.get("model"),poi_kind=r.get("poi_kind"),direction=r.get("direction")))
+                           model=r.get("model"),poi_kind=r.get("poi_kind"),direction=r.get("direction"),
+                           cancel_reason=(r.get("cancel_reason") if status=="cancelled" and isinstance(r.get("cancel_reason"),str) and r["cancel_reason"].strip() else None)))
     return sorted(output,key=lambda r:(r["issued"],r["id"])),dict(rejects)
 
 def mean(values):
@@ -138,6 +139,28 @@ def walk_forward(labeled):
                 model_mae=model_mae,baseline_mae=base_mae,predictions=scores,
                 limitation="Outcome prediction only; no setup recognition or portfolio validation.")
 
+def decision_audit(experience):
+    """Retrospective observation only; never use cancellation reason as a feature.
+    Target before entry is recorded policy outcome, not proof of a market trade.
+    """
+    unfilled=collections.Counter()
+    pending=0
+    for r in experience:
+        status=r["status"]
+        if status=="cancelled":
+            unfilled["cancelled:"+(r.get("cancel_reason") or "unknown")]+=1
+        elif status=="expired":
+            unfilled["expired"]+=1
+        elif status=="pending":
+            pending+=1
+    return dict(unfilled_total=sum(unfilled.values()),unfilled_reasons=dict(sorted(unfilled.items())),
+                pending=pending,recorded_target_before_entry=unfilled["cancelled:target_before_entry"],
+                missed_unissued_candidates=None,market_counterfactual_r=None,
+                status="descriptive_not_counterfactual",
+                limitations=["Unissued candidates are absent from this journal.",
+                             "An unfilled target is not an executed trade or a strategy error."])
+
+
 def report(rows):
     experience,rejects=extract(rows)
     labeled=[x for x in experience if x["realized_r"] is not None]
@@ -157,6 +180,7 @@ def report(rows):
     evaluation["excluded_missing_context"]=len(labeled)-len(context_labeled)
     return dict(schema=1,paper_only=True,promotion_allowed=False,source_rows=len(rows),
                 unique_experience=len(experience),status_counts=dict(counts),rejections=rejects,
+                decision_audit=decision_audit(experience),
                 labeled_outcomes=len(labeled),context_verified=sum(x["context_verified"] for x in experience),
                 labeled_context_verified=len(context_labeled),
                 context_training_eligible=len(context_labeled),
