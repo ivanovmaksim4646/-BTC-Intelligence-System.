@@ -1,0 +1,43 @@
+name: Binance Futures official public stream availability
+on:
+  push:
+    branches: [research/binance-futures-ws-probe-20261214]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install websocket-client==1.9.0
+      - name: Check official unauthenticated market data endpoint
+        run: |
+          python - <<'PY'
+          import json, time, math, websocket
+          url="wss://fstream.binance.com/public/ws/btcusdt@depth20@100ms"
+          ws=None
+          try:
+              ws=websocket.create_connection(url, timeout=8)
+              received=[]
+              for _ in range(3):
+                  row=json.loads(ws.recv())
+                  assert row.get("s")=="BTCUSDT" and row.get("e")=="depthUpdate"
+                  assert type(row.get("E")) is int and abs(time.time()*1000-row["E"])<15000
+                  b=[tuple(map(float,x)) for x in row["b"]]
+                  a=[tuple(map(float,x)) for x in row["a"]]
+                  assert 0<len(b)<=20 and 0<len(a)<=20
+                  assert all(math.isfinite(p) and math.isfinite(q) and p>0 and q>0 for p,q in b+a)
+                  assert all(x[0]>y[0] for x,y in zip(b,b[1:]))
+                  assert all(x[0]<y[0] for x,y in zip(a,a[1:]))
+                  assert b[0][0]<a[0][0]
+                  received.append({"event_ms":row["E"],"levels":[len(b),len(a)],"update_id":row["u"]})
+              print("BINANCE_WS_PROBE",json.dumps({"status":"verified_top20_samples","samples":received,"scope":"public partial book only; not full depth or continuous coverage"}))
+          except Exception as exc:
+              print("BINANCE_WS_PROBE",json.dumps({"status":"unavailable","error_type":type(exc).__name__,"http_status":getattr(exc,"status_code",None),"detail":str(exc)[:150]}))
+          finally:
+              if ws:ws.close()
+          PY
