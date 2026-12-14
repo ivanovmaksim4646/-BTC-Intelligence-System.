@@ -153,6 +153,59 @@ def check_midpoint_evidence():
     assert a==midpoint_evidence([mirror(x) for x in clean],1,
         dict(bounds,impulse_direction="long"),4)
 
+def correction_end(seq, step, p, first, internal, down):
+    """Experimental correction-end proxy: internal BOS, not first micro-pivot.
+    After an impulse endpoint track the correction extreme until a fresh
+    body close breaks a confirmed internal swing in the impulse direction.
+    Only information available at that close is used. Not a production gate.
+    """
+    extreme=None
+    key="h" if down else "l"
+    prior=None
+    swings=[x for x in internal if x["pivot_at"]>first["pivot_at"]]
+    for bar in seq:
+        t=bar["t"]
+        if t<=p["pivot_at"]:continue
+        if bar["l"]<p["level"] if down else bar["h"]>p["level"]:
+            return None
+        if extreme is None or (bar[key]>extreme["level"] if down else bar[key]<extreme["level"]):
+            extreme=dict(level=bar[key],pivot_at=t)
+        # Break bar must not also set the correction extreme: OHLC ordering
+        # would be ambiguous. Internal swing must precede the correction end.
+        refs=[x for x in swings if x["confirmed_at"]<=t and
+              x["pivot_at"]<extreme["pivot_at"]]
+        if refs and prior is not None and extreme["pivot_at"]<t and first["confirmed_at"]<=t:
+            q=refs[-1]
+            through=lambda v:v<q["level"] if down else v>q["level"]
+            if not through(prior["c"]) and through(bar["c"]):
+                lo,hi=sorted((p["level"],extreme["level"]))
+                if hi>lo and (down and extreme["level"]>p["level"] or not down and extreme["level"]<p["level"]):
+                    return dict(low=lo,high=hi,mid=(lo+hi)/2,
+                        confirmed_at=max(p["confirmed_at"],t+step),
+                        impulse_end=p["pivot_at"],first_opposite=extreme["pivot_at"],
+                        first_local_opposite=first["pivot_at"],correction_bos_level=q["level"],
+                        reaction_open=None,impulse_direction="short" if down else "long",
+                        method="structural_correction_bos")
+        prior=bar
+    return None
+
+def check_correction_end():
+    def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    seq=[bar(1,70,90,76),bar(2,75,88,82),bar(3,60,81,65),
+         bar(4,62,86,85)]
+    p=dict(level=100,pivot_at=0,confirmed_at=1)
+    first=dict(level=70,pivot_at=1,confirmed_at=2)
+    internal=[dict(level=83,pivot_at=2,confirmed_at=3)]
+    out=correction_end(seq,1,p,first,internal,False)
+    assert out and out["low"]==60 and out["high"]==100 and out["confirmed_at"]==5
+    assert correction_end(seq[:3],1,p,first,internal,False) is None
+    mirror=lambda x:dict(x,level=100-x["level"])
+    mirrored=[bar(x["t"],100-x["h"],100-x["l"],100-x["c"]) for x in seq]
+    q=correction_end(mirrored,1,mirror(p),mirror(first),[mirror(x) for x in internal],True)
+    assert q and q["low"]==0 and q["high"]==40 and q["confirmed_at"]==5
+    assert correction_end(seq[:3]+[bar(4,55,86,85)],1,p,first,internal,False) is None
+    assert correction_end(seq[:3]+[bar(4,62,86,82)],1,p,first,internal,False) is None
+
 def range_hypotheses(bars, step, at):
     seq = closed(bars, step, at)
     highs = confirmed_pivots(seq, step, "long", at)
@@ -174,6 +227,9 @@ def range_hypotheses(bars, step, at):
                        and (b["c"] < ref["level"] if down else b["c"] > ref["level"])
                        for b in seq):
                 continue
+            structural=correction_end(seq,step,p,q,ends,down)
+            if structural and structural['confirmed_at']<=at:
+                candidates.append(structural)
             lo, hi = sorted((p["level"], q["level"]))
             if not lo < hi or (down and p["level"] >= q["level"]) or (not down and p["level"] <= q["level"]):
                 continue
@@ -198,11 +254,11 @@ def range_hypotheses(bars, step, at):
                     break
                 candidates.append(dict(low=lo, high=hi, mid=mid, confirmed_at=confirmed,
                     impulse_end=p["pivot_at"], first_opposite=q["pivot_at"],
-                    reaction_open=b["t"], impulse_direction="short" if down else "long"))
+                    reaction_open=b["t"], impulse_direction="short" if down else "long", method="first_local_pivot"))
                 break
     # Keep all causally confirmed bounds; newer nested structure must not erase
     # a parent range. These are hypotheses, not automatic valid trade ranges.
-    unique = {(x['low'], x['high'], x['impulse_end'], x['first_opposite']): x
+    unique = {(x['low'], x['high'], x['impulse_end'], x['first_opposite'], x['method']): x
               for x in candidates}
     return sorted(unique.values(), key=lambda x: (x['confirmed_at'], x['impulse_end']))
 
@@ -227,7 +283,7 @@ def recognize(rows,start,end):
             # yet validated; retain hypotheses for diagnostic comparison only.
             for bounds in cache[key]:
                 rid=(tf,bounds["low"],bounds["high"],bounds["impulse_end"],
-                     bounds["first_opposite"],bounds["confirmed_at"])
+                     bounds["first_opposite"],bounds["confirmed_at"],bounds["method"])
                 if rid not in seen_ranges:
                     range_changes.append(dict(at=at,tf=tf,bounds=bounds))
                     seen_ranges.add(rid)
@@ -259,7 +315,7 @@ def compare(result,ref):
         if r["shift"]["direction"]!=ref["direction"]:continue
         b=r["bounds"]; e=r["episode"]
         rows.append(dict(observed_at=r["observed_at"],range_tf=r["range_tf"],
-            shift_tf=r["shift"]["tf"],pivot_depth=r["shift"]["pivot_depth"],
+            shift_tf=r["shift"]["tf"],method=b["method"],pivot_depth=r["shift"]["pivot_depth"],
             low_error_pct=100*(b["low"]/ref["low"]-1),
             high_error_pct=100*(b["high"]/ref["high"]-1),
             extreme_error_pct=100*(e["extreme"]/ref["extreme"]-1),
@@ -270,6 +326,8 @@ def compare(result,ref):
 
 def main():
     check_midpoint_evidence()
+    check_correction_end()
+    print("CORRECTION_END_SELF_CHECK passed",flush=True)
     print("MIDPOINT_DIAGNOSTIC_SELF_CHECK passed",flush=True)
     ROOT.mkdir(parents=True,exist_ok=True)
     summary=[]
@@ -291,7 +349,7 @@ def main():
                  bars=result.get("bars"),recognitions=len(result.get("recognitions",[])),
                  range_changes=result.get("range_changes"),comparison=result.get("comparison"),error=result.get("error"))
         summary.append(row)
-        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_count=len(row["range_changes"] or []),best_joint_geometry=min(row["comparison"] or [], key=lambda x: max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None),comparison_count=len(row["comparison"] or []),by_range_and_shift={tf+"/"+st: min([x for x in row["comparison"] or [] if x["range_tf"]==tf and x["shift_tf"]==st], key=lambda x:max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None) for tf in ("4h","1d") for st in ("15m","1h")},error=row["error"]),allow_nan=False),flush=True)
+        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_count=len(row["range_changes"] or []),best_joint_geometry=min(row["comparison"] or [], key=lambda x: max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None),comparison_count=len(row["comparison"] or []),by_method={m: min([x for x in row["comparison"] or [] if x["method"]==m and x["range_tf"]=="4h" and x["expected_shift_tf_match"]],key=lambda x:max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None) for m in ("first_local_pivot","structural_correction_bos")},by_range_and_shift={tf+"/"+st: min([x for x in row["comparison"] or [] if x["range_tf"]==tf and x["shift_tf"]==st], key=lambda x:max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None) for tf in ("4h","1d") for st in ("15m","1h")},error=row["error"]),allow_nan=False),flush=True)
     (ROOT/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
 
 if __name__=="__main__":
