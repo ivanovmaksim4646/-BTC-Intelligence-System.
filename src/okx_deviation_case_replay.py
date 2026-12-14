@@ -23,6 +23,18 @@ CASES=(
     dict(name="WLD-2026-10-21", symbol="WLD-USDT-SWAP", start="2026-10-20",
          end="2026-10-23", reference=dict(direction="short",low=.466,high=.589,
          extreme=.5982,entry=.5793,shift_tf="1h")),
+    # Dates select historical windows only. These holdout labels are sparse;
+    # no reference prices, outcomes or admission labels are passed to recognize.
+    dict(name="HYPE-2026-09-13", symbol="HYPE-USDT-SWAP", start="2026-09-12",
+         end="2026-09-15", reference=dict(direction="long",shift_tf="15m",
+         range_tf="4h",context="journal H4 RB and M15 FVG; geometry unannotated")),
+    dict(name="FIL-2026-10-19", symbol="FIL-USDT-SWAP", start="2026-10-18",
+         end="2026-10-21", reference=dict(direction="long",shift_tf="15m",
+         context="journal D1 FTA not considered; geometry unannotated")),
+    dict(name="ETH-2026-09-17", symbol="ETH-USDT-SWAP", start="2026-09-16",
+         end="2026-09-19", reference=dict(direction="short",range_tf="4h",
+         context="journal off-plan; no validated entry or Shift label")),
+
 )
 
 def ts(s):
@@ -416,11 +428,19 @@ def main():
             rows=fetch(case["symbol"],start-60*DAY,end)
             observed=recognize(rows,start,end)
             # Audit before exposing the reference to the evaluator.
-            scale=price_scale_audit(rows,start,end,observed,2.**(-17 if rows[0]['c']>100 else 17))
+            scale=price_scale_audit(rows,start,end,observed,2.**(-17 if rows[0]['c']>100 else 17)) if "low" in case["reference"] else {"status":"NOT_REPEATED"}
             print('PRICE_SCALE_AUDIT',json.dumps(dict(case=case['name'],**scale)),flush=True)
-            errors=compare(observed,case["reference"])
+            ref=case["reference"]
+            errors=compare(observed,ref) if "low" in ref else []
+            sparse=dict(
+                direction_matches=sum(r["episode"]["direction"]==ref["direction"] for r in observed["recognitions"]),
+                direction_and_tf_matches=sum(r["episode"]["direction"]==ref["direction"] and
+                    ("shift_tf" not in ref or r["shift"]["tf"]==ref["shift_tf"]) and
+                    ("range_tf" not in ref or r["range_tf"]==ref["range_tf"]) for r in observed["recognitions"]),
+                status="SPARSE_LABELS_NOT_VALIDATED" if "low" not in ref else "GEOMETRY_AUDIT_ONLY")
+            print("CASE_LABEL_COVERAGE",json.dumps(dict(case=case["name"],**sparse)),flush=True)
             result=dict(case=case,venue="OKX cross-venue proxy",bars=len(rows),
-                **observed,comparison=errors,price_scale=scale,validation="NOT_VALIDATED",
+                **observed,comparison=errors,price_scale=scale,label_coverage=sparse,validation="NOT_VALIDATED",
                 limitations=["All causally confirmed range hypotheses retained; structural relevance and midpoint reaction quality unvalidated.",
                  "Local pivot proxies not independently validated Shift.",
                  "No POI/FTA/entry/SL/TP decision or negative case validation yet."])
