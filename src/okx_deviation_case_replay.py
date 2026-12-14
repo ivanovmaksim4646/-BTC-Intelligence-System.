@@ -137,6 +137,61 @@ def midpoint_evidence(rows, step, bounds, at):
         close_side_crossings=crossings,
         last_close_distance=d[-1])
 
+def midpoint_history(rows, step, bounds, at):
+    """Observe multiple midpoint visits, not perfection on every candle.
+    A visit is a contiguous run of candles overlapping the midpoint.
+    A departure is observed only when a subsequent closed candle no longer
+    overlaps it. Same-side departure is reaction evidence, opposite-side
+    departure is passage. An unfinished visit is not a failure.
+    Counts are descriptive, never a mandatory setup gate.
+    """
+    lo,hi,mid=bounds["low"],bounds["high"],bounds["mid"]
+    seq=[b for b in rows if b["t"]>bounds["first_opposite"] and b["t"]+step<=at]
+    visits=[]; active=None; side=None; width=hi-lo
+    for b in seq:
+        if b["l"]<lo or b["h"]>hi:
+            # Stop before the first excursion. Do not grade the range with
+            # information from the trade or its eventual outcome.
+            break
+        if b["l"]<=mid<=b["h"]:
+            if active is None:
+                active=dict(start=b["t"],approach=side,bars=0)
+            active["bars"]+=1
+        else:
+            departure=1 if b["l"]>mid else -1
+            if active is not None:
+                approach=active["approach"]
+                kind="unknown" if approach is None else ("reaction" if approach==departure else "passage")
+                visits.append(dict(active,departure=departure,kind=kind,
+                    confirmed_at=b["t"]+step,distance=abs(b["c"]-mid)/width))
+                active=None
+            side=departure
+    reaction=sum(v["kind"]=="reaction" for v in visits)
+    passage=sum(v["kind"]=="passage" for v in visits)
+    known=reaction+passage
+    return dict(reactions=reaction,passages=passage,known_visits=known,
+        reaction_share=reaction/known if known else None,
+        majority_reaction=reaction>passage if known else None,
+        unknown_visits=sum(v["kind"]=="unknown" for v in visits),
+        unfinished_visit=active is not None,visits=visits,
+        interpretation="context_only_not_a_veto")
+
+def check_midpoint_history():
+    def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    bounds=dict(low=0,high=100,mid=50,first_opposite=0)
+    # Two imperfect reactions and one passage; last visit still forming.
+    seq=[bar(1,60,70,65),bar(2,48,65,49),bar(3,55,70,60),
+         bar(4,49,61,51),bar(5,55,65,59),bar(6,48,59,49),
+         bar(7,35,45,40),bar(8,45,55,52)]
+    q=midpoint_history(seq,1,bounds,9)
+    assert q["reactions"]==2 and q["passages"]==1 and q["majority_reaction"]
+    assert q["unfinished_visit"] and q["reaction_share"]==2/3
+    assert midpoint_history(seq,1,bounds,4)==midpoint_history(seq[:3],1,bounds,4)
+    assert midpoint_history([],1,bounds,9)["reaction_share"] is None
+    mirror=[bar(b["t"],100-b["h"],100-b["l"],100-b["c"]) for b in seq]
+    m=midpoint_history(mirror,1,bounds,9)
+    assert (m["reactions"],m["passages"])==(2,1)
+
 def check_midpoint_evidence():
     bounds=dict(low=0,high=100,mid=50,first_opposite=0,impulse_direction="short")
     def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
@@ -304,7 +359,8 @@ def recognize(rows,start,end):
                         if k not in found:
                             found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
                                 episode=e.copy(),shift=q,phase=phase,
-                                midpoint=midpoint_evidence(frames[tf][:n],step,bounds,e["sweep_open"]))
+                                midpoint=midpoint_evidence(frames[tf][:n],step,bounds,e["sweep_open"]),
+                                midpoint_history=midpoint_history(frames[tf][:n],step,bounds,e["sweep_open"]))
     return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases)
 
 
@@ -342,11 +398,13 @@ def compare(result,ref):
             extreme_error_pct=100*(e["extreme"]/ref["extreme"]-1),
             shift_close_vs_reference_entry_pct=100*(r["shift"]["shift_price"]/ref["entry"]-1),
             expected_shift_tf_match=r["shift"]["tf"]==ref["shift_tf"],
-            midpoint=r["midpoint"]))
+            midpoint=r["midpoint"],midpoint_history={k:v for k,v in r["midpoint_history"].items() if k!="visits"}))
     return rows
 
 def main():
     check_midpoint_evidence()
+    check_midpoint_history()
+    print('MIDPOINT_HISTORY_SELF_CHECK passed',flush=True)
     check_correction_end()
     print("CORRECTION_END_SELF_CHECK passed",flush=True)
     print("MIDPOINT_DIAGNOSTIC_SELF_CHECK passed",flush=True)
