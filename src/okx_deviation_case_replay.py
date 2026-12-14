@@ -330,12 +330,81 @@ def range_hypotheses(bars, step, at):
     return sorted(unique.values(), key=lambda x: (x['confirmed_at'], x['impulse_end']))
 
 
+def route_context(bounds, episode, shift, bars, at, external_poi=None):
+    """Separate chronological route evidence, not an order or a trading gate.
+    external_poi=True means independently observed pre-existing external POI;
+    None is unknown, not proof of absence. Shift is a diagnostic LTF proxy.
+    A conservative retest is recorded separately from the reclaim candle.
+    """
+    lo,hi=bounds["low"],bounds["high"]
+    long=episode["direction"]=="long"
+    edge=lo if long else hi
+    seq=[b for b in bars if episode["sweep_open"]<=b["t"] and b["t"]+S<=at]
+    result=dict(route="PENDING",poi_evidence=external_poi,shift_proxy=True,
+                retest_close=None,execution_validated=False)
+    if not seq or shift["direction"]!=episode["direction"] or shift["shift_close"]>at:
+        return result
+    c=seq[-1]["c"]
+    outside=(c<edge if long else c>edge)
+    shift_outside=shift["shift_price"]<edge if long else shift["shift_price"]>edge
+    if outside and shift_outside and episode["reclaim_close"] is None:
+        result["route"]="AGGRESSIVE_POI_PROXY" if external_poi is True else "AGGRESSIVE_POI_UNVERIFIED"
+        return result
+    reclaim=episode["reclaim_close"]
+    if reclaim is None or not lo<c<hi:return result
+    result["route"]="CONSERVATIVE_RECLAIM_WAIT_RETEST"
+    # A return close is not also its own retest. Require an observable
+    # separate boundary touch, inside close, after reclaim and Shift.
+    # Exact touch is a diagnostic proxy; proximity policy not validated.
+    for b in seq:
+        if b["t"]<max(reclaim,shift["shift_close"]):continue
+        if b["l"]<=edge<=b["h"] and lo<b["c"]<hi:
+            result.update(route="CONSERVATIVE_RETEST_PROXY",retest_close=b["t"]+S)
+            break
+    return result
+
+def external_fvg_proxy(frames, steps, bounds, episode):
+    """Ordinary external FVG formed before sweep; other POI types unknown.
+    Strictly external zone and not body-invalidated before sweep.
+    Extreme inside zone is sufficient evidence here, not required by course.
+    """
+    long=episode["direction"]=="long"; edge=bounds["low"] if long else bounds["high"]
+    sweep=episode["sweep_open"]; extreme=episode["extreme"]
+    for tf in ("1h","4h","1d"):
+        step=steps[tf]
+        seq=[b for b in frames[tf] if b["t"]+step<=sweep]
+        for i in range(2,len(seq)):
+            a,b,c=seq[i-2:i+1]
+            zl,zh=(a["h"],c["l"]) if long else (c["h"],a["l"])
+            if not zl<zh or not (zh<=edge if long else zl>=edge):continue
+            if not zl<=extreme<=zh:continue
+            if any(x["c"]<zl if long else x["c"]>zh for x in seq[i+1:]):continue
+            return dict(tf=tf,kind="FVG",low=zl,high=zh,available_at=c["t"]+step)
+    return None
+
+def check_route_context():
+    bounds=dict(low=100,high=120)
+    def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
+    e=dict(direction="long",sweep_open=0,reclaim_close=None,extreme=95)
+    q=dict(direction="long",shift_close=S,shift_price=98)
+    rows=[bar(0,95,99,98)]
+    assert route_context(bounds,e,q,rows,S,True)["route"]=="AGGRESSIVE_POI_PROXY"
+    assert route_context(bounds,e,q,rows,S,None)["route"]=="AGGRESSIVE_POI_UNVERIFIED"
+    assert route_context(bounds,e,q,rows,0,True)["route"]=="PENDING"
+    rows+= [bar(S,98,104,103),bar(2*S,100,106,105)]
+    e=dict(e,reclaim_close=2*S)
+    assert route_context(bounds,e,q,rows,2*S)["route"]=="CONSERVATIVE_RECLAIM_WAIT_RETEST"
+    assert route_context(bounds,e,q,rows,3*S)["route"]=="CONSERVATIVE_RETEST_PROXY"
+    mirror=[bar(b["t"],220-b["h"],220-b["l"],220-b["c"]) for b in rows]
+    assert route_context(bounds,dict(e,direction="short"),dict(q,direction="short",shift_price=122),mirror,3*S)["route"]=="CONSERVATIVE_RETEST_PROXY"
+    assert route_context(bounds,dict(e,direction="short",reclaim_close=None),dict(q,direction="short",shift_price=122),mirror,S,True)["route"]=="AGGRESSIVE_POI_PROXY"
+
 def recognize(rows,start,end):
     frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),
             "1d":aggregate(rows,DAY)}
     opens={k:[b["t"] for b in v] for k,v in frames.items()}
     steps={"15m":900,"1h":3600,"4h":14400,"1d":DAY}
-    cache={};found={};range_changes=[];seen_ranges=set();phases={}
+    cache={};found={};range_changes=[];seen_ranges=set();phases={};route_events={};poi_cache={}
     for at in range(start+S,end+1,S):
         shift_cache={}
         for tf in ("4h","1d"):
@@ -368,12 +437,19 @@ def recognize(rows,start,end):
                         q=shift_cache[sk]
                         if not q:continue
                         k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
+                        pk=(rid,e["sweep_open"],e["extreme"])
+                        if pk not in poi_cache:poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e)
+                        zone=poi_cache[pk]
+                        ri=bisect.bisect_left(opens["15m"],e["sweep_open"])
+                        route=route_context(bounds,e,q,rows[ri:j],at,True if zone else None)
+                        rk=(k,route["route"])
+                        if rk not in route_events:route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_fvg=zone)
                         if k not in found:
                             found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
                                 episode=e.copy(),shift=q,phase=phase,
                                 midpoint=midpoint_evidence(frames[tf][:n],step,bounds,e["sweep_open"]),
                                 midpoint_history=midpoint_history(frames[tf][:n],step,bounds,e["sweep_open"]))
-    return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases)
+    return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases,route_events=list(route_events.values()))
 
 
 def price_scale_audit(rows, start, end, original, factor):
@@ -414,6 +490,8 @@ def compare(result,ref):
     return rows
 
 def main():
+    check_route_context()
+    print('ROUTE_CONTEXT_SELF_CHECK passed',flush=True)
     check_midpoint_evidence()
     check_midpoint_history()
     print('MIDPOINT_HISTORY_SELF_CHECK passed',flush=True)
@@ -430,6 +508,10 @@ def main():
             # Audit before exposing the reference to the evaluator.
             scale=price_scale_audit(rows,start,end,observed,2.**(-17 if rows[0]['c']>100 else 17)) if "low" in case["reference"] else {"status":"NOT_REPEATED"}
             print('PRICE_SCALE_AUDIT',json.dumps(dict(case=case['name'],**scale)),flush=True)
+            counts={}
+            for event in observed["route_events"]:
+                route=event["route"]["route"];counts[route]=counts.get(route,0)+1
+            print("ROUTE_CONTEXT_COUNTS",json.dumps(dict(case=case["name"],counts=counts)),flush=True)
             ref=case["reference"]
             errors=compare(observed,ref) if "low" in ref else []
             sparse=dict(
