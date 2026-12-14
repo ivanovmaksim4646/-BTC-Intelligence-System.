@@ -80,6 +80,41 @@ def features(row,issued):
         f["factor:"+name+"="+statuses.get(name,"missing")]=1.
     return f,trusted
 
+def signal_geometry_audit(row, issued):
+    """Read-only independent check of original signal geometry and chronology.
+    Gross RR is not net RR. FTA before TP is context, not automatic rejection.
+    Missing evidence stays unknown; no outcome or active/adjusted SL is used.
+    """
+    e,s,t=(row.get(k) for k in ("entry","stop_loss","take_profit"))
+    direction=row.get("direction")
+    issues=[];unknown=[]
+    rr=None;fta_in_path=None
+    if not all(number(v) and v>0 for v in (e,s,t)):
+        unknown.append("original_geometry")
+    else:
+        risk=e-s if direction=="long" else s-e
+        reward=t-e if direction=="long" else e-t
+        if risk<=0 or reward<=0:
+            issues.append("invalid_original_geometry")
+        else:
+            rr=reward/risk
+            if rr<2:
+                issues.append("gross_rr_below_2")
+            fta=row.get("fta")
+            if number(fta) and fta>0:
+                fta_in_path=(e<fta<t if direction=="long" else t<fta<e)
+            else:
+                unknown.append("fta_price")
+    for field in ("shift_close_utc","poi_available_at"):
+        value=timestamp(row.get(field))
+        if value is None:unknown.append(field)
+        elif value>issued:issues.append(field+"_after_signal")
+    return dict(gross_rr=rr,net_rr_verified=False,fta_before_tp=fta_in_path,
+                issues=issues,unknown=unknown,
+                status="issues_found" if issues else "incomplete" if unknown else "geometry_only",
+                setup_validated=False)
+
+
 def extract(rows):
     if not isinstance(rows,list):raise ValueError("expected paper journal array")
     unique={}; conflicts=set(); rejects=collections.Counter()
@@ -103,6 +138,7 @@ def extract(rows):
         if status in STATES and realized is None:rejects["closed_label_unverified"]+=1
         output.append(dict(id=key,issued=issued,closed=close if realized is not None else None,
                            status=status,realized_r=realized,features=f,context_verified=context,
+                           geometry_audit=signal_geometry_audit(r,issued),
                            model=r.get("model"),poi_kind=r.get("poi_kind"),direction=r.get("direction"),
                            cancel_reason=(r.get("cancel_reason") if status=="cancelled" and isinstance(r.get("cancel_reason"),str) and r["cancel_reason"].strip() else None)))
     return sorted(output,key=lambda r:(r["issued"],r["id"])),dict(rejects)
@@ -195,6 +231,12 @@ def report(rows):
     return dict(schema=1,paper_only=True,promotion_allowed=False,source_rows=len(rows),
                 unique_experience=len(experience),status_counts=dict(counts),rejections=rejects,
                 decision_audit=decision_audit(experience),
+                geometry_audit=dict(signal_count=len(experience),
+                    statuses=dict(collections.Counter(x["geometry_audit"]["status"] for x in experience)),
+                    issues=dict(collections.Counter(i for x in experience for i in x["geometry_audit"]["issues"])),
+                    unknown=dict(collections.Counter(i for x in experience for i in x["geometry_audit"]["unknown"])),
+                    fta_before_tp_count=sum(x["geometry_audit"]["fta_before_tp"] is True for x in experience),
+                    status="research_only_not_setup_validation"),
                 labeled_outcomes=len(labeled),context_verified=sum(x["context_verified"] for x in experience),
                 labeled_context_verified=len(context_labeled),
                 context_training_eligible=len(context_labeled),
