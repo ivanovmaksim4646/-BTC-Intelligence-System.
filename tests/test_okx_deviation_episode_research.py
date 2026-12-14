@@ -70,7 +70,7 @@ class EpisodeTests(unittest.TestCase):
         self.assertIsNone(result["current"])
 
     def test_opposite_sweep_without_reclaim_is_ambiguous(self):
-        rows = [bar(0, 88, 101, 89), bar(1, 89, 112, 108)]
+        rows = [bar(0, 88, 101, 89), bar(1, 90, 112, 108)]
         result = episodes(B, rows, S, 2*S)
         self.assertEqual(result["phase"], "opposite_before_reclaim")
         self.assertIsNone(result["current"])
