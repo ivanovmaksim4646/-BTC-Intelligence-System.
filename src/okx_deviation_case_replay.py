@@ -308,6 +308,27 @@ def recognize(rows,start,end):
     return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases)
 
 
+def price_scale_audit(rows, start, end, original, factor):
+    """Replay identical OHLC geometry in different price units.
+    Labels and symbol are not inputs to either recognition.
+    Power-of-two scaling avoids introducing floating-point tick artifacts.
+    """
+    if factor<=0:raise ValueError("positive scale required")
+    scaled=[dict(b,**{k:b[k]*factor for k in ("o","h","l","c")}) for b in rows]
+    replay=recognize(scaled,start,end)
+    def signature(result, divisor):
+        def value(x):return round(x/divisor,12)
+        return sorted((r["range_tf"],r["shift"]["tf"],r["shift"]["pivot_depth"],
+            r["bounds"]["method"],r["bounds"]["impulse_end"],r["bounds"]["first_opposite"],
+            r["bounds"]["confirmed_at"],value(r["bounds"]["low"]),value(r["bounds"]["high"]),
+            r["episode"]["direction"],r["episode"]["extreme_open"],value(r["episode"]["extreme"]),
+            r["observed_at"],r["shift"]["shift_close"],value(r["shift"]["shift_price"]),
+            value(r["shift"]["swing_level"]),r["phase"]) for r in result["recognitions"])
+    a,b=signature(original,1.),signature(replay,factor)
+    return dict(factor=factor,original_count=len(a),scaled_count=len(b),
+        identical_recognitions=a==b,identical_phase_counts=original["phases"]==replay["phases"],
+        status="PASS" if a==b and original["phases"]==replay["phases"] else "FAIL")
+
 def compare(result,ref):
     # Report continuous errors instead of tuning thresholds to these examples.
     rows=[]
@@ -336,9 +357,12 @@ def main():
         try:
             rows=fetch(case["symbol"],start-60*DAY,end)
             observed=recognize(rows,start,end)
+            # Audit before exposing the reference to the evaluator.
+            scale=price_scale_audit(rows,start,end,observed,2.**(-17 if rows[0]['c']>100 else 17))
+            print('PRICE_SCALE_AUDIT',json.dumps(dict(case=case['name'],**scale)),flush=True)
             errors=compare(observed,case["reference"])
             result=dict(case=case,venue="OKX cross-venue proxy",bars=len(rows),
-                **observed,comparison=errors,validation="NOT_VALIDATED",
+                **observed,comparison=errors,price_scale=scale,validation="NOT_VALIDATED",
                 limitations=["All causally confirmed range hypotheses retained; structural relevance and midpoint reaction quality unvalidated.",
                  "Local pivot proxies not independently validated Shift.",
                  "No POI/FTA/entry/SL/TP decision or negative case validation yet."])
