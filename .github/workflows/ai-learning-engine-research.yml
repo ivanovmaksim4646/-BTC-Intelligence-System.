@@ -1,0 +1,41 @@
+name: AI Learning Engine research
+on:
+  push:
+    branches:
+      - research/ai-learning-engine-v1
+    paths:
+      - src/ai_learning_engine_v1.py
+      - tests/test_ai_learning_engine_v1.py
+      - .github/workflows/ai-learning-engine-research.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-learning-engine-research
+  cancel-in-progress: false
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test learning isolation and chronology
+        run: python -m unittest discover -s tests -p test_ai_learning_engine_v1.py -v
+      - name: Read current main journal without writing to it
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: paper-source
+          persist-credentials: false
+          sparse-checkout: data/BTC-forward-paper-journal-v1.json
+          sparse-checkout-cone-mode: false
+      - name: Build experience and test research model
+        run: python -m src.ai_learning_engine_v1 --journal paper-source/data/BTC-forward-paper-journal-v1.json --output research/ai-learning/results/experience-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-learning-experience
+          path: research/ai-learning/results/experience-report.json
+          retention-days: 90

@@ -1,0 +1,46 @@
+import unittest
+from src.ai_learning_engine_v1 import extract, features, report, walk_forward, MIN_TRAIN
+
+def row(i=0, **extra):
+    r=dict(id=str(i),paper_only=True,direction="long",model="MTF_POI_QM_M15",
+           poi_kind="FVG",issued_at_utc=10000+i*100,closed_at=10050+i*100,
+           entry=100,stop_loss=98,take_profit=106,fta=102,status="win",r_multiple=2.8)
+    r.update(extra)
+    return r
+
+class LearningTest(unittest.TestCase):
+    def test_scale_and_outcome_isolation(self):
+        a=row()
+        b=dict(a,entry=100000,stop_loss=98000,take_profit=106000,fta=102000,
+               r_multiple=-1,status="loss",active_stop_loss=99999)
+        self.assertEqual(features(a,10000),features(b,10000))
+    def test_no_future_context(self):
+        r=row(signal_context=dict(asof_utc=10001,context_asof_utc=10000,
+                                    factors=[dict(name="OI",status="for")]))
+        f,valid=features(r,10000)
+        self.assertFalse(valid)
+        self.assertEqual(f["factor:OI=missing"],1)
+    def test_closed_only_and_no_duplicate(self):
+        r=report([row(),row(),row(1,status="cancelled"),row(2,paper_only=False)])
+        self.assertEqual(r["labeled_outcomes"],1)
+        self.assertEqual(r["unique_experience"],2)
+        self.assertFalse(r["promotion_allowed"])
+        self.assertEqual(r["model_evaluation"]["status"],"insufficient_independent_samples")
+    def test_conflicting_duplicate(self):
+        x,rejects=extract([row(),row(r_multiple=-1)])
+        self.assertEqual(x,[])
+        self.assertEqual(rejects["conflicting_duplicate_id"],1)
+    def test_walk_forward_no_future_exits(self):
+        rows=[row(i, r_multiple=1. if i%2 else -1.) for i in range(100)]
+        rows[0]["closed_at"]=10**9
+        exp,_=extract(rows)
+        r=walk_forward(exp)
+        self.assertEqual(r["status"],"research_evaluated_not_approved")
+        self.assertEqual(r["validation_count"],30)
+        for x in r["predictions"]:
+            self.assertLess(x["latest_training_close"],x["issued"])
+            self.assertGreaterEqual(x["training_count"],MIN_TRAIN)
+    def test_break_even_net_r_not_zeroed(self):
+        self.assertEqual(report([row(status="be",r_multiple=-.2)])["net_r_total"],-.2)
+
+if __name__=="__main__":unittest.main()
