@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-14T17:26:46.134543+00:00",
+  "generated_at_utc": "2026-12-14T17:31:49.639889+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -9,10 +9,10 @@
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "bearish",
-      "last_closed_candle_open_s": 1797268800,
-      "last_closed_candle_close_s": 1797269100,
-      "last_close": 46717.0,
+      "structure": "mixed",
+      "last_closed_candle_open_s": 1797269100,
+      "last_closed_candle_close_s": 1797269400,
+      "last_close": 46669.1,
       "confirmed_swing_highs": [
         {
           "t": 1797264900,
@@ -25,12 +25,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1797263400,
-          "price": 46803.7
-        },
-        {
           "t": 1797267000,
           "price": 46475.9
+        },
+        {
+          "t": 1797268500,
+          "price": 46575.0
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -40,10 +40,10 @@
     "15m": {
       "timeframe": "15m",
       "status": "observed",
-      "structure": "mixed",
-      "last_closed_candle_open_s": 1797267600,
-      "last_closed_candle_close_s": 1797268500,
-      "last_close": 46665.0,
+      "structure": "bearish",
+      "last_closed_candle_open_s": 1797268500,
+      "last_closed_candle_close_s": 1797269400,
+      "last_close": 46669.1,
       "confirmed_swing_highs": [
         {
           "t": 1797261300,
@@ -56,12 +56,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1797259500,
-          "price": 46561.3
-        },
-        {
           "t": 1797263100,
           "price": 46803.7
+        },
+        {
+          "t": 1797266700,
+          "price": 46475.9
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -134,30 +134,37 @@
   "htf_structure": "mixed",
   "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1797269204856,
-    "resting_side": "ask_heavier",
-    "resting_imbalance": -0.600175,
+    "book_timestamp_ms": 1797269508756,
+    "resting_side": "bid_heavier",
+    "resting_imbalance": 0.873399,
     "open_interest_change": {
-      "delta_btc": 9.792,
-      "delta_percent": 0.03054,
-      "oi_btc": 32069.05450000011,
-      "elapsed_seconds": 287.377,
+      "delta_btc": 35.5342,
+      "delta_percent": 0.11081,
+      "oi_btc": 32104.588700000113,
+      "elapsed_seconds": 304.061,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 6.4932565503e-06,
+      "rate_fraction": 7.547207429e-06,
       "next_funding_time_ms": 1797321600000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 46676.7,
-      "index_price": 46695.6,
-      "premium_bps": -4.047491,
-      "mark_timestamp_ms": 1797269205264,
-      "index_timestamp_ms": 1797269204570,
+      "mark_price": 46710.3,
+      "index_price": 46727.1,
+      "premium_bps": -3.595344,
+      "mark_timestamp_ms": 1797269509029,
+      "index_timestamp_ms": 1797269508677,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
-    "wall_persistence": null,
+    "wall_persistence": {
+      "samples_considered": 12,
+      "bid_zones": 0,
+      "ask_zones": 0,
+      "bid_zone_prices": [],
+      "ask_zone_prices": [],
+      "intraperiod_persistence_verified": false
+    },
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
@@ -275,7 +282,7 @@
       "5m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "short",
+          "swing_state": "range_or_mixed",
           "highs": [
             {
               "t": 1797264900,
@@ -290,14 +297,14 @@
           ],
           "lows": [
             {
-              "t": 1797263400,
-              "price": 46803.7,
-              "confirmed_at": 1797264300
-            },
-            {
               "t": 1797267000,
               "price": 46475.9,
               "confirmed_at": 1797267900
+            },
+            {
+              "t": 1797268500,
+              "price": 46575.0,
+              "confirmed_at": 1797269400
             }
           ],
           "last_body_break": {
@@ -361,9 +368,9 @@
         "report_bias": {
           "direction": "short",
           "local_relation": "aligned_local_break",
-          "local_direction": "short",
-          "local_break_status": "aligned_with_swings",
-          "local_break_age_bars": 8,
+          "local_direction": null,
+          "local_break_status": "mixed_swings",
+          "local_break_age_bars": 9,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
@@ -371,7 +378,7 @@
       "15m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "range_or_mixed",
+          "swing_state": "short",
           "highs": [
             {
               "t": 1797261300,
@@ -386,14 +393,14 @@
           ],
           "lows": [
             {
-              "t": 1797259500,
-              "price": 46561.3,
-              "confirmed_at": 1797262200
-            },
-            {
               "t": 1797263100,
               "price": 46803.7,
               "confirmed_at": 1797265800
+            },
+            {
+              "t": 1797266700,
+              "price": 46475.9,
+              "confirmed_at": 1797269400
             }
           ],
           "last_body_break": {
@@ -457,9 +464,9 @@
         "report_bias": {
           "direction": "long",
           "local_relation": "opposing_local_break",
-          "local_direction": null,
-          "local_break_status": "mixed_swings",
-          "local_break_age_bars": 2,
+          "local_direction": "short",
+          "local_break_status": "aligned_with_swings",
+          "local_break_age_bars": 3,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
