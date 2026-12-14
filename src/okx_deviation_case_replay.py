@@ -364,7 +364,7 @@ def route_context(bounds, episode, shift, bars, at, external_poi=None):
     return result
 
 def fvg_freshness(seq, step, low, high, available_at, cutoff, long):
-    """Check all closed M15 bars before the reaction extreme, not its own bar.
+    """Check closed M15 bars up to the supplied exclusive-open cutoff.
     Full wick fill consumes freshness; partial tests are retained as evidence.
     Missing history is unknown, never fresh by default.
     """
@@ -490,7 +490,7 @@ def external_ob_proxy(frames, steps, bounds, episode):
             lo,hi=z["low"],z["high"]
             if not (lo<hi and lo<=extreme<=hi and (hi<=edge if long else lo>=edge)):continue
             if any((b["c"]<lo if long else b["c"]>hi) for b in seq if b["t"]>=z["available_at"]):continue
-            if ob_body_status(frames["15m"],S,lo,hi,z["available_at"],cutoff,long)!="available":continue
+            if ob_body_status(frames["15m"],S,lo,hi,z["available_at"],cutoff+S,long)!="available":continue
             context=qualified_ob(z,seq,step)
             if context:
                 return dict(z,tf=tf,formation_context=context,quality="research_proxy")
@@ -568,6 +568,12 @@ def check_freshness_and_grouping():
     assert ob_body_status([bar(0,99,112,111)],S,100,110,0,S,False)=="body_invalidated"
     assert ob_body_status([],S,90,100,0,S,True)=="history_unverified"
     assert ob_body_status(partial+[bar(S,80,100,80)],S,90,100,0,S,True)=="available"
+    # At reaction close, invalidation on the reaction candle must be visible.
+    assert ob_body_status(partial+[bar(S,80,100,80)],S,90,100,0,2*S,True)=="body_invalidated"
+    assert ob_body_status([bar(0,99,105,101),bar(S,99,112,111)],S,100,110,0,2*S,False)=="body_invalidated"
+    ep=dict(direction="long",sweep_open=0,extreme_open=S,extreme=95)
+    assert poi_evidence_key(("4h",),ep)!=poi_evidence_key(("4h",),dict(ep,extreme_open=2*S))
+    assert poi_evidence_key(("4h",),ep)==poi_evidence_key(("4h",),dict(ep))
     assert fvg_freshness(partial,S,90,100,0,S,True)==dict(status="available",prior_fill_fraction=.5)
     assert fvg_freshness([bar(0,90,101,99)],S,90,100,0,S,True)["status"]=="consumed"
     assert fvg_freshness([bar(0,89,101,89)],S,90,100,0,S,True)["status"]=="body_invalidated"
@@ -597,6 +603,11 @@ def check_route_context():
     mirror=[bar(b["t"],220-b["h"],220-b["l"],220-b["c"]) for b in rows]
     assert route_context(bounds,dict(e,direction="short"),dict(q,direction="short",shift_price=122),mirror,3*S)["route"]=="CONSERVATIVE_RETEST_PROXY"
     assert route_context(bounds,dict(e,direction="short",reclaim_close=None),dict(q,direction="short",shift_price=122),mirror,S,True)["route"]=="AGGRESSIVE_POI_PROXY"
+
+def poi_evidence_key(rid, episode):
+    """A repeated price at a later extreme has a different freshness history."""
+    return (rid,episode["direction"],episode["sweep_open"],episode["extreme_open"],episode["extreme"])
+
 
 def recognize(rows,start,end):
     frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),
@@ -636,7 +647,7 @@ def recognize(rows,start,end):
                         q=shift_cache[sk]
                         if not q:continue
                         k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
-                        pk=(rid,e["sweep_open"],e["extreme"])
+                        pk=poi_evidence_key(rid,e)
                         if pk not in poi_cache:
                             poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e) or external_ifvg_proxy(frames,steps,bounds,e) or external_ob_proxy(frames,steps,bounds,e)
                         zone=poi_cache[pk]
