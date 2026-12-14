@@ -90,4 +90,21 @@ class LearningTest(unittest.TestCase):
                        row(1,r_multiple=float("inf")),row(2,closed_at=10200)])
         self.assertEqual(result["labeled_outcomes"],0)
 
+    def test_independent_geometry_audit(self):
+        from src.ai_learning_engine_v1 import signal_geometry_audit
+        r=row(shift_close_utc=9999,poi_available_at=9998)
+        x=signal_geometry_audit(r,10000)
+        self.assertEqual(x["gross_rr"],3)
+        self.assertTrue(x["fta_before_tp"])
+        self.assertFalse(x["net_rr_verified"])
+        self.assertFalse(x["setup_validated"])
+        self.assertEqual(x,signal_geometry_audit(dict(r,status="loss",r_multiple=-1,active_stop_loss=105),10000))
+        x=signal_geometry_audit(dict(r,take_profit=103,shift_close_utc=10001),10000)
+        self.assertIn("gross_rr_below_2",x["issues"])
+        self.assertIn("shift_close_utc_after_signal",x["issues"])
+        self.assertIn("invalid_original_geometry",signal_geometry_audit(dict(r,stop_loss=101),10000)["issues"])
+        self.assertEqual(signal_geometry_audit(dict(r,entry=None),10000)["status"],"incomplete")
+        self.assertEqual(signal_geometry_audit(dict(r,direction="short",entry=100,stop_loss=102,take_profit=94,fta=98),10000)["gross_rr"],3)
+        self.assertTrue(report([r])["geometry_audit"]["signal_count"]==1)
+
 if __name__=="__main__":unittest.main()
