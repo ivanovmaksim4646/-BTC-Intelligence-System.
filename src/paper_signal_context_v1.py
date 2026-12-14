@@ -76,7 +76,12 @@ def snapshot(preview, context, now, binance=None):
         except (KeyError,ValueError,TypeError,AttributeError):
             book=None
         if book:
-            add("Binance Futures Book","neutral",f"top20 BID {book['top20_bid_btc']:.2f} / ASK {book['top20_ask_btc']:.2f} BTC; заявки можуть бути скасовані")
+            w=book.get("window_summary")
+            if w:
+                detail=f"top20 медіана BID {w['median_bid_btc']:.2f} / ASK {w['median_ask_btc']:.2f} BTC ({w['span_ms']/1000:.1f} с)"
+            else:
+                detail=f"top20 BID {book['top20_bid_btc']:.2f} / ASK {book['top20_ask_btc']:.2f} BTC"
+            add("Binance Futures Book","neutral",detail+"; заявки можуть бути скасовані")
             result["binance_futures_book"]=book
         else:
             add("Binance Futures Book","missing","немає свіжого зрізу до сигналу")

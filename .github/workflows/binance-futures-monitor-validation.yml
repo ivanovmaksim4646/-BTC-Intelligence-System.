@@ -1,7 +1,7 @@
 name: Binance futures sampled monitoring validation
 on:
   push:
-    branches: [feature/binance-futures-monitor-20261214]
+    branches: [feature/binance-futures-monitor-20261214, feature/binance-depth-window-20261214]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,7 @@ jobs:
           from src.binance_futures_depth_v1 import fresh_sample
           d=json.loads(Path("data/BTC-binance-futures-depth-v1.json").read_text())
           assert fresh_sample(d,int(time.time()*1000)),d
+          assert d["window_summary"]["span_ms"]>=8000,d
           PY
       - uses: actions/upload-artifact@v4
         with:
