@@ -10,7 +10,7 @@ import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from src.okx_live_parity_replay_v1 import validate_history
-from src.okx_tda23_range_evidence import fib_range
+from src.okx_tda23_range_evidence import closed, confirmed_pivots
 from src.okx_deviation_episode_research import episodes
 
 ROOT = Path("research/deviation-validation/results")
@@ -103,38 +103,103 @@ def shift_after(rows,step,episode,at,depth):
                 swing_level=level,shift_price=b["c"],pivot_depth=depth)
     return None
 
+def range_hypotheses(bars, step, at):
+    seq = closed(bars, step, at)
+    highs = confirmed_pivots(seq, step, "long", at)
+    lows = confirmed_pivots(seq, step, "short", at)
+    candidates = []
+    for down, ends, opposite in ((True, lows, highs), (False, highs, lows)):
+        for p in ends:
+            before = [x for x in opposite if x["pivot_at"] < p["pivot_at"]]
+            after = [x for x in opposite if x["pivot_at"] > p["pivot_at"]]
+            if not before or not after:
+                continue
+            origin, q = before[-1], after[0]
+            prev = [x for x in ends if x["pivot_at"] < origin["pivot_at"]]
+            if not prev:
+                continue
+            ref = prev[-1]
+            if not any(origin["pivot_at"] < b["t"] <= p["pivot_at"]
+                       and ref["confirmed_at"] <= b["t"]
+                       and (b["c"] < ref["level"] if down else b["c"] > ref["level"])
+                       for b in seq):
+                continue
+            lo, hi = sorted((p["level"], q["level"]))
+            if not lo < hi or (down and p["level"] >= q["level"]) or (not down and p["level"] <= q["level"]):
+                continue
+            mid = (lo + hi) / 2
+            # First opposite swing remains fixed; don't move it to later pivots.
+            if any(b["l"] < lo or b["h"] > hi for b in seq
+                   if p["pivot_at"] < b["t"] <= q["pivot_at"]):
+                continue
+            for b in seq:
+                if b["t"] <= q["pivot_at"]:
+                    continue
+                if b["l"] < lo or b["h"] > hi:
+                    break
+                reaction = b["l"] <= mid < b["c"] if down else b["h"] >= mid > b["c"]
+                if not reaction:
+                    continue
+                confirmed = max(p["confirmed_at"], q["confirmed_at"], b["t"] + step)
+                if confirmed > at:
+                    break
+                if any(x["l"] < lo or x["h"] > hi for x in seq
+                       if b["t"] < x["t"] < confirmed):
+                    break
+                candidates.append(dict(low=lo, high=hi, mid=mid, confirmed_at=confirmed,
+                    impulse_end=p["pivot_at"], first_opposite=q["pivot_at"],
+                    reaction_open=b["t"], impulse_direction="short" if down else "long"))
+                break
+    # Keep all causally confirmed bounds; newer nested structure must not erase
+    # a parent range. These are hypotheses, not automatic valid trade ranges.
+    unique = {(x['low'], x['high'], x['impulse_end'], x['first_opposite']): x
+              for x in candidates}
+    return sorted(unique.values(), key=lambda x: (x['confirmed_at'], x['impulse_end']))
+
+
 def recognize(rows,start,end):
     frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),
             "1d":aggregate(rows,DAY)}
     opens={k:[b["t"] for b in v] for k,v in frames.items()}
     steps={"15m":900,"1h":3600,"4h":14400,"1d":DAY}
-    cache={};found={};range_changes=[];last={};phases={}
+    cache={};found={};range_changes=[];seen_ranges=set();phases={}
     for at in range(start+S,end+1,S):
+        shift_cache={}
         for tf in ("4h","1d"):
             step=steps[tf]
             n=bisect.bisect_right(opens[tf],at-step)
             key=(tf,n)
             if key not in cache:
-                cache[key]=fib_range(frames[tf][:n],step,at)
-            bounds=cache[key]
-            if bounds!=last.get(tf):
-                range_changes.append(dict(at=at,tf=tf,bounds=bounds));last[tf]=bounds
-            if not bounds:continue
-            i=bisect.bisect_left(opens["15m"],bounds["confirmed_at"])
-            j=bisect.bisect_right(opens["15m"],at-S)
-            state=episodes(bounds,rows[i:j],S,at)
-            phase=state["phase"];phases[phase]=phases.get(phase,0)+1
-            e=state["current"]
-            if not e or e["extreme_open"]<start:continue
-            for shift_tf in ("15m","1h"):
-                for depth in (1,2):
-                    q=shift_after(frames[shift_tf],steps[shift_tf],e,at,depth)
-                    if not q:continue
-                    k=(tf,bounds["confirmed_at"],e["extreme_open"],shift_tf,depth,q["shift_close"])
-                    if k not in found:
-                        found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
-                            episode=e.copy(),shift=q,phase=phase)
+                cache[key]=range_hypotheses(frames[tf][:n],step,at)
+            # A range is fixed by its original impulse and first opposite swing.
+            # Never select solely by recency or by matching reference labels.
+            # Structural retirement and quality of the 0.5 reaction are not
+            # yet validated; retain hypotheses for diagnostic comparison only.
+            for bounds in cache[key]:
+                rid=(tf,bounds["low"],bounds["high"],bounds["impulse_end"],
+                     bounds["first_opposite"],bounds["confirmed_at"])
+                if rid not in seen_ranges:
+                    range_changes.append(dict(at=at,tf=tf,bounds=bounds))
+                    seen_ranges.add(rid)
+                i=bisect.bisect_left(opens["15m"],bounds["confirmed_at"])
+                j=bisect.bisect_right(opens["15m"],at-S)
+                state=episodes(bounds,rows[i:j],S,at)
+                phase=state["phase"];phases[phase]=phases.get(phase,0)+1
+                e=state["current"]
+                if not e or e["extreme_open"]<start:continue
+                for shift_tf in ("15m","1h"):
+                    for depth in (1,2):
+                        sk=(e["direction"],e["extreme_open"],e["extreme"],shift_tf,depth)
+                        if sk not in shift_cache:
+                            shift_cache[sk]=shift_after(frames[shift_tf],steps[shift_tf],e,at,depth)
+                        q=shift_cache[sk]
+                        if not q:continue
+                        k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
+                        if k not in found:
+                            found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
+                                episode=e.copy(),shift=q,phase=phase)
     return dict(range_changes=range_changes,recognitions=list(found.values()),phases=phases)
+
 
 def compare(result,ref):
     # Report continuous errors instead of tuning thresholds to these examples.
@@ -147,7 +212,8 @@ def compare(result,ref):
             low_error_pct=100*(b["low"]/ref["low"]-1),
             high_error_pct=100*(b["high"]/ref["high"]-1),
             extreme_error_pct=100*(e["extreme"]/ref["extreme"]-1),
-            shift_price_error_pct=100*(r["shift"]["shift_price"]/ref["entry"]-1)))
+            shift_close_vs_reference_entry_pct=100*(r["shift"]["shift_price"]/ref["entry"]-1),
+            expected_shift_tf_match=r["shift"]["tf"]==ref["shift_tf"]))
     return rows
 
 def main():
@@ -161,7 +227,7 @@ def main():
             errors=compare(observed,case["reference"])
             result=dict(case=case,venue="OKX cross-venue proxy",bars=len(rows),
                 **observed,comparison=errors,validation="NOT_VALIDATED",
-                limitations=["Current fib_range detector is under audit, not fixed.",
+                limitations=["All causally confirmed range hypotheses retained; structural relevance and midpoint reaction quality unvalidated.",
                  "Local pivot proxies not independently validated Shift.",
                  "No POI/FTA/entry/SL/TP decision or negative case validation yet."])
         except (OSError,ValueError) as exc:
@@ -171,7 +237,7 @@ def main():
                  bars=result.get("bars"),recognitions=len(result.get("recognitions",[])),
                  range_changes=result.get("range_changes"),comparison=result.get("comparison"),error=result.get("error"))
         summary.append(row)
-        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_changes=row["range_changes"],comparison_count=len(row["comparison"] or []),error=row["error"]),allow_nan=False),flush=True)
+        print("DEVIATION_CASE",json.dumps(dict(case=row["case"],validation=row["validation"],bars=row["bars"],recognitions=row["recognitions"],range_count=len(row["range_changes"] or []),best_joint_geometry=min(row["comparison"] or [], key=lambda x: max(abs(x[k]) for k in ("low_error_pct","high_error_pct","extreme_error_pct")),default=None),comparison_count=len(row["comparison"] or []),error=row["error"]),allow_nan=False),flush=True)
     (ROOT/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
 
 if __name__=="__main__":
