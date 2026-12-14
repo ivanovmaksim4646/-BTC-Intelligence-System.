@@ -605,6 +605,63 @@ def group_route_evidence(events):
     return list(groups.values())
 
 
+def attach_group_fta(groups, frames, steps, evaluator=None):
+    """Evaluate every distinct causal observation and target, not just the first.
+    Cache identical inputs across overlapping range hypotheses. Diagnostic only:
+    observed close is not an executable entry, and RB/Breaker remain unknown.
+    """
+    if evaluator is None:
+        evaluator=fta_context
+    closes={b["t"]+steps["15m"]:b["c"] for b in frames["15m"]}
+    cache={};counts={}
+    for g in groups:
+        if g["route"] not in ("AGGRESSIVE_POI_PROXY","CONSERVATIVE_RETEST_PROXY"):
+            continue
+        g["fta_by_observation"]=[]
+        seen=set()
+        for ev in g["observations"]:
+            at=ev["at"];bounds=ev["bounds"];direction=g["direction"]
+            edge=bounds["high"] if direction=="long" else bounds["low"]
+            key=(direction,at,edge)
+            if key not in cache:
+                cache[key]=(evaluator(frames,steps,direction,closes[at],edge,at)
+                    if at in closes else dict(status="history_unverified",opposing={}))
+            evidence=cache[key]
+            ev["fta_at_observation"]=evidence
+            if key in seen:continue
+            seen.add(key)
+            g["fta_by_observation"].append(dict(at=at,target_edge=edge,evidence=evidence))
+            for tf,z in evidence["opposing"].items():
+                if z:
+                    k=tf+("/inside" if z["inside"] else "/ahead")
+                    counts[k]=counts.get(k,0)+1
+        if g["fta_by_observation"]:
+            g["fta_at_first_observation"]=g["fta_by_observation"][0]["evidence"]
+    return counts
+
+
+def check_group_fta():
+    calls=[]
+    def evaluate(frames,steps,direction,price,edge,at):
+        calls.append((direction,price,edge,at))
+        return dict(status="diagnostic",opposing={"1d":{"inside":False,"edge":edge}})
+    def event(at,high):
+        return dict(at=at,bounds=dict(low=90,high=high))
+    a,b,c,d=event(S,110),event(S,120),event(2*S,120),event(S,110)
+    missing=event(3*S,120)
+    group=dict(route="AGGRESSIVE_POI_PROXY",direction="long",observations=[a,b,c,d,missing])
+    ignored=dict(route="PENDING",direction="long",observations=[event(S,130)])
+    counts=attach_group_fta([group,ignored],{"15m":[dict(t=0,c=100),dict(t=S,c=105)]},
+                            {"15m":S},evaluate)
+    assert calls==[("long",100,110,S),("long",100,120,S),("long",105,120,2*S)]
+    assert counts=={"1d/ahead":3}
+    assert len(group["fta_by_observation"])==4
+    assert a["fta_at_observation"]==d["fta_at_observation"]
+    assert b["fta_at_observation"]["opposing"]["1d"]["edge"]==120
+    assert missing["fta_at_observation"]["status"]=="history_unverified"
+    assert "fta_by_observation" not in ignored
+
+
 def check_freshness_and_grouping():
     def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
     partial=[bar(0,95,101,99)]
@@ -760,6 +817,8 @@ def compare(result,ref):
 
 def main():
     check_route_context()
+    check_group_fta()
+    print('GROUP_FTA_SELF_CHECK passed',flush=True)
     check_external_poi_evidence()
     print("EXTERNAL_POI_EVIDENCE_SELF_CHECK passed",flush=True)
     check_freshness_and_grouping()
@@ -792,21 +851,9 @@ def main():
             for g in groups:
                 k=g["route"];grouped_counts[k]=grouped_counts.get(k,0)+1
             print("GROUPED_ROUTE_EVIDENCE",json.dumps(dict(case=case["name"],counts=grouped_counts)),flush=True)
-            # Inspect only first evidence in each grouped route, not every duplicate.
-            # No labels or expected prices used. Keep all raw observations.
-            fta_counts={}
-            for g in groups:
-                if g["route"] not in ("AGGRESSIVE_POI_PROXY","CONSERVATIVE_RETEST_PROXY"):continue
-                ev=g["observations"][0]
-                at=ev["at"];price=next(b["c"] for b in reversed(rows) if b["t"]+S<=at)
-                frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),"1d":aggregate(rows,DAY)}
-                edge=ev["bounds"]["high"] if g["direction"]=="long" else ev["bounds"]["low"]
-                evidence=fta_context(frames,{"15m":S,"1h":3600,"4h":14400,"1d":DAY},g["direction"],price,edge,at)
-                g["fta_at_first_observation"]=evidence
-                for tf,z in evidence["opposing"].items():
-                    if z:
-                        key=tf+("/inside" if z["inside"] else "/ahead")
-                        fta_counts[key]=fta_counts.get(key,0)+1
+            # FTA is evaluated at each distinct causal observation and target.
+            frames={"15m":rows,"1h":aggregate(rows,3600),"4h":aggregate(rows,14400),"1d":aggregate(rows,DAY)}
+            fta_counts=attach_group_fta(groups,frames,{"15m":S,"1h":3600,"4h":14400,"1d":DAY})
             print("FTA_CONTEXT_COUNTS",json.dumps(dict(case=case["name"],counts=fta_counts)),flush=True)
             poi_type_counts={}
             for g in groups:
