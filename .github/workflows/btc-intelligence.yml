@@ -292,6 +292,17 @@ jobs:
           BTC_TELEGRAM_CHAT_ID: ${{ secrets.BTC_TELEGRAM_CHAT_ID }}
         run: python -m src.telegram_delivery_v1
 
+      - name: Deliver admitted PAPER signals and verified anomalies to private channel
+        if: always() && (steps.telegram_report.outcome == 'success' || steps.telegram_journal.outcome == 'success')
+        continue-on-error: true
+        env:
+          BTC_TELEGRAM_BOT_TOKEN: ${{ secrets.BTC_TELEGRAM_BOT_TOKEN }}
+          BTC_TELEGRAM_CHAT_ID: ${{ secrets.BTC_TELEGRAM_CHAT_ID }}
+          BTC_TELEGRAM_CHANNEL_ID: ${{ secrets.BTC_TELEGRAM_CHANNEL_ID }}
+          BTC_TELEGRAM_PAPER_READY: ${{ steps.telegram_journal.outcome == 'success' && '1' || '0' }}
+          BTC_TELEGRAM_WATCH_READY: ${{ steps.telegram_report.outcome == 'success' && '1' || '0' }}
+        run: python -m src.telegram_channel_v1
+
       - name: Commit state and measurements
         if: always() && (steps.collect.outcome == 'success' || steps.collect.outcome == 'failure')
         shell: bash

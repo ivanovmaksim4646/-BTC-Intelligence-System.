@@ -1,0 +1,40 @@
+name: Claude private channel connectivity
+on:
+  push:
+    branches: [feature/claude-private-channel-v1]
+    paths:
+      - src/telegram_channel_v1.py
+      - tests/test_telegram_channel_v1.py
+      - .github/workflows/claude-private-channel-test.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline tests
+        run: python -m unittest discover -s tests -p test_telegram_channel_v1.py -v && python -m unittest discover -s tests -p test_telegram_delivery_v1.py -v
+      - name: Send labeled test to separately configured channel
+        env:
+          BTC_TELEGRAM_BOT_TOKEN: ${{ secrets.BTC_TELEGRAM_BOT_TOKEN }}
+          BTC_TELEGRAM_CHAT_ID: ${{ secrets.BTC_TELEGRAM_CHAT_ID }}
+          BTC_TELEGRAM_CHANNEL_ID: ${{ secrets.BTC_TELEGRAM_CHANNEL_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          from src.telegram_channel_v1 import valid_destination
+          from src.telegram_delivery_v1 import send
+          channel=os.environ.get("BTC_TELEGRAM_CHANNEL_ID","")
+          if not valid_destination(channel,os.environ.get("BTC_TELEGRAM_CHAT_ID","")):
+              print("Connectivity pending: configure separate BTC_TELEGRAM_CHANNEL_ID")
+              raise SystemExit(1)
+          try:
+              send(os.environ["BTC_TELEGRAM_BOT_TOKEN"],channel,"Клод | TEST — перевірка приватного каналу. Це не торговий сигнал.")
+          except Exception as exc:
+              print("Connectivity failed:",type(exc).__name__)
+              raise SystemExit(1) from None
+          print("Telegram API accepted channel test; user receipt unverified")
+          PY
