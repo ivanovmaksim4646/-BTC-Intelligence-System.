@@ -403,6 +403,35 @@ def external_fvg_proxy(frames, steps, bounds, episode):
     return None
 
 
+def ob_body_status(seq, step, low, high, available_at, cutoff, long):
+    """OB body invalidation on closed lower-timeframe bars; missing history is unknown."""
+    bars=[b for b in seq if available_at<=b["t"] and b["t"]+step<=cutoff]
+    if [b["t"] for b in bars]!=list(range(available_at,cutoff,step)):
+        return "history_unverified"
+    if any((b["c"]<low if long else b["c"]>high) for b in bars):
+        return "body_invalidated"
+    return "available"
+
+
+def external_ifvg_proxy(frames, steps, bounds, episode):
+    """IFVG must be inverted before the sweep; freshness is a research proxy."""
+    from src.okx_entry_evidence_gate_v1 import prior_poi_zones
+    d=episode["direction"];long=d=="long"
+    edge=bounds["low"] if long else bounds["high"]
+    sweep=episode["sweep_open"];cutoff=episode["extreme_open"]
+    for tf in ("1d","4h","1h"):
+        step=steps[tf]
+        seq=[b for b in frames[tf] if b["t"]+step<=sweep]
+        for z in reversed(prior_poi_zones(seq,step,sweep,d)):
+            if z["kind"]!="IFVG":continue
+            lo,hi=z["low"],z["high"]
+            if not (lo<hi and lo<=episode["extreme"]<=hi and (hi<=edge if long else lo>=edge)):continue
+            fresh=fvg_freshness(frames["15m"],S,lo,hi,z["available_at"],cutoff,long)
+            if fresh["status"]=="available":
+                return dict(z,tf=tf,freshness=fresh,quality="research_proxy")
+    return None
+
+
 def external_ob_proxy(frames, steps, bounds, episode):
     """External OB must predate sweep and have formation context.
     Reuses existing research OB definition, not an independent course validation.
@@ -418,6 +447,7 @@ def external_ob_proxy(frames, steps, bounds, episode):
             lo,hi=z["low"],z["high"]
             if not (lo<hi and lo<=extreme<=hi and (hi<=edge if long else lo>=edge)):continue
             if any((b["c"]<lo if long else b["c"]>hi) for b in seq if b["t"]>=z["available_at"]):continue
+            if ob_body_status(frames["15m"],S,lo,hi,z["available_at"],cutoff,long)!="available":continue
             context=qualified_ob(z,seq,step)
             if context:
                 return dict(z,tf=tf,formation_context=context,quality="research_proxy")
@@ -430,6 +460,7 @@ def fta_context(frames, steps, direction, price, target_edge, at):
     """
     from src.okx_m15_structural_gate import ob_zones
     from src.okx_tda_v19 import qualified_ob
+    from src.okx_entry_evidence_gate_v1 import prior_poi_zones
     long=direction=="long";opp="short" if long else "long";out={}
     for tf in ("15m","1h","4h","1d"):
         step=steps[tf]
@@ -448,13 +479,16 @@ def fta_context(frames, steps, direction, price, target_edge, at):
             a,b,c=seq[i-2:i+1]
             lo,hi=(c["h"],a["l"]) if long else (a["h"],c["l"])
             record(lo,hi,"FVG",c["t"]+step)
+        for z in prior_poi_zones(seq,step,at,opp):
+            if z["kind"]=="IFVG":record(z["low"],z["high"],"IFVG",z["available_at"])
         for z in ob_zones(seq,step,at,opp):
             record(z["low"],z["high"],"OB",z["available_at"],z)
         found=None
         for z in sorted(candidates,key=lambda x:(x["distance"],-x["available_at"])):
-            if z["kind"]=="FVG":
+            if z["kind"] in ("FVG","IFVG"):
                 if fvg_freshness(frames["15m"],S,z["low"],z["high"],z["available_at"],at,not long)["status"]!="available":continue
             else:
+                if ob_body_status(frames["15m"],S,z["low"],z["high"],z["available_at"],at,not long)!="available":continue
                 context=qualified_ob(z["raw"],seq,step)
                 if not context:continue
                 z["formation_context"]=context
@@ -463,7 +497,7 @@ def fta_context(frames, steps, direction, price, target_edge, at):
         out[tf]=found
     return dict(observed_price=price,at=at,opposing=out,
                 status="diagnostic_not_entry_or_fta_validated",
-                missing_types=["RB","Breaker","IFVG"])
+                missing_types=["RB","Breaker"])
 
 
 def group_route_evidence(events):
@@ -486,6 +520,11 @@ def group_route_evidence(events):
 def check_freshness_and_grouping():
     def bar(t,l,h,c):return dict(t=t,l=l,h=h,c=c,o=c)
     partial=[bar(0,95,101,99)]
+    assert ob_body_status(partial,S,90,100,0,S,True)=="available"
+    assert ob_body_status([bar(0,89,101,89)],S,90,100,0,S,True)=="body_invalidated"
+    assert ob_body_status([bar(0,99,112,111)],S,100,110,0,S,False)=="body_invalidated"
+    assert ob_body_status([],S,90,100,0,S,True)=="history_unverified"
+    assert ob_body_status(partial+[bar(S,80,100,80)],S,90,100,0,S,True)=="available"
     assert fvg_freshness(partial,S,90,100,0,S,True)==dict(status="available",prior_fill_fraction=.5)
     assert fvg_freshness([bar(0,90,101,99)],S,90,100,0,S,True)["status"]=="consumed"
     assert fvg_freshness([bar(0,89,101,89)],S,90,100,0,S,True)["status"]=="body_invalidated"
@@ -556,7 +595,7 @@ def recognize(rows,start,end):
                         k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
                         pk=(rid,e["sweep_open"],e["extreme"])
                         if pk not in poi_cache:
-                            poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e) or external_ob_proxy(frames,steps,bounds,e)
+                            poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e) or external_ifvg_proxy(frames,steps,bounds,e) or external_ob_proxy(frames,steps,bounds,e)
                         zone=poi_cache[pk]
                         ri=bisect.bisect_left(opens["15m"],e["sweep_open"])
                         route=route_context(bounds,e,q,rows[ri:j],at,True if zone else None)
