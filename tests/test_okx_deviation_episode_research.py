@@ -64,5 +64,31 @@ class EpisodeTests(unittest.TestCase):
             self.assertEqual(choose([h1], 7200)["shift"]["tf"], "1h")
             self.assertEqual(choose([m15, h1], 7200)["shift"]["tf"], "1h")
 
+    def test_unswept_and_open_candle_do_not_create_episode(self):
+        result = episodes(B, [bar(0, 95, 105, 100), bar(1, 88, 105, 94)], S, S)
+        self.assertEqual(result["phase"], "inside_unswept")
+        self.assertIsNone(result["current"])
+
+    def test_opposite_sweep_without_reclaim_is_ambiguous(self):
+        rows = [bar(0, 88, 101, 89), bar(1, 89, 112, 108)]
+        result = episodes(B, rows, S, 2*S)
+        self.assertEqual(result["phase"], "opposite_before_reclaim")
+        self.assertIsNone(result["current"])
+
+    def test_reject_wrong_shift_direction_and_future_close(self):
+        e = episodes(B, [bar(0, 100, 112, 108)], S, S)["current"]
+        q = dict(tf="15m", direction="short", touch_at=0, extreme=112, shift_close=1800)
+        for altered, at in [(dict(q, direction="long"), 1800), (q, 1799),
+                            (dict(q, extreme=113), 1800)]:
+            self.assertFalse(route_geometry(B, e, altered, 105, 113, 90, at)["eligible"])
+        self.assertTrue(route_geometry(B, e, q, 105, 113, 90, 1800)["eligible"])
+
+    def test_conservative_entry_must_be_inside_range(self):
+        e = episodes(B, [bar(0, 100, 112, 108)], S, S)["current"]
+        q = dict(tf="15m", direction="short", touch_at=0, extreme=112, shift_close=1800)
+        for entry in (90, 110, 111):
+            self.assertFalse(route_geometry(B, e, q, entry, 113, 89, 1800)["eligible"])
+        self.assertTrue(route_geometry(B, e, q, 105, 113, 90, 1800)["eligible"])
+
 if __name__ == "__main__":
     unittest.main()
