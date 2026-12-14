@@ -56,12 +56,26 @@ def features(row,issued):
     if isinstance(c,dict):
         a,b=timestamp(c.get("asof_utc")),timestamp(c.get("context_asof_utc"))
         trusted=a is not None and b is not None and b<=a<=issued
-    f["context_available" if trusted else "context_missing"]=1.
     statuses={}
     if trusted:
-        for x in c.get("factors",[]):
-            if isinstance(x,dict) and x.get("name") in FACTORS and x.get("status") in ("for","against","neutral","missing"):
-                statuses[x["name"]]=x["status"]
+        raw=c.get("factors")
+        if not isinstance(raw,list):
+            trusted=False
+        else:
+            for x in raw:
+                if not isinstance(x,dict):
+                    continue
+                name,status=x.get("name"),x.get("status")
+                if isinstance(name,str) and name in FACTORS and status in ("for","against","neutral","missing"):
+                    if name in statuses and statuses[name]!=status:
+                        trusted=False
+                        break
+                    statuses[name]=status
+            # Timestamp-only/all-missing snapshots are not learning evidence.
+            trusted=trusted and any(v!="missing" for v in statuses.values())
+    if not trusted:
+        statuses={}
+    f["context_available" if trusted else "context_missing"]=1.
     for name in sorted(FACTORS):
         f["factor:"+name+"="+statuses.get(name,"missing")]=1.
     return f,trusted
