@@ -497,6 +497,31 @@ def external_ob_proxy(frames, steps, bounds, episode):
     return None
 
 
+def external_poi_evidence(frames, steps, bounds, episode, providers=None):
+    """Retain evidence across implemented POI types; ordering is not quality.
+    Each detector still returns a single proxy. RB/Breaker remain unverified.
+    """
+    if providers is None:
+        providers=(external_fvg_proxy, external_ifvg_proxy, external_ob_proxy)
+    evidence=[]
+    for detector in providers:
+        zone=detector(frames,steps,bounds,episode)
+        if zone is not None:
+            evidence.append(zone)
+    return evidence
+
+
+def check_external_poi_evidence():
+    def detector(kind):
+        return lambda *args: {"kind":kind}
+    result=external_poi_evidence({}, {}, {}, {},
+        (detector("FVG"), lambda *args: None, detector("OB")))
+    assert [z["kind"] for z in result]==["FVG","OB"]
+    assert external_poi_evidence({}, {}, {}, {}, (lambda *args: None,))==[]
+    assert [z["kind"] for z in external_poi_evidence({}, {}, {}, {},
+        (detector("OB"),detector("IFVG"),detector("FVG")))]==["OB","IFVG","FVG"]
+
+
 def fta_context(frames, steps, direction, price, target_edge, at):
     """Opposing FVG/qualified OB evidence as of observation, not executed entry.
     Report each TF separately; never infer that absent proxy means no FTA.
@@ -649,13 +674,15 @@ def recognize(rows,start,end):
                         k=(rid,e["extreme_open"],shift_tf,depth,q["shift_close"])
                         pk=poi_evidence_key(rid,e)
                         if pk not in poi_cache:
-                            poi_cache[pk]=external_fvg_proxy(frames,steps,bounds,e) or external_ifvg_proxy(frames,steps,bounds,e) or external_ob_proxy(frames,steps,bounds,e)
-                        zone=poi_cache[pk]
+                            poi_cache[pk]=external_poi_evidence(frames,steps,bounds,e)
+                        zones=poi_cache[pk]
+                        # Retain legacy representative for artifact compatibility only.
+                        zone=zones[0] if zones else None
                         ri=bisect.bisect_left(opens["15m"],e["sweep_open"])
                         route=route_context(bounds,e,q,rows[ri:j],at,True if zone else None)
                         rk=(k,route["route"])
                         if rk not in route_events:
-                            route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_poi=zone,shift=q.copy())
+                            route_events[rk]=dict(at=at,range_tf=tf,shift_tf=shift_tf,episode=e.copy(),bounds=bounds,route=route,external_poi=zone,external_poi_candidates=zones,shift=q.copy())
                         if k not in found:
                             found[k]=dict(observed_at=at,range_tf=tf,bounds=bounds,
                                 episode=e.copy(),shift=q,phase=phase,
@@ -685,7 +712,10 @@ def price_scale_audit(rows, start, end, original, factor):
         return sorted((e["at"],e["range_tf"],e["shift_tf"],e["episode"]["direction"],
                        e["episode"]["extreme_open"],round(e["episode"]["extreme"]/divisor,12),
                        round(e["bounds"]["low"]/divisor,12),round(e["bounds"]["high"]/divisor,12),
-                       e["route"]["route"],(e.get("external_poi") or {}).get("kind","none"))
+                       e["route"]["route"],(e.get("external_poi") or {}).get("kind","none"),
+                       tuple(sorted((z["kind"],z.get("tf",""),z["available_at"],
+                                     round(z["low"]/divisor,12),round(z["high"]/divisor,12))
+                                    for z in e.get("external_poi_candidates",[]))))
                       for e in result["route_events"])
     same_routes=route_signature(original,1.)==route_signature(replay,factor)
     return dict(factor=factor,original_count=len(a),scaled_count=len(b),identical_routes=same_routes,
@@ -710,6 +740,8 @@ def compare(result,ref):
 
 def main():
     check_route_context()
+    check_external_poi_evidence()
+    print("EXTERNAL_POI_EVIDENCE_SELF_CHECK passed",flush=True)
     check_freshness_and_grouping()
     check_reaction_fvg_evidence()
     print('REACTION_FVG_SELF_CHECK passed',flush=True)
@@ -756,6 +788,13 @@ def main():
                         key=tf+("/inside" if z["inside"] else "/ahead")
                         fta_counts[key]=fta_counts.get(key,0)+1
             print("FTA_CONTEXT_COUNTS",json.dumps(dict(case=case["name"],counts=fta_counts)),flush=True)
+            poi_type_counts={}
+            for g in groups:
+                kinds={z["kind"] for ev in g["observations"]
+                       for z in ev.get("external_poi_candidates",[])}
+                for kind in kinds:
+                    poi_type_counts[kind]=poi_type_counts.get(kind,0)+1
+            print("EXTERNAL_POI_GROUP_TYPE_COUNTS",json.dumps(dict(case=case["name"],counts=poi_type_counts)),flush=True)
             observed["route_groups"]=groups
             ref=case["reference"]
             errors=compare(observed,ref) if "low" in ref else []
