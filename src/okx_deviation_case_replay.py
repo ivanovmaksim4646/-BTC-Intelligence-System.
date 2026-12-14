@@ -799,6 +799,53 @@ def price_scale_audit(rows, start, end, original, factor):
         identical_recognitions=a==b,identical_phase_counts=original["phases"]==replay["phases"],
         status="PASS" if a==b and same_routes and original["phases"]==replay["phases"] else "FAIL")
 
+def range_choice_diagnostic(recognitions):
+    """Compare only hypotheses observed at the same time for the same sweep/TF.
+    No reference labels, returns or future observations. Midpoint reaction share
+    and evidence count are exploratory, not a validated selection rule.
+    """
+    groups={}
+    for r in recognitions:
+        b,e=r["bounds"],r["episode"]
+        key=(r["observed_at"],r["range_tf"],e["direction"],e["extreme_open"],e["extreme"])
+        identity=(b["low"],b["high"],b["impulse_end"],b["first_opposite"])
+        groups.setdefault(key,{})[identity]=dict(bounds=list(identity),
+            known=r["midpoint_history"]["known_visits"],
+            share=r["midpoint_history"]["reaction_share"])
+    result=[]
+    for key,choices in groups.items():
+        candidates=sorted(choices.values(),key=lambda x:x["bounds"])
+        if len(candidates)<2:
+            continue
+        comparable=[x for x in candidates if x["known"]>0 and x["share"] is not None]
+        def dominates(a,b):
+            return (a["known"]>=b["known"] and a["share"]>=b["share"]
+                    and (a["known"]>b["known"] or a["share"]>b["share"]))
+        frontier=[x for x in comparable if not any(dominates(y,x) for y in comparable)]
+        state=("INSUFFICIENT_EVIDENCE" if len(comparable)!=len(candidates)
+               else "UNIQUE_MIDPOINT_FRONTIER" if len(frontier)==1 else "AMBIGUOUS")
+        result.append(dict(observed_at=key[0],range_tf=key[1],direction=key[2],
+            extreme_open=key[3],extreme=key[4],status=state,
+            candidates=candidates,frontier=frontier,trade_selection_allowed=False))
+    return result
+
+
+def check_range_choice_diagnostic():
+    def case(low,known,share,at=900):
+        return dict(observed_at=at,range_tf="4h",bounds=dict(low=low,high=110,
+            impulse_end=0,first_opposite=1),
+            episode=dict(direction="long",extreme_open=0,extreme=80),
+            midpoint_history=dict(known_visits=known,reaction_share=share))
+    a,b=case(90,4,.75),case(95,2,.5)
+    out=range_choice_diagnostic([a,b,a])
+    assert len(out)==1 and len(out[0]["candidates"])==2
+    assert out[0]["status"]=="UNIQUE_MIDPOINT_FRONTIER" and out[0]["frontier"][0]["bounds"][0]==90
+    assert out==range_choice_diagnostic([b,a])
+    assert range_choice_diagnostic([a,case(95,0,None)])[0]["status"]=="INSUFFICIENT_EVIDENCE"
+    assert range_choice_diagnostic([a,case(95,2,1.)])[0]["status"]=="AMBIGUOUS"
+    assert range_choice_diagnostic([a,case(95,2,.5,1800)])==[]
+
+
 def compare(result,ref):
     # Report continuous errors instead of tuning thresholds to these examples.
     rows=[]
@@ -816,6 +863,8 @@ def compare(result,ref):
     return rows
 
 def main():
+    check_range_choice_diagnostic()
+    print('RANGE_CHOICE_DIAGNOSTIC_SELF_CHECK passed',flush=True)
     check_route_context()
     check_group_fta()
     print('GROUP_FTA_SELF_CHECK passed',flush=True)
@@ -863,6 +912,11 @@ def main():
                     poi_type_counts[kind]=poi_type_counts.get(kind,0)+1
             print("EXTERNAL_POI_GROUP_TYPE_COUNTS",json.dumps(dict(case=case["name"],counts=poi_type_counts)),flush=True)
             observed["route_groups"]=groups
+            observed["range_choice_diagnostic"]=range_choice_diagnostic(observed["recognitions"])
+            choice_counts={}
+            for item in observed["range_choice_diagnostic"]:
+                k=item["status"];choice_counts[k]=choice_counts.get(k,0)+1
+            print("RANGE_CHOICE_COUNTS",json.dumps(dict(case=case["name"],counts=choice_counts)),flush=True)
             ref=case["reference"]
             errors=compare(observed,ref) if "low" in ref else []
             sparse=dict(
