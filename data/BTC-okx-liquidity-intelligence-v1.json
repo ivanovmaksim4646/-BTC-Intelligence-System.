@@ -1,24 +1,59 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-15T06:40:40.787102+00:00",
+  "generated_at_utc": "2026-12-15T06:49:57.698408+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "multi_observation_liquidity_context_research_only",
-  "status": "insufficient_evidence",
+  "status": "multi_source_observational_context",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "trade_entry": null,
   "execution_ready": false,
   "observations": {
-    "book": null,
+    "book": {
+      "timestamp_ms": 1797317396308,
+      "bid_depth_btc": 10.1423,
+      "ask_depth_btc": 7.1889,
+      "resting_imbalance": 0.170409,
+      "sample_only": true
+    },
     "wall_persistence": null,
-    "depth_change": null,
-    "open_interest_change": null,
-    "funding": null,
-    "mark_index_premium": null
+    "depth_change": {
+      "elapsed_seconds": 738.204,
+      "bid_depth_change_btc": 1.5204,
+      "ask_depth_change_btc": -10.3075,
+      "imbalance_change": 0.51019,
+      "interval_fully_observed": false
+    },
+    "open_interest_change": {
+      "delta_btc": 522.7012,
+      "delta_percent": 1.62254,
+      "oi_btc": 32737.747200000118,
+      "elapsed_seconds": 738.082,
+      "snapshot_only": true
+    },
+    "funding": {
+      "rate_fraction": 8.02214276817e-05,
+      "next_funding_time_ms": 1797350400000,
+      "classification": "quoted_not_realized"
+    },
+    "mark_index_premium": {
+      "mark_price": 43719.7,
+      "index_price": 43741.2,
+      "premium_bps": -4.915274,
+      "mark_timestamp_ms": 1797317396903,
+      "index_timestamp_ms": 1797317396605,
+      "classification": "instantaneous_premium_not_expiry_basis"
+    }
   },
-  "context_tags": [],
+  "context_tags": [
+    "resting_book_snapshot_observed",
+    "two_sample_depth_change_observed",
+    "quoted_funding_observed",
+    "mark_index_premium_observed",
+    "two_snapshot_oi_change_observed"
+  ],
   "warnings": [
-    "unverified_or_stale_book"
+    "wall_persistence_missing_or_misaligned"
   ],
   "price_action_confirmation": null,
   "complete_delta_btc": null,
