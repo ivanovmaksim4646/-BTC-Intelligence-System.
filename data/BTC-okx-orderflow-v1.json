@@ -1,38 +1,30 @@
 {
   "schema_version": "1.0",
   "source": "OKX BTC-USDT-SWAP",
-  "collected_at_utc": "2026-12-15T06:37:37.879647+00:00",
+  "collected_at_utc": "2026-12-15T06:40:40.444592+00:00",
   "classification": "research_orderflow_only",
-  "status": "observed_partial_coverage",
+  "status": "partial",
   "trade_signal": null,
   "entry_signal": false,
   "recent_trades": {
-    "status": "observed",
-    "count": 500,
-    "signed_btc_in_returned_page": -3.7151,
-    "earliest_ts_ms": 1797316650163,
-    "latest_ts_ms": 1797316656373,
-    "coverage": "limited_page_not_full_window",
-    "ctVal_btc_per_contract": 0.01
+    "status": "unavailable",
+    "coverage": "limited_page_not_full_window"
   },
   "m5_cvd": null,
   "m5_delta_btc": null,
-  "open_interest": {
-    "value_btc_reported": 32215.046000000097,
-    "timestamp_ms": 1797316657669,
-    "change": null,
-    "status": "snapshot_only"
-  },
+  "open_interest": null,
   "candles": {
-    "status": "observed",
-    "count": 59,
-    "last_closed_open_utc": "2026-12-15T06:30:00+00:00",
-    "close": 44083.9
+    "status": "unavailable"
   },
   "notes": [
     "Recent trades page is capped and cannot establish complete M5 CVD/Delta.",
     "Trade contract size is verified from the OKX instrument metadata.",
     "OI is a snapshot, not an OI change; no trade signal."
   ],
-  "endpoint_errors": {}
+  "endpoint_errors": {
+    "trades": "HTTPError",
+    "candles": "HTTPError",
+    "oi": "HTTPError",
+    "instrument": "HTTPError"
+  }
 }
