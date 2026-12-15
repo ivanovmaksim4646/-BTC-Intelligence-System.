@@ -1,0 +1,37 @@
+name: Paper order research review
+on:
+  push:
+    branches: ['research/ai-learning-review-20261215']
+    paths: ['.github/workflows/ai-order-review.yml', 'src/ai_order_review.py', 'tests/test_ai_order_review.py']
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python -m unittest discover -s tests -p 'test_ai*.py'
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: paper-source
+          fetch-depth: 96
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            data/BTC-okx-entry-evidence-gate-v1.json
+            data/BTC-forward-paper-journal-v1.json
+            data/BTC-okx-m5-closed-history-v1.jsonl
+      - run: python -m src.ai_order_review paper-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-order-review-${{ github.run_attempt }}
+          path: order-review.json
+          if-no-files-found: error
