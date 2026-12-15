@@ -1,0 +1,47 @@
+name: AI shadow validation
+on:
+  push:
+    branches: ['research/ai-independent-20261215']
+    paths: ['src/ai_shadow_validation.py', 'tests/test_ai_shadow_validation.py', '.github/workflows/ai-shadow.yml', 'src/ai_order_review.py', 'tests/test_ai_order_review.py']
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - run: python -m unittest discover -s tests -p 'test_ai*.py'
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: paper-source
+          fetch-depth: 96
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            data/BTC-okx-entry-evidence-gate-v1.json
+            data/BTC-forward-paper-journal-v1.json
+            data/BTC-okx-m5-closed-history-v1.jsonl
+      - run: python -m src.ai_order_review paper-source
+      - uses: actions/checkout@v4
+        with:
+          ref: 8329c3dc680622b32d4010ecc6f3bb4c5cb3f640
+          path: archive
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: research/tda21-results/365-day-tda21-all.json
+      - run: python -m src.ai_shadow_validation archive paper-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-order-review-${{ github.run_attempt }}
+          path: |
+            order-review.json
+            shadow.json
+          if-no-files-found: error
