@@ -1,0 +1,466 @@
+{
+  "run": 49541724951,
+  "order_review": {
+    "schema": 1,
+    "paper_only": true,
+    "promotion_allowed": false,
+    "source_rows": 17,
+    "unique_experience": 17,
+    "status_counts": {
+      "expired": 1,
+      "cancelled": 11,
+      "win": 3,
+      "loss": 1,
+      "be": 1
+    },
+    "rejections": {},
+    "decision_audit": {
+      "unfilled_total": 12,
+      "unfilled_reasons": {
+        "cancelled:fvg_repeat_test_not_deeper_policy_correction": 1,
+        "cancelled:opposing_15m_shift_after_pre_entry_fta": 3,
+        "cancelled:target_before_entry": 7,
+        "expired": 1
+      },
+      "pending": 0,
+      "recorded_target_before_entry": 7,
+      "missed_unissued_candidates": null,
+      "market_counterfactual_r": null,
+      "status": "descriptive_not_counterfactual",
+      "limitations": [
+        "Unissued candidates are absent from this journal.",
+        "An unfilled target is not an executed trade or a strategy error."
+      ]
+    },
+    "geometry_audit": {
+      "signal_count": 17,
+      "statuses": {
+        "geometry_only": 17
+      },
+      "issues": {},
+      "unknown": {},
+      "fta_before_tp_count": 8,
+      "status": "research_only_not_setup_validation"
+    },
+    "labeled_outcomes": 5,
+    "context_verified": 3,
+    "labeled_context_verified": 0,
+    "context_training_eligible": 0,
+    "context_training_excluded": 5,
+    "net_r_total": 6.654352866127184,
+    "model_evaluation": {
+      "status": "insufficient_independent_samples",
+      "validation_count": 0,
+      "min_train": 50,
+      "min_validation": 20,
+      "predictions": [],
+      "cohort": "timestamp_verified_signal_context",
+      "eligible_labeled_count": 0,
+      "excluded_missing_context": 5
+    },
+    "missing_learning_inputs": [
+      "off-plan recognition labels",
+      "unissued/missed candidate events",
+      "independent course annotations",
+      "complete signal-time context"
+    ],
+    "order_checks": {
+      "8735b63d7e42a60a4bac08be": "no_touch_observed",
+      "fecbac477a6b33c1b5adb3f4": "target_before_entry",
+      "e44426b5d3a4e480cb221d94": "target_before_entry",
+      "6655e03f5d9dc1743b9dc61b": "fill_verified",
+      "e8e6145ac43b4864afb63b7a": "target_before_entry",
+      "96b92ed63e8b560c460b87f4": "target_before_entry",
+      "dfc5c4f30ad4fadbc2c6300d": "fill_verified",
+      "f59b71039dc7bc10cb77aa3e": "target_before_entry",
+      "8f235cb5d9fdef228f116918": "target_before_entry",
+      "97007a427b5d6190f02e6d36": "fill_verified",
+      "8f81a8171888ea24167c8b35": "no_touch_observed",
+      "4f3da521daac0fdabeb56396": "no_touch_observed",
+      "094f6eef95d4b4e0fd1ce79c": "fill_verified",
+      "c7087f0c63f6ba562da8cc1a": "fill_verified",
+      "92439bfa639e4433c2c90b4f": "no_touch_observed",
+      "5986704f85f4f63af6ad6073": "no_touch_observed",
+      "6858d9908120562a3b1e7ac2": "target_before_entry"
+    },
+    "check_counts": {
+      "no_touch_observed": 5,
+      "target_before_entry": 7,
+      "fill_verified": 5
+    },
+    "candidate_review": {
+      "observed_m5": 47,
+      "unissued_episodes": [],
+      "confirmed_misses": null,
+      "scope": "sampled gates only; manual validation required"
+    },
+    "hypothesis": {
+      "question": "Does the limit trade again within 60 minutes after TP-first cancellation?",
+      "verified": 7,
+      "complete": 7,
+      "samples": [
+        {
+          "id": "fecbac477a6b33c1b5adb3f4",
+          "start": 1796066400,
+          "returned": false
+        },
+        {
+          "id": "e44426b5d3a4e480cb221d94",
+          "start": 1796220900,
+          "returned": false
+        },
+        {
+          "id": "e8e6145ac43b4864afb63b7a",
+          "start": 1796370900,
+          "returned": false
+        },
+        {
+          "id": "96b92ed63e8b560c460b87f4",
+          "start": 1796407500,
+          "returned": false
+        },
+        {
+          "id": "f59b71039dc7bc10cb77aa3e",
+          "start": 1796513100,
+          "returned": false
+        },
+        {
+          "id": "8f235cb5d9fdef228f116918",
+          "start": 1796550900,
+          "returned": false
+        },
+        {
+          "id": "6858d9908120562a3b1e7ac2",
+          "start": 1797282300,
+          "returned": false
+        }
+      ],
+      "returns": 0,
+      "inferred_profit": null,
+      "status": "descriptive_only"
+    },
+    "source_commit": "30b1b506e02cbd0b5efc5becabf737b776747ebc"
+  },
+  "experiment": {
+    "hypothesis": "Entry distance, direction and planned gross RR reduce absolute net R error vs prior mean",
+    "historical_count": 99,
+    "temporal_test": {
+      "status": "research_evaluated_not_approved",
+      "validation_count": 30,
+      "model_mae": 1.2173897946139076,
+      "baseline_mae": 1.03161694297242,
+      "predictions": [
+        {
+          "id": "e9b4c80c2150e02a35ca4946",
+          "prediction": 0.40636181898621226,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1787325420.0
+        },
+        {
+          "id": "761cfba7b0f327f962de06f2",
+          "prediction": -0.39233521694770057,
+          "baseline": 0.030242910569062982,
+          "actual": -0.4167965858601345,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1787496420.0
+        },
+        {
+          "id": "3f6e79a2a4458c9a15225275",
+          "prediction": -0.07700285582885572,
+          "baseline": 0.030242910569062982,
+          "actual": -0.9618722485217206,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1788052620.0
+        },
+        {
+          "id": "8a3f7d5b003a87e239deaf6e",
+          "prediction": -0.18541365548275401,
+          "baseline": 0.030242910569062982,
+          "actual": 2.0910814972899248,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1788124020.0
+        },
+        {
+          "id": "740ec46fa955aca64e40d101",
+          "prediction": -0.28019074306707453,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1788133920.0
+        },
+        {
+          "id": "4195263b3cb9b2dfce6266e3",
+          "prediction": -0.25480249582112185,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1788177720.0
+        },
+        {
+          "id": "3ec896bdbe6b05ac80eed657",
+          "prediction": 0.3373680282788982,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1788198420.0
+        },
+        {
+          "id": "3cc4bea2b583c632bd800992",
+          "prediction": -0.06246008939275565,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1788875220.0
+        },
+        {
+          "id": "70c9919bd209472ff3d40f52",
+          "prediction": 1.2140278460508875,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1789224420.0
+        },
+        {
+          "id": "cf2e4f0b5140675c85d73aa6",
+          "prediction": 0.4055666354234438,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1789559220.0
+        },
+        {
+          "id": "a7e1b8666302794fd74166c1",
+          "prediction": 0.4451577357616121,
+          "baseline": 0.030242910569062982,
+          "actual": 0.7113950882786749,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1789647420.0
+        },
+        {
+          "id": "9db5c3e40e40fc6d5ecd10c1",
+          "prediction": 0.38111176286989473,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1790092020.0
+        },
+        {
+          "id": "f615775871b4fbc4742e164b",
+          "prediction": 0.56640717573691,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1791788520.0
+        },
+        {
+          "id": "df3f2d536c88c4eace52b1e1",
+          "prediction": 1.471762292298123,
+          "baseline": 0.030242910569062982,
+          "actual": 0.16764030384156592,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1791882120.0
+        },
+        {
+          "id": "1ba3ae4c6b3714a3297e4aeb",
+          "prediction": 0.15311929039502764,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1791949020.0
+        },
+        {
+          "id": "9fe7bd2949841ddd1af988e0",
+          "prediction": -0.4036775390264077,
+          "baseline": 0.030242910569062982,
+          "actual": 0.486076432678608,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1792098120.0
+        },
+        {
+          "id": "bd0735366f1e2936cb76e165",
+          "prediction": 0.006228858278544518,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1792302420.0
+        },
+        {
+          "id": "15e7f22ab8794d4548867313",
+          "prediction": -0.3636993249849757,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1792377120.0
+        },
+        {
+          "id": "c09565a4af75c83eeba02f54",
+          "prediction": 0.06460296323542085,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1792476120.0
+        },
+        {
+          "id": "ea86d398914fc46d6a49e394",
+          "prediction": -0.09472442452889185,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1792876620.0
+        },
+        {
+          "id": "f65608d60fe30f1fdeb601d3",
+          "prediction": 0.5274458293939986,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1792971120.0
+        },
+        {
+          "id": "debcd726b45b17741a026bba",
+          "prediction": 0.7712257650436785,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1793908020.0
+        },
+        {
+          "id": "9d4c108df41544819bfabe25",
+          "prediction": 0.296334985974986,
+          "baseline": 0.030242910569062982,
+          "actual": 0.9358213093249907,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1794214020.0
+        },
+        {
+          "id": "7ac72a992d5bc5b6022b4159",
+          "prediction": 0.07576425125333054,
+          "baseline": 0.030242910569062982,
+          "actual": 0.9041400122453622,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1794384120.0
+        },
+        {
+          "id": "40b27ce1f1c247247919b3ef",
+          "prediction": -0.379194502789169,
+          "baseline": 0.030242910569062982,
+          "actual": 0.6066676184333492,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1794754020.0
+        },
+        {
+          "id": "d8706c3e21588f12fe65e281",
+          "prediction": -0.38660124961188275,
+          "baseline": 0.030242910569062982,
+          "actual": 0.8565348682858562,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1794872820.0
+        },
+        {
+          "id": "2de892e121241d5e18b0a75c",
+          "prediction": -0.5294663124085177,
+          "baseline": 0.030242910569062982,
+          "actual": 2.2904679974535136,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1794933120.0
+        },
+        {
+          "id": "cb803025ecbae53778f54e9c",
+          "prediction": -0.4433924913383111,
+          "baseline": 0.030242910569062982,
+          "actual": -1.0,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1795607220.0
+        },
+        {
+          "id": "9145df56f0c452eda379d635",
+          "prediction": -0.17314799442568146,
+          "baseline": 0.030242910569062982,
+          "actual": 2.662913658821623,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1795673820.0
+        },
+        {
+          "id": "6e8d923dfd966a8f908b9bf9",
+          "prediction": -0.5735445366444258,
+          "baseline": 0.030242910569062982,
+          "actual": 0.6151573835847743,
+          "training_count": 69,
+          "latest_training_close": 1787148600.0,
+          "issued": 1795800720.0
+        }
+      ],
+      "limitation": "Outcome prediction only; no setup recognition or portfolio validation."
+    },
+    "weights": {
+      "bias": -0.08382966221782458,
+      "long": 0.2633783761927343,
+      "rr": -0.01001112400027222,
+      "width_pct": -0.04158269923919299
+    },
+    "paper": [
+      {
+        "id": "6655e03f5d9dc1743b9dc61b",
+        "estimate": -0.1561512874651413,
+        "actual": 2.0954725353145625
+      },
+      {
+        "id": "dfc5c4f30ad4fadbc2c6300d",
+        "estimate": -0.1981814362417635,
+        "actual": 3.3470057847836445
+      },
+      {
+        "id": "97007a427b5d6190f02e6d36",
+        "estimate": 0.08736813047002881,
+        "actual": 2.4152210090053043
+      },
+      {
+        "id": "094f6eef95d4b4e0fd1ce79c",
+        "estimate": -0.14855711051326304,
+        "actual": -1.0
+      },
+      {
+        "id": "c7087f0c63f6ba562da8cc1a",
+        "estimate": 0.1177451004653142,
+        "actual": -0.20334646297632783
+      }
+    ],
+    "paper_mae": 1.8594396750537534,
+    "paper_mean_mae": 1.8202172631328934,
+    "paper_mean": -0.04004052358462895,
+    "source_commit": "30b1b506e02cbd0b5efc5becabf737b776747ebc",
+    "promotion": false,
+    "scope": "Retrospective shadow transfer; different policies. Does not certify recognition or profitability."
+  }
+}
