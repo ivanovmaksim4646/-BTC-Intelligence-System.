@@ -5,14 +5,26 @@ def bar(i,l,h,c):return dict(t=i*900,l=l,h=h,c=c,o=c)
 def event():
     return dict(at=3600,range_tf="4h",bounds=dict(low=90,high=130,confirmed_at=0),
       episode=dict(direction="long",sweep_open=0,extreme_open=0,extreme=85,reclaim_close=1800),
-      shift=dict(tf="15m",direction="long",shift_close=1800),
-      route=dict(route="CONSERVATIVE_RETEST_PROXY",retest_close=2700))
+      shift=dict(tf="15m",direction="long",shift_close=2700),
+      route=dict(route="CONSERVATIVE_RETEST_PROXY",retest_close=3600))
 def zone():
     return dict(low=91,high=93,available_at=2700,formed=900,kind="FVG",direction="long")
 def rows():
     return [bar(0,85,91,88),bar(1,88,96,95),bar(2,89.5,100,98),bar(3,96,105,101)]
 
 class Tests(unittest.TestCase):
+    def test_m15_window_in_admission(self):
+        for delay in (900,1800,23400):
+            e=event()
+            e["at"]=2700+delay
+            hist=rows()+[bar(i,96,105,101) for i in range(4,e["at"]//900)]
+            r=assess_zone(e,zone(),hist)
+            self.assertEqual("pending_admission_window_elapsed" in r["reasons"],delay>=1800)
+            self.assertEqual(r["geometry_status"]=="candidate_geometry_only",delay<1800)
+        e["shift"]["tf"]="1h"
+        e["shift"]["shift_close"]=3600
+        e["route"]["retest_close"]=4500
+        self.assertNotIn("pending_admission_window_elapsed",assess_zone(e,dict(zone(),available_at=3600),hist)["reasons"])
     def test_limit_is_not_shift_close(self):
         r=assess_zone(event(),zone(),rows())
         self.assertEqual(r["geometry_status"],"candidate_geometry_only")
