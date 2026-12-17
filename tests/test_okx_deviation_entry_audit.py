@@ -25,6 +25,16 @@ class Tests(unittest.TestCase):
         e["shift"]["shift_close"]=3600
         e["route"]["retest_close"]=4500
         self.assertNotIn("pending_admission_window_elapsed",assess_zone(e,dict(zone(),available_at=3600),hist)["reasons"])
+    def test_watch_does_not_claim_retest(self):
+        e=event();e["route"]=dict(route="CONSERVATIVE_RECLAIM_WAIT_RETEST")
+        r=assess_zone(e,zone(),rows())
+        self.assertEqual(r["geometry_status"],"watch_only")
+        self.assertFalse(r["trade_allowed"])
+        e["episode"]["reclaim_close"]=4500
+        self.assertIn("reclaim_missing_or_retest_already_seen",assess_zone(e,zone(),rows())["reasons"])
+    def test_watch_rejects_touched(self):
+        e=event();e["route"]=dict(route="CONSERVATIVE_RECLAIM_WAIT_RETEST")
+        self.assertIn("limit_already_touched",assess_zone(e,zone(),rows()[:3]+[bar(3,92,105,101)])["reasons"])
     def test_limit_is_not_shift_close(self):
         r=assess_zone(event(),zone(),rows())
         self.assertEqual(r["geometry_status"],"candidate_geometry_only")
