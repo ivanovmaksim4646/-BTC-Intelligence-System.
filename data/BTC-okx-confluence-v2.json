@@ -1,20 +1,20 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-17T10:38:07.976035+00:00",
+  "generated_at_utc": "2026-12-17T10:44:41.660168+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
-  "watch_direction": null,
+  "watch_direction": "short",
   "support": [
-    "htf_ltf_aligned"
+    "htf_ltf_aligned",
+    "reconciled_m5_flow_aligned"
   ],
   "conflicts": [],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -22,17 +22,22 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "47.19249786",
-        "volume_btc": "339.59667988",
-        "direction": "long",
+        "delta_btc": "-1.25475155",
+        "volume_btc": "88.94464555",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "-48.2895",
+        "volume_btc": "1278.7451",
+        "direction": "short",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "50.57794386",
-        "volume_btc": "388.70812926",
+        "delta_btc": "53.35589727",
+        "volume_btc": "462.15052195",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -40,8 +45,8 @@
     },
     "1h": {
       "spot": {
-        "delta_btc": "88.38851764",
-        "volume_btc": "672.67515252",
+        "delta_btc": "86.48867305",
+        "volume_btc": "741.61096485",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -49,9 +54,9 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "4.85395251",
-        "volume_btc": "2109.78868643",
-        "direction": "long",
+        "delta_btc": "-5.84113610",
+        "volume_btc": "2177.97771746",
+        "direction": "short",
         "quality": "volume_reconciled_not_sequence_certified"
       },
       "futures": null
@@ -66,34 +71,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": -273.1403,
-      "delta_percent": -0.8517,
-      "elapsed_seconds": 383.193,
-      "previous_timestamp_ms": 1797503487449,
-      "current_timestamp_ms": 1797503870642,
+      "delta_btc": -1.3838,
+      "delta_percent": -0.00435,
+      "elapsed_seconds": 392.908,
+      "previous_timestamp_ms": 1797503870642,
+      "current_timestamp_ms": 1797504263550,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 9.73175367784e-05,
-      "rate_percent": 0.0097318,
+      "rate_fraction": 9.85295370046e-05,
+      "rate_percent": 0.009853,
       "next_funding_time_ms": 1797552000000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 45468.8,
-      "index_price": 45488.5,
-      "mark_timestamp_ms": 1797503871270,
-      "index_timestamp_ms": 1797503870495,
-      "mark_minus_index_usdt": -19.7,
-      "premium_bps": -4.330765,
+      "mark_price": 45469.2,
+      "index_price": 45483.6,
+      "mark_timestamp_ms": 1797504264481,
+      "index_timestamp_ms": 1797504264105,
+      "mark_minus_index_usdt": -14.4,
+      "premium_bps": -3.165976,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
     "resting_side": "ask_heavier",
-    "timestamp_ms": 1797503871009,
+    "timestamp_ms": 1797504264109,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -160,7 +165,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1797503700,
+  "m5_close_s": 1797504000,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
