@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-17T21:16:53.698841+00:00",
+  "generated_at_utc": "2026-12-17T21:21:38.228743+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -20,14 +20,14 @@
     "core_missing": [],
     "conflicts": [
       "spot_futures_disagree_5m",
-      "spot_futures_disagree_1h"
+      "spot_futures_disagree_15m"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797542100,
+      "latest_m5_close_s": 1797542400,
       "matching_tv_events": 0,
       "qm_patterns": 9,
       "direction_matched_qm": 0,
@@ -44,51 +44,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "long",
-          "shoulder": 45135.1,
-          "neckline": 46299.9,
-          "head": 45041.8,
-          "shoulder_open": 1797517800,
-          "head_open": 1797521400,
-          "shift_close": 1797531300,
-          "status": "setup_observed",
-          "reasons": [
-            "fvg_full_fill",
-            "pending_admission_window_elapsed"
-          ],
-          "poi_rejections": [
-            {
-              "htf": "1h",
-              "direction": "long",
-              "low": 45171.8,
-              "high": 45410.5,
-              "formed": 1797505200,
-              "kind": "FVG",
-              "available_at": 1797508800,
-              "fvg_depth": {
-                "valid": false,
-                "reason": "fvg_full_fill",
-                "full_fill_bar": 1797517800,
-                "full_fill_extreme": 45135.1
-              }
-            }
-          ],
-          "poi_matches": [
-            {
-              "htf": "1h",
-              "direction": "long",
-              "low": 45268.7,
-              "high": 45536.4,
-              "formed": 1797346800,
-              "kind": "IFVG",
-              "available_at": 1797508800
-            }
-          ]
-        }
+      "reasons": [
+        "no_recent_m15_shift"
       ],
+      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
