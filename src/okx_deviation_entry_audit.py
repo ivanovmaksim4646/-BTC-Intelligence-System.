@@ -31,6 +31,8 @@ def assess_zone(event, zone, m15, *, btc=False):
         reasons.append("invalid_chronology");return out
     if not (e["extreme"]<lo if long else e["extreme"]>hi):
         reasons.append("no_external_sweep");return out
+    if q["tf"]=="15m" and at-q["shift_close"]>=2*S:
+        reasons.append("pending_admission_window_elapsed")
     if route=="AGGRESSIVE_POI_PROXY" and not event.get("external_poi_candidates"):
         reasons.append("external_poi_missing");return out
     if route=="AGGRESSIVE_POI_PROXY" and e.get("reclaim_close") is not None:
