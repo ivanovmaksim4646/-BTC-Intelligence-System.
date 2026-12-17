@@ -8,7 +8,8 @@ from src.okx_structural_risk_v3 import plan
 
 S=900
 STEPS={"15m":S,"1h":3600,"4h":14400,"1d":86400}
-READY={"AGGRESSIVE_POI_PROXY","CONSERVATIVE_RETEST_PROXY"}
+WATCH="CONSERVATIVE_RECLAIM_WAIT_RETEST"
+READY={WATCH,"AGGRESSIVE_POI_PROXY","CONSERVATIVE_RETEST_PROXY"}
 
 def assess_zone(event, zone, m15, *, btc=False):
     """Explain a prospective, not yet touched, proximal-edge limit.
@@ -37,6 +38,11 @@ def assess_zone(event, zone, m15, *, btc=False):
         reasons.append("external_poi_missing");return out
     if route=="AGGRESSIVE_POI_PROXY" and e.get("reclaim_close") is not None:
         reasons.append("aggressive_route_already_reclaimed");return out
+    if route==WATCH:
+        out["requires_future_retest"]=True
+        if not (e.get("reclaim_close") and e["extreme_open"]<e["reclaim_close"]<=at
+                and event["route"].get("retest_close") is None):
+            reasons.append("reclaim_missing_or_retest_already_seen");return out
     if route=="CONSERVATIVE_RETEST_PROXY" and not (
         e.get("reclaim_close") is not None and
         max(e["reclaim_close"],q["shift_close"])<(event["route"].get("retest_close") or 0)<=at):
@@ -51,7 +57,7 @@ def assess_zone(event, zone, m15, *, btc=False):
         reasons.append("btc_minimum_fvg_width")
     entry=zhi if long else zlo
     out["entry"]=entry
-    if route=="CONSERVATIVE_RETEST_PROXY" and not lo<entry<hi:
+    if route in (WATCH,"CONSERVATIVE_RETEST_PROXY") and not lo<entry<hi:
         reasons.append("conservative_entry_outside")
     if route=="AGGRESSIVE_POI_PROXY" and not (entry<edge if long else entry>edge):
         reasons.append("aggressive_entry_not_outside")
@@ -62,6 +68,7 @@ def assess_zone(event, zone, m15, *, btc=False):
     if [x["t"] for x in seq]!=list(range(start,at,S)) or not seq:
         reasons.append("history_unverified");return out
     last=seq[-1]["c"];out["decision_close_price"]=last
+    if route==WATCH and not lo<last<hi:reasons.append("decision_outside_range")
     if not (entry<last if long else entry>last):
         reasons.append("limit_not_on_retest_side")
     if any((x["l"]<=entry if long else x["h"]>=entry) for x in seq if x["t"]>=avail):
@@ -80,6 +87,7 @@ def assess_zone(event, zone, m15, *, btc=False):
     if risk["rr_net_estimate"]<2:
         reasons.append("net_rr_below_two")
     out["geometry_status"]="rejected" if reasons else "candidate_geometry_only"
+    if route==WATCH and not reasons:out["geometry_status"]="watch_only"
     return out
 
 def audit_case(result, rows, *, providers=None, fta=None, aggregate=None):
@@ -112,13 +120,13 @@ def audit_case(result, rows, *, providers=None, fta=None, aggregate=None):
             seen.add(key)
             a=assess_zone(ev,z,rows,btc=result["case"]["symbol"]=="BTC-USDT-SWAP")
             for reason in a["reasons"]:counts[reason]+=1
-            if a.get("geometry_status")=="candidate_geometry_only":
+            if a.get("geometry_status") in ("watch_only","candidate_geometry_only"):
                 fkey=(e["direction"],a["entry"],a["target_boundary_hypothesis"],at)
                 if fkey not in cache:
                     cache[fkey]=fta(frames,STEPS,*fkey)
                 a["fta_at_proposed_limit"]=cache[fkey]
                 a["blocking_fta_observed"]=any(v and v.get("inside") for v in cache[fkey]["opposing"].values())
-                counts["geometry_candidate_only"]+=1
+                counts["watch_only" if route==WATCH else "geometry_candidate_only"]+=1
                 if a["blocking_fta_observed"]:counts["entry_inside_opposing_proxy"]+=1
             findings.append(a)
     return dict(case=result["case"]["name"],counts=dict(counts),findings=findings,
@@ -137,6 +145,8 @@ def main():
         case=result["case"]
         rows=fetch(case["symbol"],ts(case["start"])-60*DAY,ts(case["end"]))
         report=audit_case(result,rows);total.append({"case":report["case"],"counts":report["counts"],"status":report["status"]})
+        if case["symbol"]=="BTC-USDT-SWAP":
+            print("BTC_WATCH",json.dumps(sorted(set((r["shift_close"],r["entry"],r["blocking_fta_observed"]) for r in report["findings"] if r.get("geometry_status")=="watch_only" and r["direction"]=="long"))),flush=True)
         (out/p.name).write_text(json.dumps(report,indent=2,allow_nan=False))
         print("ENTRY_AUDIT",json.dumps(total[-1]),flush=True)
     if len(total)!=5:raise ValueError("Expected five prior case artifacts")
