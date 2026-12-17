@@ -1,0 +1,48 @@
+name: TDA v18 historical candidate audit (not PnL)
+on:
+  push:
+    branches: [research/tda-v18-course]
+    paths: ['.github/workflows/okx-tda-v18-historical-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b62ede49dd043937b6240726e3c860b634e76bf
+          path: frozen-downloader
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test experimental primitives
+        run: python -m unittest discover -s tests -p 'test_okx_tda_v18.py'
+      - name: Download verified OKX closed candles
+        working-directory: frozen-downloader
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from src import okx_live_parity_replay_v1 as d
+          d.WINDOW = 600
+          start,end = d.utc_date(d.START),d.utc_date(d.END)
+          assert end-start == 365*86400
+          history = {tf:d.download(tf,start,end) for tf in d.FRAMES}
+          Path('../tda-history.json').write_text(json.dumps(history,separators=(',',':')))
+          PY
+      - name: Replay candidate evidence on the fixed 365-day window
+        run: |
+          mkdir -p research/tda-v18-results
+          python -m src.okx_tda_v18_replay tda-history.json --start 1765325700 --end 1796860800 --out research/tda-v18-results/candidates.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tda-v18-shadow-candidates-365d
+          path: research/tda-v18-results/
+          if-no-files-found: error

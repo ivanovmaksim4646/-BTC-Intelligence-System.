@@ -53,6 +53,8 @@ def evaluate(confluence, gate, now=None):
     diag["entry_gate_reasons"]=gate.get("reasons") or []
     diag["entry_gate_diagnostics"]=gate.get("diagnostics") or {}
     diag["m15_structural_gate"]=gate.get("m15_structural_gate") or {}
+    # Expose course diagnostics without admitting unvalidated paper signals.
+    diag["tda_v18_shadow"]=gate.get("tda_v18_shadow") or {}
     if diag["advisory_missing"]:
         out["warnings"].extend("advisory_missing_"+x for x in diag["advisory_missing"] if x!="liquidation_heatmap")
     # Structural pending-limit route: price chronology is independently

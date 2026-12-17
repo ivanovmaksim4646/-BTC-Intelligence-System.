@@ -397,6 +397,9 @@ def main():
     report["m15_structural_gate"]={k:v for k,v in m15.items() if k!="structural_research"}
     report["structural_research"].extend(m15["structural_research"])
     report["diagnostics"]["m15_candidates"]=len(m15["structural_research"])
+    # New course-derived path remains shadow-only until historical validation.
+    from src.okx_tda_v18 import evaluate as evaluate_tda_v18
+    report["tda_v18_shadow"]=evaluate_tda_v18(snapshot,now)
     existing=set()
     existing_keys=set()
     if ENTRY_JOURNAL.exists():
