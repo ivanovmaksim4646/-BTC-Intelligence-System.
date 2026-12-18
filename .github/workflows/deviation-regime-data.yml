@@ -1,0 +1,26 @@
+name: Closed M15 development windows
+on:
+  push:
+    branches: ['research/deviation-regime-20261218']
+    paths: ['.github/workflows/deviation-regime-data.yml']
+permissions:
+  contents: read
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import json
+          from src.okx_deviation_case_replay import CASES,fetch,ts
+          data={c['name']:fetch(c['symbol'],ts(c['start']),ts(c['end'])) for c in CASES if c['symbol']!='BTC-USDT-SWAP'}
+          with open('windows.json','w') as f:json.dump(data,f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: windows.json
