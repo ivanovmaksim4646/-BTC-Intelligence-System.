@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-18T10:01:41.552429+00:00",
+  "generated_at_utc": "2026-12-18T10:07:02.146182+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
@@ -9,7 +9,7 @@
   "structural_research": [
     {
       "direction": "short",
-      "entry_close_utc": 1797588000,
+      "entry_close_utc": 1797588300,
       "htf": "1h",
       "poi_kind": "FVG",
       "poi_low": 44820.0,
@@ -35,8 +35,23 @@
       "episode_id": "short:m15:1797588000",
       "fvg_optional": true,
       "venue_candle_close_verified": true,
-      "status": "withheld",
-      "reason": "entry_inside_opposing_poi",
+      "status": "paper_candidate",
+      "reason": "net_rr_pass",
+      "entry": 44820.0,
+      "stop_loss": 45152.74176,
+      "take_profit": 42466.4,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 5.792443273373285,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 44280.0,
+      "fta_kind": "opposing_FVG",
+      "fta_zone": {
+        "low": 44171.6,
+        "high": 44280.0,
+        "kind": "FVG"
+      },
+      "management": "fta_or_ltf_shift_be_v1",
       "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
     }
   ],
@@ -44,7 +59,7 @@
     "no_same_bar_independently_corroborated_okx_tv_alert"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1797588000,
+    "latest_m5_close_s": 1797588300,
     "matching_tv_events": 0,
     "qm_patterns": 8,
     "direction_matched_qm": 0,
@@ -81,10 +96,8 @@
         "shoulder_open": 1797566400,
         "head_open": 1797574500,
         "shift_close": 1797588000,
-        "status": "setup_observed",
-        "reasons": [
-          "entry_inside_opposing_poi"
-        ],
+        "status": "pending_limit_candidate",
+        "reasons": [],
         "poi_matches": [
           {
             "htf": "1h",
