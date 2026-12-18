@@ -1,0 +1,26 @@
+name: TDA26 annual input verification
+on:
+  push:
+    branches: ['research/backtest-26-20261218']
+    paths: ['.github/workflows/tda26-data.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -u - <<'PY'
+          from src.okx_tda22_replay import verified_history,base
+          import json
+          bars,original=verified_history(base.utc_date(base.START),base.utc_date(base.END))
+          with open('history26.json','w') as f:json.dump(bars,f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-history26
+          path: history26.json
