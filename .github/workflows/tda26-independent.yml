@@ -1,0 +1,32 @@
+name: TDA26 independent BTC deviation only
+on:
+  push:
+    branches: ['research/backtest-26-20261218']
+    paths: ['.github/workflows/tda26-independent.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -u - <<'PY'
+          from src.tda26 import *
+          start=base.utc_date('2023-10-01')
+          end=start+365*86400
+          h={k:base.download(k,start,end) for k in base.FRAMES}
+          events,counts=generate(h,start,end)
+          result=replay(h,start,end,None,events,'deviation')
+          result['input_hashes']={k:hashlib.sha256(json.dumps(v,separators=(',',':'),sort_keys=True).encode()).hexdigest() for k,v in h.items()}
+          result['counts']=dict(counts)
+          print('INDEPENDENT',json.dumps({k:result[k] for k in ('stats','profit_factor_usd','closed_equity_drawdown_pct','orders','start_utc','end_exclusive_utc')}))
+          Path('independent.json').write_text(json.dumps(result,allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent26
+          path: independent.json
