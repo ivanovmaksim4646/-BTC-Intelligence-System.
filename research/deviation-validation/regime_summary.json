@@ -1,0 +1,96 @@
+{
+  "source_runs": [
+    49322828154,
+    50259419817,
+    50260023416
+  ],
+  "scope": "Development only. Groups by observed time, range TF, direction and extreme. Follow-up counts overlapping hypotheses up to four hours, censored at window end. No orders.",
+  "choices": {
+    "no_reclaim": 11,
+    "preferred": 13,
+    "single": 74,
+    "ambiguous": 32
+  },
+  "follow": {
+    "outside->unresolved": 75,
+    "outside->continuation": 10,
+    "reclaimed->unresolved": 107,
+    "reclaimed->opposite_or_ambiguous": 6,
+    "held->continuation": 6,
+    "reclaimed->held": 27,
+    "held->unresolved": 61,
+    "outside->held": 6,
+    "failed_reclaim->unresolved": 2,
+    "reclaimed->continuation": 6,
+    "failed_reclaim->continuation": 2
+  },
+  "examples": {
+    "WLD-2026-10-21": [
+      [
+        1792591200,
+        "1d",
+        "short",
+        1792556100,
+        "no_reclaim",
+        null
+      ],
+      [
+        1792591200,
+        "1d",
+        "short",
+        1792586700,
+        "single",
+        [
+          0.4651,
+          0.5889
+        ]
+      ],
+      [
+        1792591200,
+        "4h",
+        "short",
+        1792556100,
+        "single",
+        [
+          0.5401,
+          0.5761
+        ]
+      ],
+      [
+        1792591200,
+        "4h",
+        "short",
+        1792586700,
+        "ambiguous",
+        null
+      ]
+    ],
+    "HYPE-2026-09-13": [],
+    "FIL-2026-10-19": [],
+    "ETH-2026-09-17": [],
+    "BTC-2025-01-13": [
+      [
+        1736780400,
+        "1d",
+        "long",
+        1736778600,
+        "single",
+        [
+          91535.5,
+          108416.9
+        ]
+      ],
+      [
+        1736780400,
+        "4h",
+        "long",
+        1736778600,
+        "preferred",
+        [
+          91201.0,
+          102817.8
+        ]
+      ]
+    ]
+  }
+}
