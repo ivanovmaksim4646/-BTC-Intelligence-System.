@@ -90,6 +90,17 @@ def assess_zone(event, zone, m15, *, btc=False):
     if route==WATCH and not reasons:out["geometry_status"]="watch_only"
     return out
 
+def apply_fta(row,snapshot):
+    row["fta_at_shift"]=snapshot
+    if snapshot.get("at")!=row["shift_close"] or not snapshot.get("opposing"):
+        row["reasons"].append("shift_fta_unknown")
+    elif any(z and z["inside"] and z["available_at"]<=row["shift_close"]
+             for z in snapshot["opposing"].values()):
+        row["reasons"].append("shift_inside_fta")
+    if row["blocking_fta_observed"]:
+        row["reasons"].append("limit_inside_fta")
+    if row["reasons"]:row["geometry_status"]="blocked"
+
 def audit_case(result, rows, *, providers=None, fta=None, aggregate=None):
     if providers is None:
         from src.okx_entry_evidence_gate_v1 import prior_poi_zones
@@ -126,6 +137,14 @@ def audit_case(result, rows, *, providers=None, fta=None, aggregate=None):
                     cache[fkey]=fta(frames,STEPS,*fkey)
                 a["fta_at_proposed_limit"]=cache[fkey]
                 a["blocking_fta_observed"]=any(v and v.get("inside") for v in cache[fkey]["opposing"].values())
+                skey=(e["direction"],q["shift_price"],a["target_boundary_hypothesis"],q["shift_close"])
+                if skey not in cache:
+                    cache[skey]=fta(frames,STEPS,*skey)
+                apply_fta(a,cache[skey])
+                if a["geometry_status"]=="blocked":
+                    counts.update(a["reasons"])
+                    findings.append(a)
+                    continue
                 counts["watch_only" if route==WATCH else "geometry_candidate_only"]+=1
                 if a["blocking_fta_observed"]:counts["entry_inside_opposing_proxy"]+=1
             findings.append(a)
