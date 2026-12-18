@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-18T09:57:09.697753+00:00",
+  "generated_at_utc": "2026-12-18T10:02:09.408249+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "incomplete_or_conflicting_evidence"
+    "no_aligned_direction"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -18,15 +18,13 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [
-      "spot_futures_disagree_4h"
-    ],
+    "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797587700,
+      "latest_m5_close_s": 1797588000,
       "matching_tv_events": 0,
       "qm_patterns": 8,
       "direction_matched_qm": 0,
@@ -39,14 +37,48 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 1
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "short",
+          "shoulder": 44828.0,
+          "neckline": 44466.1,
+          "head": 45100.0,
+          "shoulder_open": 1797566400,
+          "head_open": 1797574500,
+          "shift_close": 1797588000,
+          "status": "setup_observed",
+          "reasons": [
+            "entry_inside_opposing_poi"
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "short",
+              "low": 44820.0,
+              "high": 45139.2,
+              "formed": 1797562800,
+              "kind": "FVG",
+              "available_at": 1797566400,
+              "fvg_depth": {
+                "valid": true,
+                "reason": "fvg_deeper_test",
+                "test_number": 2,
+                "current_extreme": 45100.0,
+                "previous_deepest": 44828.0,
+                "current_depth_pct": 87.71929824561484,
+                "previous_depth_pct": 2.506265664160424,
+                "test_start": 1797572100,
+                "test_end": 1797575400
+              }
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
