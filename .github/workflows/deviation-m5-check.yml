@@ -1,0 +1,26 @@
+name: Historical BTC deviation M5 evidence
+on:
+  push:
+    branches: ['research/deviation-m5-check-20261218']
+    paths: ['.github/workflows/deviation-m5-check.yml']
+permissions:
+  contents: read
+jobs:
+  candles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          from src.okx_live_parity_replay_v1 import download,utc_date
+          import json
+          bars=download("5m",utc_date("2025-01-12"),utc_date("2025-01-15"))
+          with open("bars.json","w") as f:json.dump(bars,f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-m5
+          path: bars.json
