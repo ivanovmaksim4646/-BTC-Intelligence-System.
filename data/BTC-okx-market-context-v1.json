@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T16:17:58.411961+00:00",
+  "generated_at_utc": "2026-12-19T16:21:09.376478+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
-  "market_context": "bullish",
+  "market_context": "mixed",
   "timeframes": {
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "bullish",
-      "last_closed_candle_open_s": 1797696600,
-      "last_closed_candle_close_s": 1797696900,
-      "last_close": 47174.8,
+      "structure": "mixed",
+      "last_closed_candle_open_s": 1797696900,
+      "last_closed_candle_close_s": 1797697200,
+      "last_close": 47210.3,
       "confirmed_swing_highs": [
         {
           "t": 1797692700,
@@ -25,12 +25,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1797692400,
-          "price": 47231.6
-        },
-        {
           "t": 1797693300,
           "price": 47248.3
+        },
+        {
+          "t": 1797696300,
+          "price": 47130.4
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -132,29 +132,29 @@
     }
   },
   "htf_structure": "bullish",
-  "ltf_structure": "bullish",
+  "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1797697077203,
-    "resting_side": "ask_heavier",
-    "resting_imbalance": -0.554122,
+    "book_timestamp_ms": 1797697268153,
+    "resting_side": "bid_heavier",
+    "resting_imbalance": 0.50256,
     "open_interest_change": {
-      "delta_btc": 1.5821,
-      "delta_percent": 0.00485,
-      "oi_btc": 32614.97430000013,
-      "elapsed_seconds": 96.898,
+      "delta_btc": 16.4087,
+      "delta_percent": 0.05031,
+      "oi_btc": 32631.38300000012,
+      "elapsed_seconds": 190.975,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 4.45382049071e-05,
+      "rate_fraction": 4.70954809618e-05,
       "next_funding_time_ms": 1797753600000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 47172.2,
-      "index_price": 47191.0,
-      "premium_bps": -3.98381,
-      "mark_timestamp_ms": 1797697077575,
-      "index_timestamp_ms": 1797697077087,
+      "mark_price": 47208.2,
+      "index_price": 47222.7,
+      "premium_bps": -3.070557,
+      "mark_timestamp_ms": 1797697268543,
+      "index_timestamp_ms": 1797697267222,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": {
@@ -168,9 +168,7 @@
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
-  "observational_divergences": [
-    "bullish_swing_vs_ask_heavier_resting_book"
-  ],
+  "observational_divergences": [],
   "ifvg_context": [
     {
       "tf": "1h",
@@ -284,7 +282,7 @@
       "5m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "long",
+          "swing_state": "range_or_mixed",
           "highs": [
             {
               "t": 1797692700,
@@ -299,14 +297,14 @@
           ],
           "lows": [
             {
-              "t": 1797692400,
-              "price": 47231.6,
-              "confirmed_at": 1797693300
-            },
-            {
               "t": 1797693300,
               "price": 47248.3,
               "confirmed_at": 1797694200
+            },
+            {
+              "t": 1797696300,
+              "price": 47130.4,
+              "confirmed_at": 1797697200
             }
           ],
           "last_body_break": {
@@ -370,9 +368,9 @@
         "report_bias": {
           "direction": "long",
           "local_relation": "opposing_local_break",
-          "local_direction": "long",
-          "local_break_status": "opposed_by_swings",
-          "local_break_age_bars": 3,
+          "local_direction": null,
+          "local_break_status": "mixed_swings",
+          "local_break_age_bars": 4,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
