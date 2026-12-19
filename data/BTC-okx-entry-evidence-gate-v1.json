@@ -1,21 +1,86 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T17:11:54.780658+00:00",
+  "generated_at_utc": "2026-12-19T17:16:50.435121+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "candidates_evaluated": 0,
-  "structural_research": [],
+  "structural_research": [
+    {
+      "direction": "short",
+      "entry_close_utc": 1797700500,
+      "htf": "15m",
+      "poi_kind": "IFVG",
+      "poi_low": 47058.9,
+      "poi_high": 47083.2,
+      "poi_formed": 1797678000,
+      "poi_available_at": 1797700500,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1797700500,
+      "neckline": 47125.0,
+      "qm_head": 1797694200,
+      "episode_id": "short:m15:1797700500",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "net_rr_below_two",
+      "entry": 47058.9,
+      "stop_loss": 47463.13467,
+      "take_profit": 46833.3,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 0.3397398856748727,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 46833.3,
+      "fta_kind": "unswept_liquidity",
+      "fta_zone": null,
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    },
+    {
+      "direction": "short",
+      "entry_close_utc": 1797700500,
+      "htf": "15m",
+      "poi_kind": "IFVG",
+      "poi_low": 47155.0,
+      "poi_high": 47169.2,
+      "poi_formed": 1797685200,
+      "poi_available_at": 1797700500,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1797700500,
+      "neckline": 47125.0,
+      "qm_head": 1797694200,
+      "episode_id": "short:m15:1797700500",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "net_rr_below_two",
+      "entry": 47155.0,
+      "stop_loss": 47463.13467,
+      "take_profit": 46833.3,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 0.6833672558510763,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 46833.3,
+      "fta_kind": "unswept_liquidity",
+      "fta_zone": null,
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    }
+  ],
   "reasons": [
-    "no_same_bar_independently_corroborated_okx_tv_alert"
+    "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1797700200,
-    "matching_tv_events": 0,
+    "latest_m5_close_s": 1797700500,
+    "matching_tv_events": 1,
     "qm_patterns": 7,
-    "direction_matched_qm": 0,
-    "confirmed_qm": 0,
+    "direction_matched_qm": 3,
+    "confirmed_qm": 3,
     "first_retest_matches": 0,
     "directional_break_matches": 0,
     "eligible_poi_zones": 0,
@@ -24,7 +89,7 @@
     "valid_stop": 0,
     "target_matches": 0,
     "net_rr_matches": 0,
-    "m15_candidates": 0
+    "m15_candidates": 2
   },
   "policy": {
     "risk_fraction_cap": 0.01,
@@ -38,10 +103,33 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "short",
+        "shoulder": 47346.1,
+        "neckline": 47125.0,
+        "head": 47448.9,
+        "shoulder_open": 1797685200,
+        "head_open": 1797694200,
+        "shift_close": 1797700500,
+        "status": "setup_observed",
+        "reasons": [
+          "net_rr_below_two"
+        ],
+        "poi_matches": [
+          {
+            "htf": "4h",
+            "direction": "short",
+            "low": 46980.0,
+            "high": 47425.2,
+            "formed": 1797048000,
+            "kind": "IFVG",
+            "available_at": 1797249600
+          }
+        ]
+      }
     ],
-    "shifts": [],
     "session_monitoring": "disabled_weekend"
   },
   "new_paper_entries": 0,
