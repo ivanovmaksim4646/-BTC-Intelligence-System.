@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T08:46:18.091039+00:00",
+  "generated_at_utc": "2026-12-19T08:51:07.416477+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
-  "market_context": "mixed",
+  "market_context": "bullish",
   "timeframes": {
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "mixed",
-      "last_closed_candle_open_s": 1797669600,
-      "last_closed_candle_close_s": 1797669900,
-      "last_close": 47104.5,
+      "structure": "bullish",
+      "last_closed_candle_open_s": 1797669900,
+      "last_closed_candle_close_s": 1797670200,
+      "last_close": 47119.0,
       "confirmed_swing_highs": [
         {
           "t": 1797665700,
@@ -25,12 +25,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1797665400,
-          "price": 47061.5
-        },
-        {
           "t": 1797666300,
           "price": 47038.9
+        },
+        {
+          "t": 1797669300,
+          "price": 47080.8
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -132,36 +132,38 @@
     }
   },
   "htf_structure": "bullish",
-  "ltf_structure": "mixed",
+  "ltf_structure": "bullish",
   "liquidity_context": {
-    "book_timestamp_ms": 1797669977009,
-    "resting_side": "bid_heavier",
-    "resting_imbalance": 0.638709,
+    "book_timestamp_ms": 1797670266309,
+    "resting_side": "ask_heavier",
+    "resting_imbalance": -0.242016,
     "open_interest_change": {
-      "delta_btc": 8.7419,
-      "delta_percent": 0.0271,
-      "oi_btc": 32262.50050000013,
-      "elapsed_seconds": 95.852,
+      "delta_btc": 100.7918,
+      "delta_percent": 0.31241,
+      "oi_btc": 32363.292300000125,
+      "elapsed_seconds": 289.253,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 5.90531478741e-05,
+      "rate_fraction": 6.08575153588e-05,
       "next_funding_time_ms": 1797724800000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 47105.7,
-      "index_price": 47121.9,
-      "premium_bps": -3.437892,
-      "mark_timestamp_ms": 1797669977373,
-      "index_timestamp_ms": 1797669977309,
+      "mark_price": 47086.0,
+      "index_price": 47102.5,
+      "premium_bps": -3.502999,
+      "mark_timestamp_ms": 1797670266658,
+      "index_timestamp_ms": 1797670266114,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": null,
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
-  "observational_divergences": [],
+  "observational_divergences": [
+    "bullish_swing_vs_ask_heavier_resting_book"
+  ],
   "ifvg_context": [
     {
       "tf": "1h",
@@ -275,7 +277,7 @@
       "5m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "range_or_mixed",
+          "swing_state": "long",
           "highs": [
             {
               "t": 1797665700,
@@ -290,14 +292,14 @@
           ],
           "lows": [
             {
-              "t": 1797665400,
-              "price": 47061.5,
-              "confirmed_at": 1797666300
-            },
-            {
               "t": 1797666300,
               "price": 47038.9,
               "confirmed_at": 1797667200
+            },
+            {
+              "t": 1797669300,
+              "price": 47080.8,
+              "confirmed_at": 1797670200
             }
           ],
           "last_body_break": {
@@ -361,9 +363,9 @@
         "report_bias": {
           "direction": "long",
           "local_relation": "aligned_local_break",
-          "local_direction": null,
-          "local_break_status": "mixed_swings",
-          "local_break_age_bars": 18,
+          "local_direction": "long",
+          "local_break_status": "aligned_with_swings",
+          "local_break_age_bars": 19,
           "confirmed_trend": "long"
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
