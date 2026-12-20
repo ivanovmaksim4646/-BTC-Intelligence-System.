@@ -20,7 +20,7 @@ def range_check(b,rows,step,sweep):
     if lo>=hi or b['confirmed_at']>sweep:return 'unconfirmed'
     start=b['first_opposite']
     seq=[x for x in rows if start<=x['t'] and x['t']+step<=sweep]
-    if not seq or [x['t'] for x in seq]!=list(range(start,sweep//step*step,step)):
+    if not seq or [x['t'] for x in seq]!=list(range(start,start + (sweep-start)//step*step,step)):
         return 'missing_history'
     sides=set()
     last=0
@@ -34,7 +34,7 @@ def range_check(b,rows,step,sweep):
     if not {-1,1}<=sides:return 'two_sided_balance_unproven'
     return 'ok'
 
-def nested_h4(box, candidates, rows, step, sweep):
+def nested_range(box, candidates, rows, step, sweep):
     """Only enclosing, balanced ranges already valid before this sweep count."""
     lo, hi = box['low'], box['high']
     for parent in candidates:
@@ -65,7 +65,7 @@ def select(options):
 from weekly30 import Weekly,W
 weekly="--weekly" in sys.argv
 def generate(history,start,end, *, audit_h4=False):
-    h4_before = {}
+    parents_before = {}
     if weekly: wk=Weekly(history)
     frames={k:history[k] for k in ('15m','1h','4h')}
     frames['1d']=[b for b in daily(frames['4h'])]
@@ -124,16 +124,22 @@ def generate(history,start,end, *, audit_h4=False):
                     if reason!='ok':
                         counts[reason]+=1
                         continue
-                    if rt == '4h':
-                        sweep = e['sweep_open']
-                        closed = sweep // size * size
-                        if closed not in h4_before:
-                            prior_rows = prefix(rt, closed, 60*86400//size)
-                            h4_before[closed] = (prior_rows, filtered(prior_rows, size, closed))
-                        prior_rows, candidates = h4_before[closed]
-                        if nested_h4(b, candidates, prior_rows, size, sweep):
-                            counts['nested_h4_suppressed'] += 1
-                            continue
+                    sweep = e['sweep_open']
+                    offset = 345600 if rt == '1w' else 0
+                    closed = (sweep-offset)//size*size + offset
+                    parent_key = (rt, closed)
+                    if parent_key not in parents_before:
+                        if rt == '1w':
+                            prior_rows = wk.rows[:bisect_right(wk.ends, closed)]
+                            candidates = (wk.context(closed) or {}).get('ranges', [])
+                        else:
+                            prior_rows = prefix(rt, closed, 299 if rt == '1h' else 60*86400//size)
+                            candidates = filtered(prior_rows, size, closed)
+                        parents_before[parent_key] = prior_rows, candidates
+                    prior_rows, candidates = parents_before[parent_key]
+                    if nested_range(b, candidates, prior_rows, size, sweep):
+                        counts['nested_' + rt + '_suppressed'] += 1
+                        continue
                     if state=='outside':
                         mh=det.midpoint_history(context[rt],size,b,e['sweep_open'])
                         outside.append((dict(bounds=b,episode=e,midpoint_history=mh),state))

@@ -1,9 +1,8 @@
-name: BTC research 32 H4 parent replay
+name: BTC research 32 multi-timeframe parent replay
 on:
   push:
     branches: ['research/backtest-32-h4-parent-20261220']
-    paths: ['.github/workflows/research32.yml', 'dev30.py', 'tests/test_h4_parent32.py']
-concurrency: research32-h4-annual
+    paths: ['.github/workflows/research32.yml']
 permissions:
   contents: read
 jobs:
@@ -30,7 +29,7 @@ jobs:
           python plans28.py plans28.jsonl
           python dev28.py
           python scan30.py
-      - name: Evaluate H4 filter
+      - name: Evaluate multi-timeframe filter
         run: |
           python dev30.py
           python dev30.py --weekly
@@ -42,8 +41,9 @@ jobs:
           for k in ('13','new29','poi30'):
               assert new[k]==old[k], k
           print('BASELINE',old['range30'])
-          print('H4_PARENT',new['range30'])
-          print('FILTERED',json.load(open('counts30.json')).get('nested_h4_suppressed',0))
+          print('ALL_TF_PARENT',new['range30'])
+          for path in ('counts30.json','countsW.json'):
+              print(path,{k:v for k,v in json.load(open(path)).items() if k.startswith('nested_')})
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -51,4 +51,6 @@ jobs:
           path: |
             out30/
             counts30.json
+            countsW.json
+            devW.json
             dev30.json
