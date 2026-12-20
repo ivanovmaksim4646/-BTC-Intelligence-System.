@@ -1,0 +1,51 @@
+name: BTC research 35 shift and market controlled replay
+on:
+  push:
+    branches: ['research/backtest-35-shift-management-20261220']
+    paths: ['.github/workflows/research35.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate code and fixed annual input
+        run: |
+          python -m py_compile management35.py study35.py
+          python tests/test_h4_parent32.py
+          python test_market34.py
+          python test_management35.py
+          python -u - <<'PY'
+          from src.okx_tda22_replay import verified_history,base
+          import json
+          bars,original=verified_history(base.utc_date(base.START),base.utc_date(base.END))
+          json.dump(bars,open('history26.json','w'))
+          json.dump(original,open('control.json','w'))
+          PY
+      - name: Rebuild paired candidates
+        run: |
+          python rec28.py
+          python plans28.py plans28.jsonl
+          python dev28.py
+          python scan29.py
+          python - <<'PY'
+          import json
+          with open('scan29.jsonl') as f,open('scan30.jsonl','w') as w:
+              for line in f:
+                  p=json.loads(line)
+                  print(json.dumps(dict(base=p,eligible=None,near=None)),file=w)
+          PY
+          python dev34.py
+          python dev34.py --weekly
+      - name: Run three policies and broad market comparison
+        run: python study35.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-research35
+          path: out35/
