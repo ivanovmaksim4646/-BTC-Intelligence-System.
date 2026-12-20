@@ -1,0 +1,53 @@
+name: BTC research 32 H4 parent replay
+on:
+  push:
+    branches: ['research/backtest-32-h4-parent-20261220']
+    paths: ['.github/workflows/research32.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate fixed annual input
+        run: |
+          python tests/test_h4_parent32.py
+          python -u - <<'PY'
+          from src.okx_tda22_replay import verified_history,base
+          import json
+          bars,original=verified_history(base.utc_date(base.START),base.utc_date(base.END))
+          json.dump(bars,open('history26.json','w'))
+          json.dump(original,open('control.json','w'))
+          PY
+      - name: Rebuild paired inputs
+        run: |
+          python rec28.py
+          python plans28.py plans28.jsonl
+          python dev28.py
+          python scan30.py
+      - name: Evaluate H4 filter
+        run: |
+          python dev30.py
+          python dev30.py --weekly
+          python study30.py
+          python - <<'PY'
+          import json
+          old=json.load(open('research/backtest30/summary.json'))
+          new=json.load(open('out30/summary.json'))
+          for k in ('13','new29','poi30'):
+              assert new[k]==old[k], k
+          print('BASELINE',old['range30'])
+          print('H4_PARENT',new['range30'])
+          print('FILTERED',json.load(open('counts30.json')).get('nested_h4_suppressed',0))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-research32
+          path: |
+            out30/
+            counts30.json
+            dev30.json
