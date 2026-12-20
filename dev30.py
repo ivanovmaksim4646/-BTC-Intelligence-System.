@@ -53,7 +53,7 @@ def select(options):
 
 from weekly30 import Weekly,W
 weekly="--weekly" in sys.argv
-def generate(history,start,end):
+def generate(history,start,end, *, audit_h4=False):
     if weekly: wk=Weekly(history)
     frames={k:history[k] for k in ('15m','1h','4h')}
     frames['1d']=[b for b in daily(frames['4h'])]
@@ -118,6 +118,7 @@ def generate(history,start,end):
                     if state in ('reclaimed','held'):
                         mh=det.midpoint_history(context[rt],size,b,e['sweep_open'])
                         group.append((dict(bounds=b,episode=e,midpoint_history=mh),state))
+                if audit_h4 and rt != '4h':continue
                 pool=group or outside
                 status,chosen=select(pool)
                 counts[status]+=1
