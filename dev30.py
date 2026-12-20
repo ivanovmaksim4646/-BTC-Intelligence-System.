@@ -34,6 +34,17 @@ def range_check(b,rows,step,sweep):
     if not {-1,1}<=sides:return 'two_sided_balance_unproven'
     return 'ok'
 
+def nested_h4(box, candidates, rows, step, sweep):
+    """Only enclosing, balanced ranges already valid before this sweep count."""
+    lo, hi = box['low'], box['high']
+    for parent in candidates:
+        left, right = parent['low'], parent['high']
+        if left <= lo and hi <= right and (left < lo or hi < right):
+            if range_check(parent, rows, step, sweep) == 'ok':
+                return True
+    return False
+
+
 def geometry(side,lo,hi,entry,stop,tp,aggressive):
     if not 0<lo<hi or side not in ('long','short'):return None
     long=side=='long'
@@ -54,6 +65,7 @@ def select(options):
 from weekly30 import Weekly,W
 weekly="--weekly" in sys.argv
 def generate(history,start,end, *, audit_h4=False):
+    h4_before = {}
     if weekly: wk=Weekly(history)
     frames={k:history[k] for k in ('15m','1h','4h')}
     frames['1d']=[b for b in daily(frames['4h'])]
@@ -112,6 +124,16 @@ def generate(history,start,end, *, audit_h4=False):
                     if reason!='ok':
                         counts[reason]+=1
                         continue
+                    if rt == '4h':
+                        sweep = e['sweep_open']
+                        closed = sweep // size * size
+                        if closed not in h4_before:
+                            prior_rows = prefix(rt, closed, 60*86400//size)
+                            h4_before[closed] = (prior_rows, filtered(prior_rows, size, closed))
+                        prior_rows, candidates = h4_before[closed]
+                        if nested_h4(b, candidates, prior_rows, size, sweep):
+                            counts['nested_h4_suppressed'] += 1
+                            continue
                     if state=='outside':
                         mh=det.midpoint_history(context[rt],size,b,e['sweep_open'])
                         outside.append((dict(bounds=b,episode=e,midpoint_history=mh),state))
