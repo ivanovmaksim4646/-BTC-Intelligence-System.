@@ -2,7 +2,8 @@ name: BTC research 32 H4 parent replay
 on:
   push:
     branches: ['research/backtest-32-h4-parent-20261220']
-    paths: ['.github/workflows/research32.yml']
+    paths: ['.github/workflows/research32.yml', 'dev30.py', 'tests/test_h4_parent32.py']
+concurrency: research32-h4-annual
 permissions:
   contents: read
 jobs:
