@@ -1,17 +1,126 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-20T02:11:34.459483+00:00",
+  "generated_at_utc": "2026-12-20T02:16:18.709640+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "candidates_evaluated": 0,
-  "structural_research": [],
+  "structural_research": [
+    {
+      "direction": "short",
+      "entry_close_utc": 1797732900,
+      "htf": "15m",
+      "poi_kind": "IFVG",
+      "poi_low": 46822.0,
+      "poi_high": 46843.7,
+      "poi_formed": 1797706800,
+      "poi_available_at": 1797732900,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1797732900,
+      "neckline": 46813.5,
+      "qm_head": 1797720300,
+      "episode_id": "short:m15:1797732900",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "net_rr_below_two",
+      "entry": 46822.0,
+      "stop_loss": 47254.77218,
+      "take_profit": 46555.0,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 0.40425428504220307,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 46773.0,
+      "fta_kind": "opposing_FVG",
+      "fta_zone": {
+        "low": 46216.1,
+        "high": 46773.0,
+        "kind": "FVG"
+      },
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    },
+    {
+      "direction": "short",
+      "entry_close_utc": 1797732900,
+      "htf": "15m",
+      "poi_kind": "OB",
+      "poi_low": 46886.5,
+      "poi_high": 47040.0,
+      "poi_formed": 1797731100,
+      "poi_available_at": 1797732900,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1797732900,
+      "neckline": 46813.5,
+      "qm_head": 1797720300,
+      "episode_id": "short:m15:1797732900",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "net_rr_below_two",
+      "entry": 46886.5,
+      "stop_loss": 47254.77218,
+      "take_profit": 46555.0,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 0.6127005377664404,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 46773.0,
+      "fta_kind": "opposing_FVG",
+      "fta_zone": {
+        "low": 46216.1,
+        "high": 46773.0,
+        "kind": "FVG"
+      },
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    },
+    {
+      "direction": "short",
+      "entry_close_utc": 1797732900,
+      "htf": "4h",
+      "poi_kind": "IFVG",
+      "poi_low": 46980.0,
+      "poi_high": 47425.2,
+      "poi_formed": 1797048000,
+      "poi_available_at": 1797249600,
+      "model": "MTF_POI_QM_M15",
+      "entry_mode": "pending_limit_at_confirmed_shift",
+      "shift_close_utc": 1797732900,
+      "neckline": 46813.5,
+      "qm_head": 1797720300,
+      "episode_id": "short:m15:1797732900",
+      "fvg_optional": true,
+      "venue_candle_close_verified": true,
+      "status": "withheld",
+      "reason": "net_rr_below_two",
+      "entry": 46980.0,
+      "stop_loss": 47439.42756,
+      "take_profit": 46555.0,
+      "target_kind": "unswept_liquidity",
+      "rr_net_estimate": 0.6839838175035836,
+      "cost_bps": 14,
+      "trade_signal": null,
+      "fta": 46773.0,
+      "fta_kind": "opposing_FVG",
+      "fta_zone": {
+        "low": 46216.1,
+        "high": 46773.0,
+        "kind": "FVG"
+      },
+      "management": "fta_or_ltf_shift_be_v1",
+      "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified"
+    }
+  ],
   "reasons": [
     "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1797732600,
+    "latest_m5_close_s": 1797732900,
     "matching_tv_events": 1,
     "qm_patterns": 5,
     "direction_matched_qm": 3,
@@ -24,7 +133,7 @@
     "valid_stop": 0,
     "target_matches": 0,
     "net_rr_matches": 0,
-    "m15_candidates": 0
+    "m15_candidates": 3
   },
   "policy": {
     "risk_fraction_cap": 0.01,
@@ -38,10 +147,33 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "short",
+        "shoulder": 47092.6,
+        "neckline": 46813.5,
+        "head": 47240.6,
+        "shoulder_open": 1797707700,
+        "head_open": 1797720300,
+        "shift_close": 1797732900,
+        "status": "setup_observed",
+        "reasons": [
+          "net_rr_below_two"
+        ],
+        "poi_matches": [
+          {
+            "htf": "4h",
+            "direction": "short",
+            "low": 46980.0,
+            "high": 47425.2,
+            "formed": 1797048000,
+            "kind": "IFVG",
+            "available_at": 1797249600
+          }
+        ]
+      }
     ],
-    "shifts": [],
     "session_monitoring": "disabled_weekend"
   },
   "new_paper_entries": 0,
