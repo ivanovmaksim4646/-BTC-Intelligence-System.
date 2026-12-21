@@ -1,0 +1,51 @@
+name: BTC 37 fixed stop paired research
+on:
+  push:
+    branches: ['research/backtest-37-paired-20261221']
+    paths: ['.github/workflows/research37.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: research-btc-37
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Portfolio and range regressions
+        run: |
+          python test_study36.py
+          python tests/test_h4_parent32.py
+          python test_study37.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50796313731
+          name: btc-research36
+          path: prior
+      - name: Verify archived proposal files and annual candles
+        run: |
+          for f in scan30.jsonl sources36.jsonl dev28.json dev30.json devW.json; do test -s "prior/$f"; done
+          python - <<'PY'
+          from src.okx_tda22_replay import verified_history,base
+          import json
+          bars,original=verified_history(base.utc_date(base.START),base.utc_date(base.END))
+          with open('history26.json','x') as f: json.dump(bars,f)
+          with open('control.json','x') as f: json.dump(original,f)
+          PY
+      - name: Rebuild original KEY selection before comparison
+        run: |
+          python rec28.py
+          python plans28.py plans28.jsonl
+      - name: Check 35C parity then compare isolated and paired variants
+        run: python study37.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-research37
+          path: out37/
+          if-no-files-found: error
