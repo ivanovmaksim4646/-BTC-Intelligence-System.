@@ -1,0 +1,43 @@
+name: BTC research 36 combined annual
+on:
+  push:
+    branches: ['research/backtest-36-combined-20261220']
+    paths: ['.github/workflows/research36.yml']
+permissions:
+  contents: read
+concurrency:
+  group: btc-research36-annual
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run 18 checks, synthetic smoke and one verified 365-day portfolio
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: bash run36.sh --annual
+      - name: Report annual results only
+        run: |
+          echo '### BTC 36 annual OKX BTC-USDT-SWAP' >> "$GITHUB_STEP_SUMMARY"
+          cat out36/summary.json
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          cat out36/summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-research36
+          if-no-files-found: error
+          path: |
+            out36/
+            sources36.jsonl
+            scan30.jsonl
+            dev28.json
+            dev30.json
+            devW.json
+            counts30.json
+            countsW.json
