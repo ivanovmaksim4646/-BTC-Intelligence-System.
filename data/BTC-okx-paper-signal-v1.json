@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-21T21:56:28.271655+00:00",
+  "generated_at_utc": "2026-12-21T22:01:32.996553+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "no_aligned_direction"
+    "incomplete_or_conflicting_evidence"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -18,13 +18,15 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [],
+    "conflicts": [
+      "spot_futures_disagree_5m"
+    ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797890100,
+      "latest_m5_close_s": 1797890400,
       "matching_tv_events": 0,
       "qm_patterns": 10,
       "direction_matched_qm": 0,
@@ -37,14 +39,66 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 1
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 44680.0,
+          "neckline": 44876.2,
+          "head": 44423.0,
+          "shoulder_open": 1797879600,
+          "head_open": 1797884100,
+          "shift_close": 1797890400,
+          "status": "setup_observed",
+          "reasons": [
+            "fvg_full_fill",
+            "shift_inside_fta"
+          ],
+          "poi_rejections": [
+            {
+              "htf": "4h",
+              "direction": "long",
+              "low": 44276.0,
+              "high": 44901.6,
+              "formed": 1797480000,
+              "kind": "FVG",
+              "available_at": 1797494400,
+              "fvg_depth": {
+                "valid": false,
+                "reason": "fvg_full_fill",
+                "full_fill_bar": 1797588000,
+                "full_fill_extreme": 44165.4
+              }
+            }
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 44342.4,
+              "high": 44645.2,
+              "formed": 1797606000,
+              "kind": "FVG",
+              "available_at": 1797609600,
+              "fvg_depth": {
+                "valid": true,
+                "reason": "fvg_deeper_test",
+                "test_number": 2,
+                "current_extreme": 44423.0,
+                "previous_deepest": 44639.0,
+                "current_depth_pct": 73.38177014531053,
+                "previous_depth_pct": 2.047556142667496,
+                "test_start": 1797884700,
+                "test_end": 1797885000
+              }
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
