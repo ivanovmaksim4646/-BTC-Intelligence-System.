@@ -1,0 +1,66 @@
+name: BTC 38 frozen module journals
+on:
+  push:
+    branches: ['research/modules-38-20261221']
+    paths: ['.github/workflows/modules38.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: research-btc-modules-38
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run 23 inherited checks
+        run: |
+          python test_study36.py
+          python tests/test_h4_parent32.py
+          python test_study37.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50800832110
+          name: btc-research37
+          path: archive37
+      - name: Reconcile 19 archived journals and remove historical outcomes
+        run: |
+          python -m zipfile -c frozen37.zip archive37/*.json
+          python modules38.py parity frozen37.zip
+          rm frozen37.zip
+          mv archive37 "$RUNNER_TEMP/archive37"
+      - name: Verify disjoint OKX history 2022-10-01 through 2023-09-30 UTC
+        run: python modules38.py prepare
+      - name: Generate original key and context candidates
+        run: |
+          python modules38.py rec28
+          python modules38.py plans28 plans28.jsonl
+          python modules38.py sources36
+      - name: Generate structural candidates
+        run: python modules38.py scan30
+      - name: Generate deviation candidates
+        run: |
+          python modules38.py dev28
+          python modules38.py dev30
+          python modules38.py dev30 --weekly
+      - name: Replay 19 separate portfolios and audit identical terms
+        run: python modules38.py finish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-modules38
+          path: |
+            out38/
+            counts30.json
+            countsW.json
+            dev28.json
+            dev30.json
+            devW.json
+            sources36.jsonl
+            scan30.jsonl
+            plans28.jsonl
+          if-no-files-found: error

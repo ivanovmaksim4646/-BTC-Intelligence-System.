@@ -344,3 +344,6 @@ Base 1c8e368357cb6afd43735f2ccd5157506b65a657 (#32). No production files or work
 
 ## 2026-12-21 | Offline #37 overlap audit
 Run 50800832110 succeeded, artifact 17437889534. Core +28.57401%, 31 closed, 48.39% WR. No tested addition increased net return. Same sample, no independent validation. Run python audit_modules37.py btc-research37.zip on original archive. Core + 18 solo journals only, excluding paired portfolios. 511 order records, 333 distinct venue/time/side/entry/stop/target plans in 317 windows. 96 windows contain only repeated identical terms, 15 have alternatives. Counts include cancellations. No pooling of PnL, no live integration.
+
+## 2026-12-21 | Frozen module check #38
+Base 7fcff9f. Reconcile archived #37 accounting (not a replay) then evaluate core37 and the 18 solo labels independently on 2022-10-01 inclusive to 2023-10-01 exclusive UTC. No performance-based selection, no cross-module ranking or capital pooling. Each keeps its own fixed stops, FTA cancellation and #37 admission, 14bps costs, no funding/OF. Only the time range changes. Unknown sources quarantined. Older windows may have been used in other research, so this is not prospective validation. Local 23 inherited checks, 511 journal records and synthetic integration verified. Annual workflow pending. No changes to main, Telegram or orders.
