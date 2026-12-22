@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-22T14:30:32.762827Z",
+  "collected_at_utc": "2026-12-22T14:35:46.325459Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -924,7 +924,12 @@
       "status": "ok"
     },
     "M5": {
-      "events": [],
+      "events": [
+        {
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 45220.6
+        }
+      ],
       "fvg": [
         {
           "formed_at": 1797927300,
@@ -945,34 +950,17 @@
           "low": 45017.1
         },
         {
-          "formed_at": 1797943200,
-          "high": 45412.2,
-          "kind": "bearish_fvg",
-          "low": 45340.4
-        },
-        {
           "formed_at": 1797948300,
           "high": 45256.5,
           "kind": "bullish_fvg",
           "low": 45104.6
         }
       ],
-      "last_close": 45226.9,
-      "last_high": 45316.2,
-      "last_low": 45220.6,
-      "latest_closed_utc": "2026-12-22T14:25:00Z",
+      "last_close": 45382.5,
+      "last_high": 45450.0,
+      "last_low": 45210.2,
+      "latest_closed_utc": "2026-12-22T14:30:00Z",
       "qm": [
-        {
-          "broken_level": 44850.0,
-          "direction": "long",
-          "head_extreme": 44705.4,
-          "head_time": 1797878400,
-          "left_shoulder": 44737.3,
-          "model": "QM",
-          "retest_confirmation": "not_evaluated",
-          "status": "structure_candidate_only",
-          "structural_extreme_time": 1797879000
-        },
         {
           "broken_level": 44692.9,
           "direction": "short",
@@ -1071,6 +1059,17 @@
           "retest_confirmation": "not_evaluated",
           "status": "structure_candidate_only",
           "structural_extreme_time": 1797947700
+        },
+        {
+          "broken_level": 45230.0,
+          "direction": "long",
+          "head_extreme": 45025.0,
+          "head_time": 1797947700,
+          "left_shoulder": 45090.0,
+          "model": "QM",
+          "retest_confirmation": "not_evaluated",
+          "status": "structure_candidate_only",
+          "structural_extreme_time": 1797948900
         }
       ],
       "status": "ok"
