@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-22T02:27:48.107473+00:00",
+  "generated_at_utc": "2026-12-22T02:32:22.440589+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -21,14 +21,14 @@
     "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_same_bar_independently_corroborated_okx_tv_alert"
+      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797906300,
-      "matching_tv_events": 0,
+      "latest_m5_close_s": 1797906600,
+      "matching_tv_events": 1,
       "qm_patterns": 10,
-      "direction_matched_qm": 0,
-      "confirmed_qm": 0,
+      "direction_matched_qm": 6,
+      "confirmed_qm": 6,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -41,10 +41,55 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 44829.4,
+          "neckline": 45150.0,
+          "head": 44786.2,
+          "shoulder_open": 1797895800,
+          "head_open": 1797903000,
+          "shift_close": 1797906600,
+          "status": "shift_observed",
+          "reasons": [
+            "fvg_full_fill",
+            "no_active_pre_head_mtf_poi"
+          ],
+          "poi_rejections": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 44818.2,
+              "high": 44882.0,
+              "formed": 1797890400,
+              "kind": "FVG",
+              "available_at": 1797894000,
+              "fvg_depth": {
+                "valid": false,
+                "reason": "fvg_full_fill",
+                "full_fill_bar": 1797901200,
+                "full_fill_extreme": 44803.3
+              }
+            },
+            {
+              "htf": "4h",
+              "direction": "long",
+              "low": 44276.0,
+              "high": 44901.6,
+              "formed": 1797480000,
+              "kind": "FVG",
+              "available_at": 1797494400,
+              "fvg_depth": {
+                "valid": false,
+                "reason": "fvg_full_fill",
+                "full_fill_bar": 1797588000,
+                "full_fill_extreme": 44165.4
+              }
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
