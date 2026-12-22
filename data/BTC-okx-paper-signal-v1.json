@@ -1,16 +1,54 @@
 {
-  "generated_at_utc": "2026-12-22T05:57:30.112060+00:00",
+  "generated_at_utc": "2026-12-22T06:02:03.901788+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
-  "decision": "NO_TRADE",
-  "paper_signal": null,
+  "decision": "SHORT",
+  "paper_signal": {
+    "direction": "short",
+    "entry_close_utc": 1797919200,
+    "htf": "1h",
+    "poi_kind": "OB",
+    "poi_low": 45734.4,
+    "poi_high": 46111.0,
+    "poi_formed": 1797814800,
+    "poi_available_at": 1797822000,
+    "model": "MTF_POI_QM_M15",
+    "entry_mode": "pending_limit_at_confirmed_shift",
+    "shift_close_utc": 1797919200,
+    "neckline": 44786.2,
+    "qm_head": 1797912000,
+    "episode_id": "short:m15:1797919200",
+    "fvg_optional": true,
+    "venue_candle_close_verified": true,
+    "status": "paper_candidate",
+    "reason": "net_rr_pass",
+    "entry": 45734.4,
+    "stop_loss": 46188.75247,
+    "take_profit": 44423.0,
+    "target_kind": "unswept_liquidity",
+    "rr_net_estimate": 2.4062855897991526,
+    "cost_bps": 14,
+    "trade_signal": null,
+    "fta": 44645.2,
+    "fta_kind": "opposing_FVG",
+    "fta_zone": {
+      "low": 44342.4,
+      "high": 44645.2,
+      "kind": "FVG"
+    },
+    "management": "fta_or_ltf_shift_be_v1",
+    "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified",
+    "paper_only": true,
+    "risk_fraction_cap": 0.01,
+    "leverage_cap": 5
+  },
   "execution_enabled": false,
-  "reasons": [
-    "incomplete_or_conflicting_evidence"
-  ],
+  "reasons": [],
   "warnings": [
     "liquidation_heatmap_unavailable",
-    "advisory_missing_macro"
+    "advisory_missing_macro",
+    "structural_context_conflict_spot_futures_disagree_5m",
+    "structural_context_conflict_spot_futures_disagree_15m"
   ],
   "context_diagnostics": {
     "advisory_missing": [
@@ -19,18 +57,19 @@
     ],
     "core_missing": [],
     "conflicts": [
-      "spot_futures_disagree_5m"
+      "spot_futures_disagree_5m",
+      "spot_futures_disagree_15m"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
+      "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797918900,
-      "matching_tv_events": 1,
+      "latest_m5_close_s": 1797919200,
+      "matching_tv_events": 0,
       "qm_patterns": 10,
-      "direction_matched_qm": 5,
-      "confirmed_qm": 5,
+      "direction_matched_qm": 0,
+      "confirmed_qm": 0,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -39,14 +78,62 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 7
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "short",
+          "shoulder": 45150.0,
+          "neckline": 44786.2,
+          "head": 45888.8,
+          "shoulder_open": 1797899400,
+          "head_open": 1797912000,
+          "shift_close": 1797919200,
+          "status": "pending_limit_candidate",
+          "reasons": [],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "short",
+              "low": 45859.4,
+              "high": 46174.9,
+              "formed": 1797642000,
+              "kind": "IFVG",
+              "available_at": 1797822000
+            },
+            {
+              "htf": "1h",
+              "direction": "short",
+              "kind": "OB",
+              "low": 45734.4,
+              "high": 46111.0,
+              "formed": 1797814800,
+              "available_at": 1797822000
+            },
+            {
+              "htf": "1h",
+              "direction": "short",
+              "kind": "OB",
+              "low": 45794.0,
+              "high": 46078.6,
+              "formed": 1797836400,
+              "available_at": 1797843600
+            },
+            {
+              "htf": "4h",
+              "direction": "short",
+              "kind": "OB",
+              "low": 45300.0,
+              "high": 46078.6,
+              "formed": 1797825600,
+              "available_at": 1797854400
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
