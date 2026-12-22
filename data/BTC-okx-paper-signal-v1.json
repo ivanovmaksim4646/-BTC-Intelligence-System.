@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-22T15:42:26.346486+00:00",
+  "generated_at_utc": "2026-12-22T15:47:20.514792+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -19,18 +19,19 @@
     ],
     "core_missing": [],
     "conflicts": [
+      "spot_futures_disagree_5m",
       "spot_futures_disagree_4h"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
+      "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797954000,
-      "matching_tv_events": 1,
+      "latest_m5_close_s": 1797954300,
+      "matching_tv_events": 0,
       "qm_patterns": 9,
-      "direction_matched_qm": 4,
-      "confirmed_qm": 4,
+      "direction_matched_qm": 0,
+      "confirmed_qm": 0,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -39,14 +40,57 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 5
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 45213.7,
+          "neckline": 45538.0,
+          "head": 45023.0,
+          "shoulder_open": 1797939900,
+          "head_open": 1797947100,
+          "shift_close": 1797954300,
+          "status": "setup_observed",
+          "reasons": [
+            "net_rr_below_two"
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 44970.0,
+              "high": 45263.8,
+              "formed": 1797930000,
+              "kind": "FVG",
+              "available_at": 1797933600,
+              "fvg_depth": {
+                "valid": true,
+                "reason": "fvg_deeper_test",
+                "test_number": 2,
+                "current_extreme": 45023.0,
+                "previous_deepest": 45213.7,
+                "current_depth_pct": 81.96051735874762,
+                "previous_depth_pct": 17.052416609940547,
+                "test_start": 1797943500,
+                "test_end": 1797948000
+              }
+            },
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 44989.1,
+              "high": 45555.2,
+              "formed": 1797919200,
+              "kind": "IFVG",
+              "available_at": 1797937200
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
