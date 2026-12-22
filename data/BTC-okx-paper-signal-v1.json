@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-22T23:32:47.268114+00:00",
+  "generated_at_utc": "2026-12-22T23:38:17.349929+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "no_aligned_direction"
+    "incomplete_or_conflicting_evidence"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -18,17 +18,19 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [],
+    "conflicts": [
+      "spot_futures_disagree_5m"
+    ],
     "watch_candidates": [],
     "entry_gate_reasons": [
-      "no_same_bar_independently_corroborated_okx_tv_alert"
+      "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1797982200,
-      "matching_tv_events": 0,
+      "latest_m5_close_s": 1797982500,
+      "matching_tv_events": 1,
       "qm_patterns": 9,
-      "direction_matched_qm": 0,
-      "confirmed_qm": 0,
+      "direction_matched_qm": 5,
+      "confirmed_qm": 5,
       "first_retest_matches": 0,
       "directional_break_matches": 0,
       "eligible_poi_zones": 0,
@@ -41,40 +43,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "long",
-          "shoulder": 45213.7,
-          "neckline": 45538.0,
-          "head": 44928.0,
-          "shoulder_open": 1797939900,
-          "head_open": 1797960600,
-          "shift_close": 1797971400,
-          "status": "shift_observed",
-          "reasons": [
-            "fvg_full_fill",
-            "no_active_pre_head_mtf_poi"
-          ],
-          "poi_rejections": [
-            {
-              "htf": "1h",
-              "direction": "long",
-              "low": 44970.0,
-              "high": 45263.8,
-              "formed": 1797930000,
-              "kind": "FVG",
-              "available_at": 1797933600,
-              "fvg_depth": {
-                "valid": false,
-                "reason": "fvg_full_fill",
-                "full_fill_bar": 1797960300,
-                "full_fill_extreme": 44930.0
-              }
-            }
-          ]
-        }
+      "reasons": [
+        "no_recent_m15_shift"
       ],
+      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
