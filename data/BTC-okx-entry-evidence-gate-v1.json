@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-24T18:28:40.071410+00:00",
+  "generated_at_utc": "2026-12-24T18:32:21.443554+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
@@ -8,14 +8,14 @@
   "candidates_evaluated": 0,
   "structural_research": [],
   "reasons": [
-    "no_full_chronological_poi_qm_retest_and_preconfirmed_target"
+    "no_same_bar_independently_corroborated_okx_tv_alert"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1798136700,
-    "matching_tv_events": 1,
+    "latest_m5_close_s": 1798137000,
+    "matching_tv_events": 0,
     "qm_patterns": 7,
-    "direction_matched_qm": 3,
-    "confirmed_qm": 3,
+    "direction_matched_qm": 0,
+    "confirmed_qm": 0,
     "first_retest_matches": 0,
     "directional_break_matches": 0,
     "eligible_poi_zones": 0,
@@ -38,10 +38,40 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "short",
+        "shoulder": 49899.0,
+        "neckline": 49050.0,
+        "head": 49970.0,
+        "shoulder_open": 1798124400,
+        "head_open": 1798128900,
+        "shift_close": 1798137000,
+        "status": "shift_observed",
+        "reasons": [
+          "fvg_full_fill",
+          "no_active_pre_head_mtf_poi"
+        ],
+        "poi_rejections": [
+          {
+            "htf": "4h",
+            "direction": "short",
+            "low": 48949.1,
+            "high": 50712.0,
+            "formed": 1796414400,
+            "kind": "FVG",
+            "available_at": 1796428800,
+            "fvg_depth": {
+              "valid": false,
+              "reason": "fvg_full_fill",
+              "full_fill_bar": 1796817600,
+              "full_fill_extreme": 50897.7
+            }
+          }
+        ]
+      }
     ],
-    "shifts": [],
     "session_monitoring": "enabled_weekday"
   },
   "new_paper_entries": 0,
