@@ -1,0 +1,35 @@
+name: BTC research 39 adaptive review
+on:
+  push:
+    branches: ['research/backtest-39-adaptive-review-20261226']
+    paths: ['.github/workflows/research39-adaptive.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check isolated review
+        run: python -m unittest test_replan39 test_study37 test_paper_modules38
+      - name: Reuse frozen independent proposals and outcomes
+        uses: actions/download-artifact@v4
+        with:
+          name: btc-modules38
+          run-id: 50803286196
+          github-token: ${{ github.token }}
+          path: archive38
+      - name: Independently verify historical data against archive hashes
+        run: python modules38.py prepare
+      - name: Replay adaptive pending reviews
+        run: |
+          python replan39.py --history history26.json --manifest archive38/out38/manifest.json --proposals archive38 --archive archive38/out38/core37.json --output results39-independent
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-research39-independent
+          path: |
+            results39-independent/
+            out38/manifest.json
