@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-26T18:13:07.071209+00:00",
+  "generated_at_utc": "2026-12-26T18:16:37.999004+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -19,6 +19,7 @@
     ],
     "core_missing": [],
     "conflicts": [
+      "spot_futures_disagree_5m",
       "spot_futures_disagree_4h"
     ],
     "watch_candidates": [],
@@ -26,7 +27,7 @@
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798308600,
+      "latest_m5_close_s": 1798308900,
       "matching_tv_events": 0,
       "qm_patterns": 8,
       "direction_matched_qm": 0,
@@ -39,14 +40,46 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 3
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 49278.1,
+          "neckline": 49442.8,
+          "head": 49238.9,
+          "shoulder_open": 1798297200,
+          "head_open": 1798301700,
+          "shift_close": 1798308900,
+          "status": "setup_observed",
+          "reasons": [
+            "net_rr_below_two"
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 48704.6,
+              "high": 49402.5,
+              "formed": 1798138800,
+              "kind": "IFVG",
+              "available_at": 1798164000
+            },
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 49094.4,
+              "high": 49421.4,
+              "formed": 1798257600,
+              "kind": "IFVG",
+              "available_at": 1798293600
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "disabled_weekend"
     }
   }
