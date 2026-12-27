@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-27T02:16:26.726502+00:00",
+  "generated_at_utc": "2026-12-27T02:21:21.706353+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -10,9 +10,9 @@
       "timeframe": "5m",
       "status": "observed",
       "structure": "bullish",
-      "last_closed_candle_open_s": 1798337400,
-      "last_closed_candle_close_s": 1798337700,
-      "last_close": 49222.4,
+      "last_closed_candle_open_s": 1798337700,
+      "last_closed_candle_close_s": 1798338000,
+      "last_close": 49133.1,
       "confirmed_swing_highs": [
         {
           "t": 1798334400,
@@ -34,7 +34,18 @@
         }
       ],
       "swing_confirmation_delay_bars": 2,
-      "fresh_bos_or_choch": null,
+      "fresh_bos_or_choch": {
+        "kind": "bearish_shift_candidate",
+        "break_level": 49215.9,
+        "broken_swing_utc": "2026-12-27T01:55:00Z",
+        "confirmation": "closed_candle_below_confirmed_swing_low",
+        "previous_structure": "higher_highs_higher_lows",
+        "not_bos": true,
+        "source": "OKX BTC-USDT-SWAP",
+        "timeframe": "5m",
+        "event_close_s": 1798338000,
+        "classification": "algorithmic_closed_candle_structure_candidate_not_entry"
+      },
       "note": "HH/HL or LH/LL is descriptive; any fresh break is an algorithmic candidate, not an entry."
     },
     "15m": {
@@ -134,27 +145,27 @@
   "htf_structure": "mixed",
   "ltf_structure": "bullish",
   "liquidity_context": {
-    "book_timestamp_ms": 1798337785857,
-    "resting_side": "balanced",
-    "resting_imbalance": 0.104894,
+    "book_timestamp_ms": 1798338080456,
+    "resting_side": "ask_heavier",
+    "resting_imbalance": -0.82866,
     "open_interest_change": {
-      "delta_btc": -0.5276,
-      "delta_percent": -0.00153,
-      "oi_btc": 34394.85420000013,
-      "elapsed_seconds": 321.968,
+      "delta_btc": 18.9509,
+      "delta_percent": 0.0551,
+      "oi_btc": 34413.80510000013,
+      "elapsed_seconds": 294.453,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 3.39468623121e-05,
+      "rate_fraction": 3.37840947162e-05,
       "next_funding_time_ms": 1798387200000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 49259.9,
-      "index_price": 49285.8,
-      "premium_bps": -5.255063,
-      "mark_timestamp_ms": 1798337786120,
-      "index_timestamp_ms": 1798337785025,
+      "mark_price": 49157.3,
+      "index_price": 49185.1,
+      "premium_bps": -5.652118,
+      "mark_timestamp_ms": 1798338080849,
+      "index_timestamp_ms": 1798338080233,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
     "wall_persistence": {
@@ -168,7 +179,9 @@
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
-  "observational_divergences": [],
+  "observational_divergences": [
+    "bullish_swing_vs_ask_heavier_resting_book"
+  ],
   "ifvg_context": [
     {
       "tf": "1h",
@@ -308,10 +321,10 @@
             }
           ],
           "last_body_break": {
-            "direction": "long",
-            "level": 49337.6,
-            "pivot_t": 1798334400,
-            "close_t": 1798337100
+            "direction": "short",
+            "level": 49215.9,
+            "pivot_t": 1798336500,
+            "close_t": 1798338000
           }
         },
         "wider_proxy": {
@@ -367,10 +380,10 @@
         },
         "report_bias": {
           "direction": "long",
-          "local_relation": "aligned_local_break",
+          "local_relation": "opposing_local_break",
           "local_direction": "long",
-          "local_break_status": "aligned_with_swings",
-          "local_break_age_bars": 2,
+          "local_break_status": "opposed_by_swings",
+          "local_break_age_bars": 0,
           "confirmed_trend": null
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
