@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-27T00:11:25.960778+00:00",
+  "generated_at_utc": "2026-12-27T00:16:37.192419+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -19,14 +19,14 @@
     ],
     "core_missing": [],
     "conflicts": [
-      "spot_futures_disagree_5m"
+      "spot_futures_disagree_4h"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798330200,
+      "latest_m5_close_s": 1798330500,
       "matching_tv_events": 0,
       "qm_patterns": 5,
       "direction_matched_qm": 0,
@@ -39,7 +39,7 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 0
+      "m15_candidates": 6
     },
     "m15_structural_gate": {
       "status": "observed",
@@ -113,6 +113,71 @@
               "high": 50283.3,
               "formed": 1798228800,
               "available_at": 1798257600
+            }
+          ]
+        },
+        {
+          "direction": "long",
+          "shoulder": 49100.1,
+          "neckline": 49430.8,
+          "head": 48888.0,
+          "shoulder_open": 1798320600,
+          "head_open": 1798323300,
+          "shift_close": 1798330500,
+          "status": "setup_observed",
+          "reasons": [
+            "fvg_repeat_test_not_deeper",
+            "net_rr_below_two"
+          ],
+          "poi_rejections": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 48592.8,
+              "high": 48985.9,
+              "formed": 1798153200,
+              "kind": "FVG",
+              "available_at": 1798156800,
+              "fvg_depth": {
+                "valid": false,
+                "reason": "fvg_repeat_test_not_deeper",
+                "test_number": 5,
+                "current_extreme": 48888.0,
+                "previous_deepest": 48610.8,
+                "current_depth_pct": 24.90460442635508,
+                "previous_depth_pct": 95.4210124650216,
+                "test_start": 1798323900,
+                "test_end": 1798324200
+              }
+            }
+          ],
+          "poi_matches": [
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 48704.6,
+              "high": 49402.5,
+              "formed": 1798138800,
+              "kind": "IFVG",
+              "available_at": 1798164000
+            },
+            {
+              "htf": "1h",
+              "direction": "long",
+              "low": 49094.4,
+              "high": 49421.4,
+              "formed": 1798257600,
+              "kind": "IFVG",
+              "available_at": 1798293600
+            },
+            {
+              "htf": "1h",
+              "direction": "long",
+              "kind": "OB",
+              "low": 48737.9,
+              "high": 49169.4,
+              "formed": 1798275600,
+              "available_at": 1798282800
             }
           ]
         }
