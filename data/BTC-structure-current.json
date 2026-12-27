@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-27T12:45:30.088823Z",
+  "collected_at_utc": "2026-12-27T12:50:33.366201Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -953,7 +953,12 @@
       "status": "ok"
     },
     "M5": {
-      "events": [],
+      "events": [
+        {
+          "kind": "sweep_high_reclaim_inside",
+          "reference_high": 49800.0
+        }
+      ],
       "fvg": [
         {
           "formed_at": 1798353300,
@@ -998,22 +1003,11 @@
           "low": 49729.7
         }
       ],
-      "last_close": 49800.0,
-      "last_high": 49800.0,
-      "last_low": 49754.2,
-      "latest_closed_utc": "2026-12-27T12:40:00Z",
+      "last_close": 49791.2,
+      "last_high": 49804.6,
+      "last_low": 49779.4,
+      "latest_closed_utc": "2026-12-27T12:45:00Z",
       "qm": [
-        {
-          "broken_level": 49839.3,
-          "direction": "short",
-          "head_extreme": 50007.2,
-          "head_time": 1798246200,
-          "left_shoulder": 49921.5,
-          "model": "QM",
-          "retest_confirmation": "not_evaluated",
-          "status": "structure_candidate_only",
-          "structural_extreme_time": 1798247100
-        },
         {
           "broken_level": 50007.2,
           "direction": "long",
@@ -1112,6 +1106,17 @@
           "retest_confirmation": "not_evaluated",
           "status": "structure_candidate_only",
           "structural_extreme_time": 1798367400
+        },
+        {
+          "broken_level": 49689.3,
+          "direction": "short",
+          "head_extreme": 50162.3,
+          "head_time": 1798372200,
+          "left_shoulder": 49866.5,
+          "model": "QM",
+          "retest_confirmation": "not_evaluated",
+          "status": "structure_candidate_only",
+          "structural_extreme_time": 1798374600
         }
       ],
       "status": "ok"
