@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-28T16:32:23.014856+00:00",
+  "generated_at_utc": "2026-12-28T16:37:22.646393+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "incomplete_or_conflicting_evidence"
+    "no_aligned_direction"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -18,16 +18,13 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [
-      "spot_futures_disagree_5m",
-      "spot_futures_disagree_4h"
-    ],
+    "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798475400,
+      "latest_m5_close_s": 1798475700,
       "matching_tv_events": 0,
       "qm_patterns": 9,
       "direction_matched_qm": 0,
@@ -44,40 +41,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "long",
-          "shoulder": 48120.0,
-          "neckline": 48440.0,
-          "head": 48060.8,
-          "shoulder_open": 1798453800,
-          "head_open": 1798458300,
-          "shift_close": 1798464600,
-          "status": "shift_observed",
-          "reasons": [
-            "fvg_full_fill",
-            "no_active_pre_head_mtf_poi"
-          ],
-          "poi_rejections": [
-            {
-              "htf": "4h",
-              "direction": "long",
-              "low": 47975.7,
-              "high": 48140.1,
-              "formed": 1798113600,
-              "kind": "FVG",
-              "available_at": 1798128000,
-              "fvg_depth": {
-                "valid": false,
-                "reason": "fvg_full_fill",
-                "full_fill_bar": 1798441800,
-                "full_fill_extreme": 47797.6
-              }
-            }
-          ]
-        }
+      "reasons": [
+        "no_recent_m15_shift"
       ],
+      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
