@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-28T13:27:54.665981+00:00",
+  "generated_at_utc": "2026-12-28T13:33:01.530724+00:00",
   "classification": "independently_reconstructed_okx_paper_hypotheses",
   "source": "OKX BTC-USDT-SWAP",
   "decision": "NO_TRADE",
@@ -11,7 +11,7 @@
     "no_same_bar_independently_corroborated_okx_tv_alert"
   ],
   "diagnostics": {
-    "latest_m5_close_s": 1798464300,
+    "latest_m5_close_s": 1798464600,
     "matching_tv_events": 0,
     "qm_patterns": 10,
     "direction_matched_qm": 0,
@@ -38,10 +38,40 @@
   },
   "m15_structural_gate": {
     "status": "observed",
-    "reasons": [
-      "no_recent_m15_shift"
+    "reasons": [],
+    "shifts": [
+      {
+        "direction": "long",
+        "shoulder": 48120.0,
+        "neckline": 48440.0,
+        "head": 48060.8,
+        "shoulder_open": 1798453800,
+        "head_open": 1798458300,
+        "shift_close": 1798464600,
+        "status": "shift_observed",
+        "reasons": [
+          "fvg_full_fill",
+          "no_active_pre_head_mtf_poi"
+        ],
+        "poi_rejections": [
+          {
+            "htf": "4h",
+            "direction": "long",
+            "low": 47975.7,
+            "high": 48140.1,
+            "formed": 1798113600,
+            "kind": "FVG",
+            "available_at": 1798128000,
+            "fvg_depth": {
+              "valid": false,
+              "reason": "fvg_full_fill",
+              "full_fill_bar": 1798441800,
+              "full_fill_extreme": 47797.6
+            }
+          }
+        ]
+      }
     ],
-    "shifts": [],
     "session_monitoring": "enabled_weekday"
   },
   "new_paper_entries": 0,
