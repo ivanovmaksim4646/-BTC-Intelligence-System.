@@ -1,6 +1,6 @@
 {
   "classification": "structure_observation_only",
-  "collected_at_utc": "2026-12-28T23:55:32.977469Z",
+  "collected_at_utc": "2026-12-29T00:00:36.893681Z",
   "notes": [
     "Only closed OHLC candles",
     "Shift and BOS are separate candidate observations based on confirmed pivots and last closed candles; no validated trade signal",
@@ -13,8 +13,8 @@
     "D1": {
       "events": [
         {
-          "kind": "sweep_high_reclaim_inside",
-          "reference_high": 50085.4
+          "kind": "sweep_low_reclaim_inside",
+          "reference_low": 48900.8
         }
       ],
       "fvg": [
@@ -47,12 +47,6 @@
           "high": 58719.9,
           "kind": "bearish_fvg",
           "low": 53518.3
-        },
-        {
-          "formed_at": 1798156800,
-          "high": 49081.9,
-          "kind": "bullish_fvg",
-          "low": 48079.8
         }
       ],
       "ifvg": [
@@ -277,17 +271,21 @@
           "status": "inverted_observation"
         }
       ],
-      "last_close": 49244.1,
-      "last_high": 50355.5,
-      "last_low": 48900.8,
-      "latest_closed_utc": "2026-12-27T00:00:00Z",
+      "last_close": 48968.4,
+      "last_high": 49425.5,
+      "last_low": 47647.3,
+      "latest_closed_utc": "2026-12-28T00:00:00Z",
       "status": "ok"
     },
     "H1": {
       "events": [
         {
-          "kind": "sweep_low_reclaim_inside",
-          "reference_low": 48561.5
+          "break_level": 48934.6,
+          "broken_swing_utc": "2026-12-28T13:00:00Z",
+          "confirmation": "closed_candle_above_confirmed_swing_high",
+          "kind": "bullish_bos_candidate",
+          "not_shift": true,
+          "previous_structure": "higher_highs_higher_lows"
         }
       ],
       "fvg": [
@@ -296,26 +294,9 @@
           "high": 50091.3,
           "kind": "bearish_fvg",
           "low": 49843.2
-        },
-        {
-          "formed_at": 1798423200,
-          "high": 49004.3,
-          "kind": "bearish_fvg",
-          "low": 48825.0
         }
       ],
       "ifvg": [
-        {
-          "direction": "long",
-          "formed_at": 1797987600,
-          "high": 47873.1,
-          "inverted_at": 1798099200,
-          "low": 47540.9,
-          "model": "IFVG",
-          "original_fvg": "bearish_fvg",
-          "retest_observed": true,
-          "status": "inverted_observation"
-        },
         {
           "direction": "long",
           "formed_at": 1798034400,
@@ -516,6 +497,17 @@
         },
         {
           "direction": "long",
+          "formed_at": 1798426800,
+          "high": 48718.2,
+          "inverted_at": 1798498800,
+          "low": 48600.9,
+          "model": "IFVG",
+          "original_fvg": "bearish_fvg",
+          "retest_observed": false,
+          "status": "inverted_observation"
+        },
+        {
+          "direction": "long",
           "formed_at": 1798434000,
           "high": 48404.4,
           "inverted_at": 1798462800,
@@ -526,20 +518,14 @@
           "status": "inverted_observation"
         }
       ],
-      "last_close": 48667.9,
-      "last_high": 48760.0,
-      "last_low": 48433.4,
-      "latest_closed_utc": "2026-12-28T22:00:00Z",
+      "last_close": 48968.4,
+      "last_high": 49129.9,
+      "last_low": 48530.2,
+      "latest_closed_utc": "2026-12-28T23:00:00Z",
       "status": "ok"
     },
     "H4": {
-      "events": [
-        {
-          "kind": "inside_bar",
-          "reference_high": 48934.6,
-          "reference_low": 48066.6
-        }
-      ],
+      "events": [],
       "fvg": [
         {
           "formed_at": 1797984000,
@@ -769,16 +755,32 @@
           "original_fvg": "bullish_fvg",
           "retest_observed": true,
           "status": "inverted_observation"
+        },
+        {
+          "direction": "long",
+          "formed_at": 1798430400,
+          "high": 48900.8,
+          "inverted_at": 1798488000,
+          "low": 48564.3,
+          "model": "IFVG",
+          "original_fvg": "bearish_fvg",
+          "retest_observed": false,
+          "status": "inverted_observation"
         }
       ],
-      "last_close": 48537.8,
-      "last_high": 48636.0,
-      "last_low": 48181.0,
-      "latest_closed_utc": "2026-12-28T16:00:00Z",
+      "last_close": 48968.4,
+      "last_high": 49129.9,
+      "last_low": 48433.4,
+      "latest_closed_utc": "2026-12-28T20:00:00Z",
       "status": "ok"
     },
     "M15": {
-      "events": [],
+      "events": [
+        {
+          "kind": "sweep_high_reclaim_inside",
+          "reference_high": 49109.9
+        }
+      ],
       "fvg": [
         {
           "formed_at": 1798447500,
@@ -797,12 +799,18 @@
           "high": 48798.6,
           "kind": "bullish_fvg",
           "low": 48710.5
+        },
+        {
+          "formed_at": 1798501500,
+          "high": 48932.1,
+          "kind": "bullish_fvg",
+          "low": 48824.3
         }
       ],
-      "last_close": 49002.8,
-      "last_high": 49109.9,
-      "last_low": 48798.6,
-      "latest_closed_utc": "2026-12-28T23:30:00Z",
+      "last_close": 48968.4,
+      "last_high": 49129.9,
+      "last_low": 48932.1,
+      "latest_closed_utc": "2026-12-28T23:45:00Z",
       "qm": [
         {
           "broken_level": 50148.9,
@@ -918,12 +926,7 @@
       "status": "ok"
     },
     "M5": {
-      "events": [
-        {
-          "kind": "sweep_high_reclaim_inside",
-          "reference_high": 49124.1
-        }
-      ],
+      "events": [],
       "fvg": [
         {
           "formed_at": 1798500000,
@@ -942,18 +945,12 @@
           "high": 48899.8,
           "kind": "bullish_fvg",
           "low": 48815.0
-        },
-        {
-          "formed_at": 1798501500,
-          "high": 49002.8,
-          "kind": "bullish_fvg",
-          "low": 48944.0
         }
       ],
-      "last_close": 49029.4,
-      "last_high": 49129.9,
-      "last_low": 49014.8,
-      "latest_closed_utc": "2026-12-28T23:50:00Z",
+      "last_close": 48968.4,
+      "last_high": 49029.4,
+      "last_low": 48932.1,
+      "latest_closed_utc": "2026-12-28T23:55:00Z",
       "qm": [
         {
           "broken_level": 48562.9,
