@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-29T04:51:04.604804+00:00",
+  "generated_at_utc": "2026-12-29T04:55:59.078710+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "closed_okx_swing_structure_plus_sampled_liquidity_research",
   "status": "structure_and_sampled_liquidity",
@@ -9,10 +9,10 @@
     "5m": {
       "timeframe": "5m",
       "status": "observed",
-      "structure": "bearish",
-      "last_closed_candle_open_s": 1798519500,
-      "last_closed_candle_close_s": 1798519800,
-      "last_close": 49200.8,
+      "structure": "mixed",
+      "last_closed_candle_open_s": 1798519800,
+      "last_closed_candle_close_s": 1798520100,
+      "last_close": 49216.5,
       "confirmed_swing_highs": [
         {
           "t": 1798517700,
@@ -25,12 +25,12 @@
       ],
       "confirmed_swing_lows": [
         {
-          "t": 1798512900,
-          "price": 48820.8
-        },
-        {
           "t": 1798513800,
           "price": 48817.1
+        },
+        {
+          "t": 1798519200,
+          "price": 49125.0
         }
       ],
       "swing_confirmation_delay_bars": 2,
@@ -134,30 +134,41 @@
   "htf_structure": "mixed",
   "ltf_structure": "mixed",
   "liquidity_context": {
-    "book_timestamp_ms": 1798519863455,
+    "book_timestamp_ms": 1798520158055,
     "resting_side": "ask_heavier",
-    "resting_imbalance": -0.498672,
+    "resting_imbalance": -0.177193,
     "open_interest_change": {
-      "delta_btc": -11.2582,
-      "delta_percent": -0.03355,
-      "oi_btc": 33544.30520000012,
-      "elapsed_seconds": 245.76,
+      "delta_btc": 8.2653,
+      "delta_percent": 0.02464,
+      "oi_btc": 33552.57050000012,
+      "elapsed_seconds": 294.612,
       "snapshot_only": true
     },
     "funding": {
-      "rate_fraction": 4.00103348282e-05,
+      "rate_fraction": 3.94430837252e-05,
       "next_funding_time_ms": 1798560000000,
       "classification": "quoted_not_realized"
     },
     "premium": {
-      "mark_price": 49229.6,
-      "index_price": 49254.1,
-      "premium_bps": -4.974205,
-      "mark_timestamp_ms": 1798519863831,
-      "index_timestamp_ms": 1798519863622,
+      "mark_price": 49227.9,
+      "index_price": 49251.5,
+      "premium_bps": -4.791732,
+      "mark_timestamp_ms": 1798520158359,
+      "index_timestamp_ms": 1798520157111,
       "classification": "instantaneous_premium_not_expiry_basis"
     },
-    "wall_persistence": null,
+    "wall_persistence": {
+      "samples_considered": 3,
+      "bid_zones": 1,
+      "ask_zones": 1,
+      "bid_zone_prices": [
+        49222.3
+      ],
+      "ask_zone_prices": [
+        49228.3
+      ],
+      "intraperiod_persistence_verified": false
+    },
     "not_executed_volume": true
   },
   "alignment": "descriptive_only",
@@ -275,7 +286,7 @@
       "5m": {
         "internal": {
           "pivot_radius": 2,
-          "swing_state": "short",
+          "swing_state": "range_or_mixed",
           "highs": [
             {
               "t": 1798517700,
@@ -290,14 +301,14 @@
           ],
           "lows": [
             {
-              "t": 1798512900,
-              "price": 48820.8,
-              "confirmed_at": 1798513800
-            },
-            {
               "t": 1798513800,
               "price": 48817.1,
               "confirmed_at": 1798514700
+            },
+            {
+              "t": 1798519200,
+              "price": 49125.0,
+              "confirmed_at": 1798520100
             }
           ],
           "last_body_break": {
@@ -361,9 +372,9 @@
         "report_bias": {
           "direction": "long",
           "local_relation": "aligned_local_break",
-          "local_direction": "short",
-          "local_break_status": "opposed_by_swings",
-          "local_break_age_bars": 7,
+          "local_direction": null,
+          "local_break_status": "mixed_swings",
+          "local_break_age_bars": 8,
           "confirmed_trend": "long"
         },
         "classification": "advisory_pivot_proxy_not_certified_external_structure_or_shift"
