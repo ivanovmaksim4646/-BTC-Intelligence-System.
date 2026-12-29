@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-29T21:11:51.435096+00:00",
+  "generated_at_utc": "2026-12-29T21:16:38.663083+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
@@ -19,15 +19,14 @@
     ],
     "core_missing": [],
     "conflicts": [
-      "spot_futures_disagree_4h",
-      "m5_flow_vs_htf"
+      "spot_futures_disagree_4h"
     ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798578600,
+      "latest_m5_close_s": 1798578900,
       "matching_tv_events": 0,
       "qm_patterns": 5,
       "direction_matched_qm": 0,
@@ -44,10 +43,45 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [
-        "no_recent_m15_shift"
+      "reasons": [],
+      "shifts": [
+        {
+          "direction": "long",
+          "shoulder": 47765.2,
+          "neckline": 47980.4,
+          "head": 47711.8,
+          "shoulder_open": 1798569000,
+          "head_open": 1798571700,
+          "shift_close": 1798578900,
+          "status": "shift_observed",
+          "reasons": [
+            "fvg_repeat_test_not_deeper",
+            "no_active_pre_head_mtf_poi"
+          ],
+          "poi_rejections": [
+            {
+              "htf": "4h",
+              "direction": "long",
+              "low": 47267.4,
+              "high": 47781.5,
+              "formed": 1798099200,
+              "kind": "FVG",
+              "available_at": 1798113600,
+              "fvg_depth": {
+                "valid": false,
+                "reason": "fvg_repeat_test_not_deeper",
+                "test_number": 4,
+                "current_extreme": 47711.8,
+                "previous_deepest": 47650.0,
+                "current_depth_pct": 13.557673604356602,
+                "previous_depth_pct": 25.57868119042995,
+                "test_start": 1798572000,
+                "test_end": 1798572600
+              }
+            }
+          ]
+        }
       ],
-      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
