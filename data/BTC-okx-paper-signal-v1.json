@@ -1,49 +1,13 @@
 {
-  "generated_at_utc": "2026-12-30T22:42:30.373972+00:00",
+  "generated_at_utc": "2026-12-30T22:47:16.421621+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
-  "decision": "LONG",
-  "paper_signal": {
-    "direction": "long",
-    "entry_close_utc": 1798670400,
-    "htf": "15m",
-    "poi_kind": "IFVG",
-    "poi_low": 48428.5,
-    "poi_high": 48525.0,
-    "poi_formed": 1798653600,
-    "poi_available_at": 1798666200,
-    "model": "MTF_POI_QM_M15",
-    "entry_mode": "pending_limit_at_confirmed_shift",
-    "shift_close_utc": 1798668900,
-    "neckline": 49235.4,
-    "qm_head": 1798653600,
-    "episode_id": "long:m15:1798668900",
-    "fvg_optional": true,
-    "venue_candle_close_verified": true,
-    "status": "paper_candidate",
-    "reason": "net_rr_pass",
-    "entry": 48525.0,
-    "stop_loss": 48074.373360000005,
-    "take_profit": 50440.0,
-    "target_kind": "unswept_liquidity",
-    "rr_net_estimate": 3.5619005678862368,
-    "cost_bps": 14,
-    "trade_signal": null,
-    "fta": 49868.5,
-    "fta_kind": "opposing_FVG",
-    "fta_zone": {
-      "low": 49868.5,
-      "high": 50110.0,
-      "kind": "FVG"
-    },
-    "management": "fta_or_ltf_shift_be_v1",
-    "evidence_scope": "H1_H4_FVG_IFVG_and_unswept_swings_only_OB_unverified",
-    "paper_only": true,
-    "risk_fraction_cap": 0.01,
-    "leverage_cap": 5
-  },
+  "decision": "NO_TRADE",
+  "paper_signal": null,
   "execution_enabled": false,
-  "reasons": [],
+  "reasons": [
+    "no_aligned_direction"
+  ],
   "warnings": [
     "liquidation_heatmap_unavailable",
     "advisory_missing_macro"
@@ -60,7 +24,7 @@
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798670400,
+      "latest_m5_close_s": 1798670700,
       "matching_tv_events": 0,
       "qm_patterns": 8,
       "direction_matched_qm": 0,
@@ -73,7 +37,7 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 4
+      "m15_candidates": 0
     },
     "m15_structural_gate": {
       "status": "observed",
@@ -87,8 +51,10 @@
           "shoulder_open": 1798636500,
           "head_open": 1798653600,
           "shift_close": 1798668900,
-          "status": "pending_limit_candidate",
-          "reasons": [],
+          "status": "setup_observed",
+          "reasons": [
+            "pending_admission_window_elapsed"
+          ],
           "poi_matches": [
             {
               "htf": "1h",
