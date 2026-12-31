@@ -1,0 +1,44 @@
+name: BTC research 40 role confluence independent
+on:
+  push:
+    branches: ['research/backtest-40-role-confluence-20261231']
+    paths: ['.github/workflows/research40.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  older-year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression tests
+        run: python -m unittest test_study36 test_study40
+      - uses: actions/download-artifact@v4
+        with:
+          name: btc-modules38
+          run-id: 50803286196
+          github-token: ${{ github.token }}
+          path: archive38
+      - name: Download frozen older-year candles and verify archive manifest
+        run: |
+          python modules38.py prepare
+          python - <<'PY'
+          import json
+          from study36 import digest,base
+          h=json.load(open('history26.json'))
+          ref=json.load(open('archive38/out38/manifest.json'))
+          assert ref['start']=='2022-10-01' and ref['end_exclusive']=='2023-10-01'
+          for tf,(_,step) in base.FRAMES.items():
+              assert digest(h[tf])==ref['history'][tf]['sha256'],tf
+          print('INDEPENDENT_HISTORY_HASH_PARITY_OK')
+          PY
+      - name: Replay frozen role policy on separate annual period
+        run: python study40.py --proposals archive38 --history history26.json --out results40-independent
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-research40-independent
+          path: |
+            results40-independent/
+            out38/manifest.json
