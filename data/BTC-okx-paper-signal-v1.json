@@ -1,17 +1,17 @@
 {
-  "generated_at_utc": "2026-12-31T07:16:39.738104+00:00",
+  "generated_at_utc": "2026-12-31T07:21:54.473624+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "SHORT",
   "paper_signal": {
     "direction": "short",
-    "entry_close_utc": 1798701300,
+    "entry_close_utc": 1798701600,
     "htf": "15m",
     "poi_kind": "IFVG",
-    "poi_low": 50916.0,
-    "poi_high": 50991.7,
-    "poi_formed": 1798688700,
-    "poi_available_at": 1798701300,
+    "poi_low": 51070.7,
+    "poi_high": 51105.8,
+    "poi_formed": 1798689600,
+    "poi_available_at": 1798700400,
     "model": "MTF_POI_QM_M15",
     "entry_mode": "pending_limit_at_confirmed_shift",
     "shift_close_utc": 1798700400,
@@ -22,11 +22,11 @@
     "venue_candle_close_verified": true,
     "status": "paper_candidate",
     "reason": "net_rr_pass",
-    "entry": 50916.0,
+    "entry": 51070.7,
     "stop_loss": 51475.33797,
     "take_profit": 48168.1,
     "target_kind": "unswept_liquidity",
-    "rr_net_estimate": 4.244419824243861,
+    "rr_net_estimate": 5.945980499938051,
     "cost_bps": 14,
     "trade_signal": null,
     "fta": 50712.0,
@@ -46,7 +46,8 @@
   "reasons": [],
   "warnings": [
     "liquidation_heatmap_unavailable",
-    "advisory_missing_macro"
+    "advisory_missing_macro",
+    "structural_context_conflict_spot_futures_disagree_15m"
   ],
   "context_diagnostics": {
     "advisory_missing": [
@@ -54,13 +55,15 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [],
+    "conflicts": [
+      "spot_futures_disagree_15m"
+    ],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798701300,
+      "latest_m5_close_s": 1798701600,
       "matching_tv_events": 0,
       "qm_patterns": 8,
       "direction_matched_qm": 0,
@@ -73,7 +76,7 @@
       "valid_stop": 0,
       "target_matches": 0,
       "net_rr_matches": 0,
-      "m15_candidates": 3
+      "m15_candidates": 1
     },
     "m15_structural_gate": {
       "status": "observed",
