@@ -1,0 +1,69 @@
+name: BTC research 41 causal HTF review
+on:
+  push:
+    branches: ['research/backtest-41-htf-causal-review-20261231']
+    paths: ['.github/workflows/research41.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m unittest test_study36 test_study40 test_study41
+  paired:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - period: primary
+            run_id: 50796313731
+            artifact: btc-research36
+          - period: older
+            run_id: 50803286196
+            artifact: btc-modules38
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          run-id: ${{ matrix.run_id }}
+          github-token: ${{ github.token }}
+          path: proposals
+      - name: Recover historical closed OHLC
+        run: |
+          if [ "${{ matrix.period }}" = older ]; then
+            python modules38.py prepare
+            python - <<'PY'
+          import json
+          from study36 import digest,base
+          h=json.load(open('history26.json'))
+          ref=json.load(open('proposals/out38/manifest.json'))
+          assert ref['start']=='2022-10-01' and ref['end_exclusive']=='2023-10-01'
+          for tf in base.FRAMES: assert digest(h[tf])==ref['history'][tf]['sha256'],tf
+          PY
+          else
+            python - <<'PY'
+          import json
+          from src.okx_tda22_replay import verified_history,base
+          h,control=verified_history(base.utc_date(base.START),base.utc_date(base.END))
+          with open('history26.json','w') as f: json.dump(h,f)
+          PY
+          fi
+      - name: Paired frozen replay
+        run: |
+          if [ "${{ matrix.period }}" = primary ]; then
+            python study41.py --proposals proposals --history history26.json --out results41 --reference research/backtest40/primary-summary.json
+          else
+            python study41.py --proposals proposals --history history26.json --out results41
+          fi
+          cat results41/summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: btc-research41-${{ matrix.period }}
+          path: results41/
