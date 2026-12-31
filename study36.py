@@ -50,7 +50,7 @@ def rank(p):
     tier=0 if core else 1 if p['model'].startswith(('KEY_', 'MAJOR_')) else 2 if p['source36'] in ('dev30','devW') else 4 if p['source36']=='dev28' else 3
     return tier,-p['shift_close_utc'],abs(p['entry']-p['take_profit']),p['model'],p['entry'],p['stop_loss']
 
-def replay(stream,bars,start,end):
+def replay(stream,bars,start,end,admission_gate=None,pending_review=None):
     base.validate_history(bars,start,end,300)
     by=defaultdict(list)
     for p in stream:
@@ -66,6 +66,13 @@ def replay(stream,bars,start,end):
     dd=gain=loss=0.
     for i,b in enumerate(bars):
         t=b['t']
+        if current and current['status']=='pending' and pending_review is not None:
+            evidence=pending_review(current,t)
+            if evidence:
+                rows.append(dict(current,status='cancelled',cancel_reason='htf_thesis_changed',cancelled_at=t,review41=evidence))
+                counts['htf_pending_cancel']+=1
+                audit.append(dict(t=t,reason='htf_pending_cancel',id=current['id'],evidence=evidence))
+                current=None
         if current is None and t in by:
             choices={}
             for p in sorted(by[t],key=rank):
@@ -75,6 +82,10 @@ def replay(stream,bars,start,end):
                     continue
                 if p['episode_id'] in seen:
                     counts['repeat']+=1
+                    continue
+                if admission_gate is not None and (evidence:=admission_gate(p,t)):
+                    counts['htf_admission_veto']+=1
+                    audit.append(dict(t=t,reason='htf_admission_veto',episode=p['episode_id'],evidence=evidence))
                     continue
                 key=(p['direction'],p['shift_close_utc'],p['entry'],p['stop_loss'],p['take_profit'])
                 if key in choices:
