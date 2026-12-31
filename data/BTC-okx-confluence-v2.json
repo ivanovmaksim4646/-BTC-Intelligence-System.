@@ -1,18 +1,19 @@
 {
   "classification": "okx_confluence_research_only",
   "source": "OKX BTC-USDT-SWAP",
-  "generated_at_utc": "2026-12-31T01:15:14.707135+00:00",
+  "generated_at_utc": "2026-12-31T01:19:48.164189+00:00",
   "decision": "NO_TRADE",
   "trade_signal": null,
   "execution_ready": false,
   "directional_probability": null,
   "watch_direction": null,
   "support": [],
-  "conflicts": [],
+  "conflicts": [
+    "spot_futures_disagree_5m"
+  ],
   "missing": [
     "macro",
     "liquidation_heatmap",
-    "reconciled_flow_5m",
     "reconciled_flow_15m",
     "reconciled_flow_1h",
     "reconciled_flow_4h"
@@ -20,17 +21,22 @@
   "flow": {
     "5m": {
       "spot": {
-        "delta_btc": "-5.27241055",
-        "volume_btc": "82.77719827",
-        "direction": "short",
+        "delta_btc": "11.44251194",
+        "volume_btc": "133.94344612",
+        "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
-      "futures": null
+      "futures": {
+        "delta_btc": "-136.4504",
+        "volume_btc": "824.3894",
+        "direction": "short",
+        "quality": "volume_reconciled_not_sequence_certified"
+      }
     },
     "15m": {
       "spot": {
-        "delta_btc": "94.22640876",
-        "volume_btc": "613.31993712",
+        "delta_btc": "97.52961594",
+        "volume_btc": "652.94819248",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -38,8 +44,8 @@
     },
     "1h": {
       "spot": {
-        "delta_btc": "146.39105018",
-        "volume_btc": "1901.03400560",
+        "delta_btc": "137.06629038",
+        "volume_btc": "1996.06711438",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -47,8 +53,8 @@
     },
     "4h": {
       "spot": {
-        "delta_btc": "472.64892379",
-        "volume_btc": "3335.68125259",
+        "delta_btc": "473.58705568",
+        "volume_btc": "3440.62628736",
         "direction": "long",
         "quality": "volume_reconciled_not_sequence_certified"
       },
@@ -64,34 +70,34 @@
   "derivatives": {
     "oi_change": {
       "status": "two_verified_snapshots",
-      "delta_btc": 366.0327,
-      "delta_percent": 1.12337,
-      "elapsed_seconds": 424.212,
-      "previous_timestamp_ms": 1798679273089,
-      "current_timestamp_ms": 1798679697301,
+      "delta_btc": 268.0984,
+      "delta_percent": 0.81367,
+      "elapsed_seconds": 273.348,
+      "previous_timestamp_ms": 1798679697301,
+      "current_timestamp_ms": 1798679970649,
       "limitation": "not_continuous_intraperiod_OI"
     },
     "funding": {
       "status": "quoted_rate_snapshot",
-      "rate_fraction": 5.22782535578e-05,
-      "rate_percent": 0.0052278,
+      "rate_fraction": 5.4035099803e-05,
+      "rate_percent": 0.0054035,
       "next_funding_time_ms": 1798732800000,
       "not_realized_funding": true
     },
     "mark_index": {
       "status": "two_recent_public_snapshots",
-      "mark_price": 51428.5,
-      "index_price": 51448.3,
-      "mark_timestamp_ms": 1798679698202,
-      "index_timestamp_ms": 1798679698238,
-      "mark_minus_index_usdt": -19.8,
-      "premium_bps": -3.848524,
+      "mark_price": 51531.5,
+      "index_price": 51549.1,
+      "mark_timestamp_ms": 1798679971532,
+      "index_timestamp_ms": 1798679970776,
+      "mark_minus_index_usdt": -17.6,
+      "premium_bps": -3.414221,
       "warning": "instantaneous_mark_index_premium_not_calendar_futures_basis"
     }
   },
   "liquidity": {
-    "resting_side": "bid_heavier",
-    "timestamp_ms": 1798679697808,
+    "resting_side": "ask_heavier",
+    "timestamp_ms": 1798679971158,
     "interpretation": "cancellable_resting_orders_not_directional_vote"
   },
   "macro": {
@@ -158,7 +164,7 @@
   "liquidation_heatmap": null,
   "paper_candidates": [],
   "macro_status": "observations_only_no_release_calendar_or_consensus",
-  "m5_close_s": 1798679400,
+  "m5_close_s": 1798679700,
   "paper_candidates_count": 0,
   "paper_candidates_status": "gate_summary_only_not_entry_authorization"
 }
