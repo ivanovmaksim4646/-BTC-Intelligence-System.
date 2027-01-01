@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2027-01-01T22:02:34.230621+00:00",
+  "generated_at_utc": "2027-01-01T22:07:06.950146+00:00",
   "source": "OKX BTC-USDT-SWAP",
   "classification": "paper_signal_preview_only",
   "decision": "NO_TRADE",
   "paper_signal": null,
   "execution_enabled": false,
   "reasons": [
-    "incomplete_or_conflicting_evidence"
+    "no_aligned_direction"
   ],
   "warnings": [
     "liquidation_heatmap_unavailable",
@@ -18,15 +18,13 @@
       "macro"
     ],
     "core_missing": [],
-    "conflicts": [
-      "spot_futures_disagree_5m"
-    ],
+    "conflicts": [],
     "watch_candidates": [],
     "entry_gate_reasons": [
       "no_same_bar_independently_corroborated_okx_tv_alert"
     ],
     "entry_gate_diagnostics": {
-      "latest_m5_close_s": 1798840800,
+      "latest_m5_close_s": 1798841100,
       "matching_tv_events": 0,
       "qm_patterns": 7,
       "direction_matched_qm": 0,
@@ -43,60 +41,10 @@
     },
     "m15_structural_gate": {
       "status": "observed",
-      "reasons": [],
-      "shifts": [
-        {
-          "direction": "short",
-          "shoulder": 49248.2,
-          "neckline": 49003.5,
-          "head": 49392.2,
-          "shoulder_open": 1798820100,
-          "head_open": 1798822800,
-          "shift_close": 1798830000,
-          "status": "setup_observed",
-          "reasons": [
-            "fvg_full_fill",
-            "pending_admission_window_elapsed"
-          ],
-          "poi_rejections": [
-            {
-              "htf": "1h",
-              "direction": "short",
-              "low": 49287.9,
-              "high": 49612.1,
-              "formed": 1798736400,
-              "kind": "FVG",
-              "available_at": 1798740000,
-              "fvg_depth": {
-                "valid": false,
-                "reason": "fvg_full_fill",
-                "full_fill_bar": 1798755000,
-                "full_fill_extreme": 49617.1
-              }
-            }
-          ],
-          "poi_matches": [
-            {
-              "htf": "1h",
-              "direction": "short",
-              "low": 49066.8,
-              "high": 49624.1,
-              "formed": 1798671600,
-              "kind": "IFVG",
-              "available_at": 1798815600
-            },
-            {
-              "htf": "1h",
-              "direction": "short",
-              "kind": "OB",
-              "low": 49363.4,
-              "high": 49580.0,
-              "formed": 1798808400,
-              "available_at": 1798815600
-            }
-          ]
-        }
+      "reasons": [
+        "no_recent_m15_shift"
       ],
+      "shifts": [],
       "session_monitoring": "enabled_weekday"
     }
   }
